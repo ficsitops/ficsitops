@@ -2,11 +2,8 @@ import type { FactoryRequest, FactoryResult } from './plan-factory.ts';
 
 export type MaxRate =
   | { status: 'found'; perMinute: number }
-  /** More than any factory could use: nothing the item needs is limited. */
   | { status: 'unlimited' }
-  /** The request cannot supply even a trace of it. */
   | { status: 'none' }
-  /** The other targets do not fit together, whatever this one gets. */
   | { status: 'blocked'; itemId: string }
   | { status: 'failed'; message: string };
 

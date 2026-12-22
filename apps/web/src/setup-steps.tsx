@@ -1,10 +1,22 @@
 import type { MaxRate } from '../../../packages/solver/src/max-rate';
-import { Flag, Gauge, ListChecks, Mountain, PackageOpen, Pickaxe, PiggyBank, Target, Zap } from 'lucide-react';
+import {
+  Flag,
+  Gauge,
+  ListChecks,
+  Mountain,
+  PackageOpen,
+  Pickaxe,
+  PiggyBank,
+  Target,
+  Waypoints,
+  Zap,
+} from 'lucide-react';
 import type { FactoryResult } from '../../../packages/solver/src/plan-factory';
 import type { MachineSettings } from '../../../packages/solver/src/schedule-machines';
 import { draftRequest, labelFor, plannableRecipes, type PlanDraft, type RateRow } from './game-data';
 import { number } from './format';
 import { RateList } from './rate-list';
+import { LogisticsPanel } from './logistics-panel';
 import { NodePanel } from './node-panel';
 import { nodeCaps } from './map-nodes';
 import { SaveReader } from './save-reader';
@@ -96,6 +108,15 @@ export function setupSteps({
     );
   }
 
+  function logisticsSummary() {
+    const { belt, pipe, all, resources } = draft.logistics;
+    const parts = [belt, pipe, all.miner].flatMap((id) => (id ? [label(id)] : []));
+    if (all.purity) parts.push(`${all.purity} nodes`);
+    if (all.clock !== undefined) parts.push(`${number(all.clock * 100)}%`);
+    const own = Object.keys(resources).length;
+    if (own) parts.push(`${plural(own, 'resource')} set`);
+    return parts.join(', ') || 'Best unlocked';
+  }
   function speedSummary() {
     const { all, buildings } = draft!.speed;
     const types = Object.keys(buildings).length;
@@ -255,6 +276,24 @@ export function setupSteps({
       ),
     },
     {
+      id: 'logistics',
+      wide: true,
+      title: 'Belts and miners',
+      icon: Waypoints,
+      ask: 'Which belts, pipes and miners do you build with?',
+      summary: logisticsSummary(),
+      help: 'Sets the tiers used to size lines and count extractors. A tier you have not unlocked is never used.',
+      body: (
+        <LogisticsPanel
+          loaded={workspace.loaded}
+          draft={draft}
+          used={new Set(plan?.resources.filter(({ perMinute }) => perMinute > 0).map(({ itemId }) => itemId))}
+          label={label}
+          onChange={(logistics) => edit({ logistics })}
+        />
+      ),
+    },
+    {
       id: 'nodes',
       wide: true,
       title: 'Resource nodes',
@@ -276,7 +315,7 @@ export function setupSteps({
       body: (
         <NodePanel
           setting={draft.nodes}
-          caps={nodeCaps(workspace.loaded, draft.completed, draft.nodes)}
+          caps={nodeCaps(workspace.loaded, draft.completed, draft.nodes, draft.logistics)}
           label={label}
           unitOf={unitOf}
           onChange={(nodes) => edit({ nodes })}

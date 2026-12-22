@@ -1,11 +1,39 @@
+import { clockPercent, number } from './format';
+import type { ExtractorEstimate } from './map-nodes';
 import type { PlanGraph } from './plan-graph';
 import type { traceNode } from './plan-graph';
 
 type Trace = ReturnType<typeof traceNode> | null;
 type Rate = (itemId: string, perMinute: number) => string;
 
+function Extractors({
+  row,
+  perMinute,
+  powerUse,
+  label,
+}: {
+  row: ExtractorEstimate;
+  perMinute: number;
+  powerUse: number;
+  label: (id: string) => string;
+}) {
+  const count = Math.ceil(perMinute / row.perExtractor - 1e-9);
+  return (
+    <>
+      {number(count)} × {label(row.buildingId)}
+      <small className="cell-note">
+        {row.purity && `${row.purity} nodes, `}
+        {clockPercent(row.clock, 0)}, {number(count * row.mw * powerUse, 1)} MW
+      </small>
+    </>
+  );
+}
+
 export function ResourcesTable({
   graph,
+  extractors,
+  powerUse,
+  label,
   trace,
   nodeName,
   rate,
@@ -13,6 +41,9 @@ export function ResourcesTable({
   select,
 }: {
   graph: PlanGraph;
+  extractors: ReadonlyMap<string, ExtractorEstimate>;
+  powerUse: number;
+  label: (id: string) => string;
   trace: Trace;
   nodeName: (id: string) => string;
   rate: Rate;
@@ -27,6 +58,7 @@ export function ResourcesTable({
           <tr>
             <th scope="col">Resource</th>
             <th scope="col">Needed</th>
+            <th scope="col">Extractors</th>
             <th scope="col">Belt or pipe</th>
             <th scope="col">Goes to</th>
           </tr>
@@ -37,6 +69,7 @@ export function ResourcesTable({
             .map((node) => {
               const flows = graph.flows.filter(({ from }) => from === node.id);
               const total = flows.reduce((sum, { perMinute }) => sum + perMinute, 0);
+              const extractor = node.kind === 'resource' ? extractors.get(node.entityId) : undefined;
               return (
                 <tr key={node.id} data-traced={trace?.nodes.has(node.id)}>
                   <th scope="row">
@@ -45,6 +78,15 @@ export function ResourcesTable({
                     </button>
                   </th>
                   <td>{rate(node.entityId, total)}</td>
+                  <td>
+                    {extractor ? (
+                      <Extractors row={extractor} perMinute={total} powerUse={powerUse} label={label} />
+                    ) : node.kind === 'supply' ? (
+                      'Not needed'
+                    ) : (
+                      'None unlocked'
+                    )}
+                  </td>
                   <td>{carriedBy(node.entityId, total)}</td>
                   <td>
                     <ul className="allocation">

@@ -47,6 +47,7 @@ input[type='checkbox'] {
   background: linear-gradient(90deg, var(--accent), transparent 26rem);
 }
 .plan-title {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 0.7rem;
@@ -3412,4 +3413,30 @@ tr[data-finished='true'] .link {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
+}
+
+.logistics {
+  & .speed-row select {
+    max-width: 62%;
+  }
+  & .speed-table tr {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+  & .speed-table select {
+    font-family: inherit;
+    font-size: 0.78rem;
+  }
+  & .speed-table .clock-input input {
+    width: 100%;
+    min-width: 0;
+  }
+  & .wide-cell {
+    grid-column: 1 / -1;
+  }
+}
+
+.cell-note {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
 }

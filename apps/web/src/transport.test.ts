@@ -6,6 +6,7 @@ import { highsSolver } from '../../../packages/solver/src/linear-program.ts';
 import { loadProductionDataset } from '../../../packages/solver/src/load-dataset.ts';
 import { planFactory } from '../../../packages/solver/src/plan-factory.ts';
 import { defaultDraft, draftRequest, type Loaded, type PlanDraft } from './game-data.ts';
+import { defaultLogistics } from './logistics.ts';
 import { availableCarriers, linesFor, overloadedMachines } from './transport.ts';
 import { completeThroughTier, unlockChoices } from './unlocks.ts';
 
@@ -173,3 +174,18 @@ test(
     });
   },
 );
+
+test('sizes lines with the chosen tiers, and never one that is locked', { skip: !installed }, async () => {
+  const loaded = await load(installed!);
+  const rates = (completed: PlanDraft['completed'], part: Partial<typeof defaultLogistics>) => {
+    const { item, m3 } = availableCarriers(loaded, completed, { ...defaultLogistics, ...part });
+    return [item, m3].map((rows) => rows.map(({ perMinute }) => perMinute));
+  };
+  const mk3 = { belt: 'Build_ConveyorBeltMk3_C', pipe: 'Build_Pipeline_C' };
+  assert.deepEqual(rates(null, mk3), [[60, 120, 270], [300]]);
+  assert.deepEqual(rates(null, { ...mk3, sameTier: true }), [[270], [300]]);
+  assert.deepEqual(rates(null, { sameTier: true }), [[1200], [600]]);
+  assert.deepEqual(rates(null, { belt: 'Build_Gone_C' })[0], [60, 120, 270, 480, 780, 1200]);
+  const early = completeThroughTier(unlockChoices(loaded), new Set(), 2);
+  assert.deepEqual(rates(early, { ...mk3, sameTier: true })[0], [120]);
+});

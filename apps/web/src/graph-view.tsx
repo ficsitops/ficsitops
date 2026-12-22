@@ -99,9 +99,7 @@ export function GraphView({
     try {
       if (next) localStorage.setItem(DIRECTION_KEY, next);
       else localStorage.removeItem(DIRECTION_KEY);
-    } catch {
-      /* Storage can be off; the choice then lasts until the page closes. */
-    }
+    } catch {}
   }
   const across = {
     width: margin * 2 + (graph.layers - 1) * columnWidth + nodeWidth,

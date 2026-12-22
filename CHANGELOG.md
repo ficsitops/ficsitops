@@ -2,6 +2,13 @@
 
 FicsitOps follows [semantic versioning](https://semver.org/). Each release lists the Satisfactory version its game data comes from.
 
+## Unreleased
+
+- Choose the fastest belt, pipe and miner to build with, or one tier for every line.
+- Set node purity and extractor clock for every resource, or for each one on its own.
+- The Resources view counts the extractors each resource needs and the power they use.
+- Water Extractors in a power plan follow the clock you set.
+
 ## 1.0.0 - 2026-12-22
 
 The first public release, at https://ficsitops.app, with game data from Satisfactory 1.2.5.3.

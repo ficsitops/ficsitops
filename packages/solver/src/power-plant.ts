@@ -81,7 +81,9 @@ export function powerItself(
   const fixedMw = fixed.reduce((sum, { source, mw }) => sum + source.generators! * mw, 0);
   const pump = loaded.extractionSources.find(({ itemId, placement }) => itemId === WATER && placement === 'waterBody');
   const pumpPower = pump && loaded.dataset.buildings[pump.buildingId].activePower;
-  const pumpMw = pumpPower?.kind === 'fixed' ? pumpPower.baseMw : 0;
+  const pumping = request.mining?.find(({ itemId }) => itemId === WATER);
+  const pumpMw = pumping?.mw ?? (pumpPower?.kind === 'fixed' ? pumpPower.baseMw : 0);
+  const pumpRate = pumping?.perExtractor ?? pump?.baseOutputPerMinute;
   const estimated = new Set((request.mining ?? []).map(({ itemId }) => itemId));
   const leftOutOf = (result: Optimal) => {
     const used = new Set(result.resources.filter(({ perMinute }) => perMinute > 0).map(({ itemId }) => itemId));
@@ -98,6 +100,7 @@ export function powerItself(
   };
   const miningOf = (result: Optimal) =>
     (request.mining ?? []).flatMap(({ itemId, buildingId, perExtractor, mw }) => {
+      if (itemId === WATER) return [];
       const used = result.resources.find((row) => row.itemId === itemId)?.perMinute ?? 0;
       const count = used > 0 && perExtractor > 0 ? Math.ceil(used / perExtractor - 1e-9) : 0;
       return count > 0 ? [{ itemId, buildingId, count, mw: count * mw }] : [];
@@ -149,7 +152,7 @@ export function powerItself(
     const burns = together(sources.flatMap(({ burns: rows }) => rows));
     const result = plan(loaded, withBurns(burns), solve);
     if (result.status !== 'optimal') return result;
-    const extractors = pump ? Math.ceil(waterUsed(result) / pump.baseOutputPerMinute - 1e-9) : 0;
+    const extractors = pumpRate ? Math.ceil(waterUsed(result) / pumpRate - 1e-9) : 0;
     const mining = miningOf(result);
     const peak = result.totals.maxMw + extractors * pumpMw + mining.reduce((sum, { mw }) => sum + mw, 0);
     const needed = Math.ceil(Math.max(0, peak - fixedMw) / main.mw - 1e-9);

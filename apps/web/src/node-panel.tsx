@@ -1,7 +1,6 @@
 import { amount, clockPercent } from './format';
-import { DEFAULT_WORLD, nodeKey, type NodeCap, type NodeSetting, type Purity } from './map-nodes';
-
-const purities: readonly Purity[] = ['impure', 'normal', 'pure'];
+import { purities } from './logistics';
+import { DEFAULT_WORLD, nodeKey, type NodeCap, type NodeSetting } from './map-nodes';
 
 export function NodePanel({
   setting,
@@ -40,9 +39,9 @@ export function NodePanel({
       <p className="card-note">
         {setting.mode === 'off' && 'Raw resources are not limited by nodes. Limits above still apply.'}
         {setting.mode === 'world' &&
-          'Every node of the default world, with your fastest miner at the highest clock you have unlocked, as much as your fastest belt or pipe carries. Randomized worlds differ.'}
+          'Every node of the default world, with the miner, clock, belt and pipe set above, or the best you have unlocked. Randomized worlds differ.'}
         {setting.mode === 'mine' &&
-          'Count the nodes you use. Each gives what your fastest miner can at the highest clock you have unlocked, as much as your fastest belt or pipe carries.'}
+          'Count the nodes you use. Each gives what the miner, clock, belt and pipe set above allow, or the best you have unlocked.'}
       </p>
       {setting.mode !== 'off' && (
         <div className="table-scroll">
