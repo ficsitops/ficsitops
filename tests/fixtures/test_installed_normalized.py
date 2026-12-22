@@ -13,7 +13,7 @@ from progression import schematic_states, unlock_states
 
 DOCS = os.environ.get("FICSITOPS_DOCS")
 GAME = {"version": "1.2.5.3", "changelist": 588266, "storefrontBuild": "27395895"}
-DATASET_ID = "sha256:cb97036985ef85071ce9301e7d697cb6b7db9c1de48e6f124e132b2ebc6f7e69"
+DATASET_ID = "sha256:5bd1ba640f900827e6e2767bf671bba7a04c0a137fed92124f2a1977baf6ab7e"
 RAW_AMOUNT = re.compile(r"\.([A-Za-z0-9_]+_C)'\",Amount=(\d+)\)")
 
 
