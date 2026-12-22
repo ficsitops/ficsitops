@@ -1,3 +1,4 @@
+import { GameImage } from './game-image';
 import type { PlanFlow, PlanGraph } from './plan-graph';
 
 export const throughput = (flows: readonly PlanFlow[], nodeId: string) =>
@@ -40,7 +41,10 @@ export function NodeFlows({
           {rows.map((flow) => (
             <li key={flow.id}>
               <span>
-                {label(flow.itemId)}
+                <span className="pictured">
+                  <GameImage id={flow.itemId} size={22} />
+                  {label(flow.itemId)}
+                </span>
                 <small>
                   {far} {nodeName(flow[far])}
                 </small>

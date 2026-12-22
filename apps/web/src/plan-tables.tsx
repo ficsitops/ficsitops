@@ -1,4 +1,5 @@
 import { clockPercent, number } from './format';
+import { GameImage } from './game-image';
 import type { ExtractorEstimate } from './map-nodes';
 import type { PlanGraph } from './plan-graph';
 import type { traceNode } from './plan-graph';
@@ -73,9 +74,12 @@ export function ResourcesTable({
               return (
                 <tr key={node.id} data-traced={trace?.nodes.has(node.id)}>
                   <th scope="row">
-                    <button className="link" onClick={() => select(node.id)}>
-                      {nodeName(node.id)}
-                    </button>
+                    <span className="pictured">
+                      <GameImage id={node.entityId} size={28} />
+                      <button className="link" onClick={() => select(node.id)}>
+                        {nodeName(node.id)}
+                      </button>
+                    </span>
                   </th>
                   <td>{rate(node.entityId, total)}</td>
                   <td>
@@ -141,7 +145,12 @@ export function FlowTable({
             <tr key={flow.id} data-traced={trace?.flows.has(flow.id)}>
               <th scope="row">{nodeName(flow.from)}</th>
               <td>{nodeName(flow.to)}</td>
-              <td>{label(flow.itemId)}</td>
+              <td>
+                <span className="pictured">
+                  <GameImage id={flow.itemId} size={22} />
+                  {label(flow.itemId)}
+                </span>
+              </td>
               <td>{rate(flow.itemId, flow.perMinute)}</td>
               <td>{carriedBy(flow.itemId, flow.perMinute)}</td>
             </tr>

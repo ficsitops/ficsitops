@@ -1,5 +1,6 @@
 import { number } from './format';
 import type { Loaded, PlanDraft } from './game-data';
+import { GameImage } from './game-image';
 import {
   extractionSetting,
   minerTiers,
@@ -206,7 +207,12 @@ export function LogisticsPanel({
             const set = (part: ExtractionSetting) => onChange(withResource(logistics, itemId, part));
             return (
               <tr key={itemId} data-used={used.has(itemId) || undefined}>
-                <th scope="row">{label(itemId)}</th>
+                <th scope="row">
+                  <span className="pictured">
+                    <GameImage id={itemId} size={22} />
+                    {label(itemId)}
+                  </span>
+                </th>
                 {miners.length > 1 && (
                   <td className="wide-cell">
                     <TierSelect

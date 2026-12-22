@@ -138,7 +138,7 @@ export function ItemPicker({
         {open ? (
           <Search size={15} />
         ) : chosen && describe ? (
-          <ItemIcon form={describe(chosen.id).form} size={15} />
+          <ItemIcon id={chosen.id} form={describe(chosen.id).form} size={15} />
         ) : (
           <Search size={15} />
         )}
@@ -220,7 +220,7 @@ export function ItemPicker({
                 >
                   {kind && (
                     <span className="picker-option-icon" data-form={kind.form}>
-                      <ItemIcon form={kind.form} size={14} />
+                      <ItemIcon id={choice.id} form={kind.form} size={14} />
                     </span>
                   )}
                   <span className="picker-name">{marked(choice.label, query ?? '')}</span>

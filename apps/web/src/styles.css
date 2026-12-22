@@ -3440,3 +3440,24 @@ tr[data-finished='true'] .link {
   color: var(--muted);
   font-size: 0.72rem;
 }
+
+.game-image {
+  display: block;
+  flex: none;
+  object-fit: contain;
+}
+.pictured {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.picker:has(> .picker-icon .game-image) input[role='combobox'] {
+  padding-inline-start: 2.5rem;
+}
+.picker-icon:has(.game-image) {
+  inset-inline-start: 0.5rem;
+}
+.picker-option-icon:has(.game-image) {
+  background: none;
+}
