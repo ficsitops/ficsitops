@@ -9,8 +9,8 @@ import type { PlanFile } from '../src/saved-plan.ts';
 
 const inspector = (page: Page) => page.getByRole('complementary', { name: 'Inspector' });
 const graph = (page: Page) => page.getByRole('region', { name: 'Production graph' });
-const openFile = (page: Page, name: string, content: string) => page.getByLabel('Import plan')
-  .setInputFiles({ name, mimeType: 'application/json', buffer: Buffer.from(content) });
+const openFile = (page: Page, name: string, content: string) =>
+  page.getByLabel('Import plan').setInputFiles({ name, mimeType: 'application/json', buffer: Buffer.from(content) });
 async function pickItem(page: Page, name: string, label: string) {
   const field = page.getByRole('combobox', { name });
   await field.click();
@@ -32,9 +32,13 @@ test('solves the sample, traces it with the keyboard and keeps the selection in 
   await expect(page.getByText('These by-products need an outlet')).toBeVisible();
 
   await page.getByRole('button', { name: 'Build list' }).click();
-  await expect(page.getByRole('region', { name: 'Build list' }).getByRole('row', { name: /^Synth Reclaim/ })).toHaveAttribute('data-traced', 'true');
+  await expect(
+    page.getByRole('region', { name: 'Build list' }).getByRole('row', { name: /^Synth Reclaim/ }),
+  ).toHaveAttribute('data-traced', 'true');
   await page.getByRole('button', { name: 'Flow table' }).click();
-  await expect(page.getByRole('row', { name: /^Synth Plate \(supply\) Synth Plate \(target\)/ })).toContainText('5 /min');
+  await expect(page.getByRole('row', { name: /^Synth Plate \(supply\) Synth Plate \(target\)/ })).toContainText(
+    '5 /min',
+  );
   await inspector(page).getByRole('button', { name: 'Clear' }).click();
   await expect(inspector(page).getByText('Select anything')).toBeVisible();
 });
@@ -45,7 +49,9 @@ test('suggests factories only when the plan is big enough to split', async ({ pa
   const toggle = page.getByRole('button', { name: 'Factories', exact: true });
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('group', { name: /^Suggested factories/ })).toContainText('This plan fits in one factory');
+  await expect(page.getByRole('group', { name: /^Suggested factories/ })).toContainText(
+    'This plan fits in one factory',
+  );
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(result.violations.map(({ id, nodes }) => [id, nodes[0].html])).toEqual([]);
   await toggle.click();
@@ -65,8 +71,9 @@ test('draws each recipe as a row of machines with its belts', async ({ page }) =
   await expect(page.locator('.belt-rate').first()).toHaveText(/% full$/);
   await page.getByText('Pumps for a climb').first().click();
   await page.getByRole('spinbutton', { name: 'Height the fluid has to rise, in metres' }).first().fill('100');
-  await expect(page.getByRole('status').filter({ hasText: 'Pipeline Pump' }).first())
-    .toContainText('5 × Pipeline Pump Mk.1 (20 MW) or 2 × Pipeline Pump Mk.2 (16 MW).');
+  await expect(page.getByRole('status').filter({ hasText: 'Pipeline Pump' }).first()).toContainText(
+    '5 × Pipeline Pump Mk.1 (20 MW) or 2 × Pipeline Pump Mk.2 (16 MW).',
+  );
   await page.getByRole('button', { name: 'Balancer' }).click();
   await expect(page.getByRole('button', { name: 'Balancer' })).toHaveAttribute('aria-pressed', 'true');
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
@@ -120,7 +127,11 @@ test('the wider Progress view shows what each unlock gives, and marks a tier at 
   await page.addInitScript(() => localStorage.setItem('ficsitops.setup', 'all'));
   await page.goto('/planner/');
   await page.getByRole('checkbox', { name: 'Use only what I have unlocked' }).check();
-  await page.locator('details').filter({ has: page.locator('summary', { hasText: 'Progress' }) }).getByRole('button', { name: 'Open in a wider view' }).click();
+  await page
+    .locator('details')
+    .filter({ has: page.locator('summary', { hasText: 'Progress' }) })
+    .getByRole('button', { name: 'Open in a wider view' })
+    .click();
   const wide = page.getByRole('dialog');
   const cards = wide.getByRole('region');
   await expect(cards.first()).toBeVisible();
@@ -156,7 +167,10 @@ test('saves several views as pictures at once, and comes back to the open view',
   await panel.getByRole('checkbox', { name: 'Factory floor' }).check();
   const files: string[] = [];
   const pictures: Buffer[] = [];
-  page.on('download', async (download) => { files.push(download.suggestedFilename()); pictures.push(await readFile(await download.path())); });
+  page.on('download', async (download) => {
+    files.push(download.suggestedFilename());
+    pictures.push(await readFile(await download.path()));
+  });
   await panel.getByRole('button', { name: 'Save 2 pictures' }).click();
   await expect(panel.getByText('Saved Graph, Factory floor.')).toBeVisible();
   await expect.poll(() => pictures.length).toBe(2);
@@ -171,19 +185,31 @@ test('fills progress and alternates from a save, on this device', async ({ page 
   await page.goto('/planner/');
   await expect(graph(page)).toBeVisible();
   const body = Buffer.concat([
-    list('mPurchasedSchematics', ['/Game/X/Schematic_StartingRecipes.Schematic_StartingRecipes_C', '/Game/X/Schematic_SynthAltEither.Schematic_SynthAltEither_C', '/Game/X/Schematic_Elsewhere.Schematic_Elsewhere_C']),
+    list('mPurchasedSchematics', [
+      '/Game/X/Schematic_StartingRecipes.Schematic_StartingRecipes_C',
+      '/Game/X/Schematic_SynthAltEither.Schematic_SynthAltEither_C',
+      '/Game/X/Schematic_Elsewhere.Schematic_Elsewhere_C',
+    ]),
     list('mAvailableRecipes', ['/Game/X/Recipe_SynthAltPress.Recipe_SynthAltPress_C']),
   ]);
   const requests: string[] = [];
-  page.on('request', (request) => { if (request.method() !== 'GET') requests.push(request.url()); });
-  await page.getByLabel('Read my save').setInputFiles({ name: 'world.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(save({ body })) });
+  page.on('request', (request) => {
+    if (request.method() !== 'GET') requests.push(request.url());
+  });
+  await page
+    .getByLabel('Read my save')
+    .setInputFiles({ name: 'world.sav', mimeType: 'application/octet-stream', buffer: Buffer.from(save({ body })) });
   await expect(page.getByRole('status').filter({ hasText: 'played' })).toHaveText(
     'Read “My world” (1 h 0 min played): 2 unlocks and 1 alternate. 1 unlock this game data does not have was left out.',
   );
   await expect(page.getByText('2 unlocks marked')).toBeVisible();
   await expect(page.getByText('1 alternate on')).toBeVisible();
   expect(requests).toEqual([]);
-  await page.getByLabel('Read my save').setInputFiles({ name: 'notes.sav', mimeType: 'application/octet-stream', buffer: Buffer.from('not a save at all') });
+  await page.getByLabel('Read my save').setInputFiles({
+    name: 'notes.sav',
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from('not a save at all'),
+  });
   await expect(page.getByText('This does not look like a Satisfactory save.')).toBeVisible();
   await expect(page.getByText('2 unlocks marked')).toBeVisible();
 });
@@ -199,7 +225,9 @@ test('caps resources by the map’s nodes, and keeps the choice in the plan', as
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(result.violations.map(({ id, nodes: found }) => [id, found[0].html])).toEqual([]);
   await page.reload();
-  await expect(page.getByRole('group', { name: 'Resource nodes' }).getByRole('button', { name: 'The whole map' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.getByRole('group', { name: 'Resource nodes' }).getByRole('button', { name: 'The whole map' }),
+  ).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('previews dependency paths and focuses a target without changing the plan', async ({ page }) => {
@@ -245,22 +273,34 @@ test('seeds all five installed phase presets at simple rates and says why', asyn
   await phase(3).click();
   await page.getByLabel('Delivery cost').selectOption('0.25');
   await apply.click();
-  await expect(page.getByRole('combobox', { name: 'Target 3 item' })).toHaveValue(/^(Thermal Propulsion Rocket|Space Elevator Part 8)$/);
+  await expect(page.getByRole('combobox', { name: 'Target 3 item' })).toHaveValue(
+    /^(Thermal Propulsion Rocket|Space Elevator Part 8)$/,
+  );
   const rate = page.getByRole('spinbutton', { name: 'Target 3 rate per minute' });
   await expect(rate).toHaveValue('1');
-  await expect(rate).toHaveAccessibleDescription('Phase 4 · Propulsion needs 63. At 1 a minute, that takes 1 h 3 min. Exactly 1 h would need 1.05 a minute.');
+  await expect(rate).toHaveAccessibleDescription(
+    'Phase 4 · Propulsion needs 63. At 1 a minute, that takes 1 h 3 min. Exactly 1 h would need 1.05 a minute.',
+  );
   await rate.fill('2');
   await expect(rate).toHaveAccessibleDescription('');
-  await expect(page.getByRole('combobox', { name: 'Target 4 item' })).toHaveValue(/^(Nuclear Pasta|Space Elevator Part 9)$/);
+  await expect(page.getByRole('combobox', { name: 'Target 4 item' })).toHaveValue(
+    /^(Nuclear Pasta|Space Elevator Part 9)$/,
+  );
 });
 
-test('turns a power plant\'s nuclear waste into the next fuel, from the installed data', async ({ page }) => {
+test("turns a power plant's nuclear waste into the next fuel, from the installed data", async ({ page }) => {
   const installed = process.env.FICSITOPS_INSTALLED_DATASET;
   test.skip(!installed, 'Requires the local 1.2.5.3 dataset');
   await page.goto('/planner/');
-  await page.getByLabel('Import plan').setInputFiles(await Promise.all(['dataset.json', 'names.json'].map(async (name) => (
-    { name, mimeType: 'application/json', buffer: await readFile(join(dirname(installed!), name)) }
-  ))));
+  await page.getByLabel('Import plan').setInputFiles(
+    await Promise.all(
+      ['dataset.json', 'names.json'].map(async (name) => ({
+        name,
+        mimeType: 'application/json',
+        buffer: await readFile(join(dirname(installed!), name)),
+      })),
+    ),
+  );
   await expect(page.getByText(/^Satisfactory 1\.2/)).toBeVisible();
   await pickItem(page, 'Target 1 item', 'Iron Plate');
   const power = page.getByRole('combobox', { name: 'Power', exact: true });
@@ -272,7 +312,9 @@ test('turns a power plant\'s nuclear waste into the next fuel, from the installe
   await page.getByRole('spinbutton', { name: 'Supply 1 rate per minute' }).fill('100');
   await power.selectOption({ label: 'Nuclear Power Plant burning Plutonium Fuel Rod' });
   await page.getByRole('button', { name: 'Plan the next fuel from Plutonium Waste' }).click();
-  await expect(page.getByRole('combobox', { name: 'Target 1 item' })).toHaveValue('Ficsonium Fuel Rod', { timeout: 30_000 });
+  await expect(page.getByRole('combobox', { name: 'Target 1 item' })).toHaveValue('Ficsonium Fuel Rod', {
+    timeout: 30_000,
+  });
 });
 
 test('plans a building list, a milestone and research from the installed data', async ({ page }) => {
@@ -331,18 +373,25 @@ test('never shows an old result as the answer to new settings', async ({ page })
     state.held = null;
     window.Worker = class extends Worker {
       set onmessage(handler: (event: MessageEvent) => void) {
-        super.onmessage = (event) => { if (state.held) state.held.push(() => handler(event)); else handler(event); };
+        super.onmessage = (event) => {
+          if (state.held) state.held.push(() => handler(event));
+          else handler(event);
+        };
       }
     };
   });
-  const hold = () => page.evaluate(() => { (window as unknown as { held: unknown[] }).held = []; });
+  const hold = () =>
+    page.evaluate(() => {
+      (window as unknown as { held: unknown[] }).held = [];
+    });
   const waiting = () => page.evaluate(() => (window as unknown as { held: unknown[] }).held.length);
-  const deliver = () => page.evaluate(() => {
-    const state = window as unknown as { held: (() => void)[] };
-    const answers = state.held;
-    state.held = [];
-    for (const answer of answers) answer();
-  });
+  const deliver = () =>
+    page.evaluate(() => {
+      const state = window as unknown as { held: (() => void)[] };
+      const answers = state.held;
+      state.held = [];
+      for (const answer of answers) answer();
+    });
   await page.goto('/planner/');
   const target = graph(page).getByRole('button', { name: /^Target Synth Plate/ });
   const updating = page.getByText('Updating. This is the previous plan.');
@@ -370,11 +419,21 @@ test('never shows an old result as the answer to new settings', async ({ page })
   await expect.poll(waiting).toBe(1);
   await deliver();
   const impossible = page.getByText('This plan is not possible');
-  await expect.poll(async () => { await deliver(); return impossible.isVisible(); }).toBe(true);
+  await expect
+    .poll(async () => {
+      await deliver();
+      return impossible.isVisible();
+    })
+    .toBe(true);
   await limit.fill('5000');
   await expect(impossible).toBeHidden();
   await expect(page.getByText('Working out the plan.')).toBeVisible();
-  await expect.poll(async () => { await deliver(); return target.isVisible(); }).toBe(true);
+  await expect
+    .poll(async () => {
+      await deliver();
+      return target.isVisible();
+    })
+    .toBe(true);
 });
 
 test('explains files it cannot use and keeps the current plan', async ({ page }) => {
@@ -397,7 +456,11 @@ test('keeps the plan and game data after a reload, and moves plans through files
   await page.goto('/planner/');
   await expect(graph(page)).toBeVisible();
   await openFile(page, 'dataset.json', dataset);
-  await openFile(page, 'names.json', JSON.stringify({ datasetId, locale: 'en-US', names: { Desc_SynthPlate_C: 'Fine Plate' } }));
+  await openFile(
+    page,
+    'names.json',
+    JSON.stringify({ datasetId, locale: 'en-US', names: { Desc_SynthPlate_C: 'Fine Plate' } }),
+  );
   await pickItem(page, 'Target 1 item', 'Fine Plate');
   await targetRate(page).fill('37.5');
   await expect(graph(page).getByRole('button', { name: /^Target Fine Plate/ })).toContainText('37.5 /min');
@@ -476,19 +539,40 @@ test('recovers from an imported unlock filter when there are no choices', async 
     items: sample.items,
     recipes: { Recipe_SynthPlate_C: sample.recipes.Recipe_SynthPlate_C },
     buildings: { Build_SynthPress_C: { ...sample.buildings.Build_SynthPress_C, construction: [] } },
-    extraction: [], generators: [], schematics: {}, transport: [],
+    extraction: [],
+    generators: [],
+    schematics: {},
+    transport: [],
   } satisfies Omit<ManufacturingDatasetV1, 'datasetId'>;
   const keys = new Set<string>();
   JSON.stringify(payload, (key, value: unknown) => {
     if (key) keys.add(key);
     return value;
   });
-  const hash = createHash('sha256').update(JSON.stringify(payload, [...keys].sort())).digest('hex');
+  const hash = createHash('sha256')
+    .update(JSON.stringify(payload, [...keys].sort()))
+    .digest('hex');
   const dataset = { ...payload, datasetId: `sha256:${hash}` };
   const plan: PlanFile = {
-    format: 'ficsitops-plan', version: 1, datasetId: dataset.datasetId, gameVersion: dataset.game.version,
-    targets: [{ itemId: 'Desc_SynthPlate_C', rate: '20' }], supplies: [], limits: [],
-    recipeIds: ['Recipe_SynthPlate_C'], machines: {}, speed: { all: {}, buildings: {} }, clocks: 'final', priority: 'resources', power: null, built: {}, completed: [], factories: [], nodes: { mode: 'off', mine: {} }, gameMode: { partsCost: 1, power: 1 }, have: { shards: null, somersloops: null },
+    format: 'ficsitops-plan',
+    version: 1,
+    datasetId: dataset.datasetId,
+    gameVersion: dataset.game.version,
+    targets: [{ itemId: 'Desc_SynthPlate_C', rate: '20' }],
+    supplies: [],
+    limits: [],
+    recipeIds: ['Recipe_SynthPlate_C'],
+    machines: {},
+    speed: { all: {}, buildings: {} },
+    clocks: 'final',
+    priority: 'resources',
+    power: null,
+    built: {},
+    completed: [],
+    factories: [],
+    nodes: { mode: 'off', mine: {} },
+    gameMode: { partsCost: 1, power: 1 },
+    have: { shards: null, somersloops: null },
   };
 
   await page.goto('/planner/');
@@ -515,21 +599,29 @@ test('recovers from an imported unlock filter when there are no choices', async 
 test('sizes belts and pipes, and warns when one machine needs more than one', async ({ page }) => {
   await page.goto('/planner/');
   await page.getByRole('button', { name: 'Flow table' }).click();
-  await expect(page.getByRole('row', { name: /^Synth Plate \(supply\) Synth Plate \(target\)/ })).toContainText('Synth Belt');
+  await expect(page.getByRole('row', { name: /^Synth Plate \(supply\) Synth Plate \(target\)/ })).toContainText(
+    'Synth Belt',
+  );
   await targetRate(page).fill('600');
-  await expect(page.getByRole('row', { name: /^Synth Reclaim Synth Plate \(target\)/ })).toContainText('17 × Synth Belt');
+  await expect(page.getByRole('row', { name: /^Synth Reclaim Synth Plate \(target\)/ })).toContainText(
+    '17 × Synth Belt',
+  );
   await page.getByRole('button', { name: 'Remove Target 2' }).click();
   await page.getByRole('button', { name: 'Remove Supply 1' }).click();
   await page.getByRole('searchbox', { name: 'Find a recipe' }).fill('reclaim');
   await page.getByRole('checkbox', { name: 'Synth Reclaim' }).uncheck();
-  const warning = page.getByText('Single machines here move more of an item than one available belt or pipe is rated for');
+  const warning = page.getByText(
+    'Single machines here move more of an item than one available belt or pipe is rated for',
+  );
   await expect(page.getByRole('row', { name: /^Synth Plate Synth Plate \(target\)/ })).toBeVisible();
   await expect(warning).toBeHidden();
   await page.getByRole('button', { name: 'Build list' }).click();
   await page.getByRole('button', { name: 'Synth Plate', exact: true }).click();
   await inspector(page).getByRole('combobox', { name: 'Highest clock' }).selectOption({ label: '250% (3 shards)' });
   await warning.click();
-  await expect(page.getByText(/each Synth Press makes 50 \/min of Synth Plate, more than one Synth Belt is rated for/)).toBeVisible();
+  await expect(
+    page.getByText(/each Synth Press makes 50 \/min of Synth Plate, more than one Synth Belt is rated for/),
+  ).toBeVisible();
 });
 
 test('asks again for older build counts it cannot place', async ({ page }) => {
@@ -539,7 +631,11 @@ test('asks again for older build counts it cannot place', async ({ page }) => {
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   await page.getByRole('button', { name: 'Plan file (.json)' }).click();
   const plan = JSON.parse(await readFile(await (await download).path(), 'utf8')) as object;
-  await openFile(page, 'plan.json', JSON.stringify({ ...plan, datasetId: 'sha256:other', built: { Recipe_SynthReclaim_C: 1 } }));
+  await openFile(
+    page,
+    'plan.json',
+    JSON.stringify({ ...plan, datasetId: 'sha256:other', built: { Recipe_SynthReclaim_C: 1 } }),
+  );
   await page.getByRole('button', { name: 'Build list' }).click();
   const built = page.getByRole('spinbutton', { name: 'Synth Reclaim machines built' });
   await expect(page.getByText('Synth Reclaim: 1')).toBeVisible();
@@ -552,7 +648,11 @@ test('asks again for older build counts it cannot place', async ({ page }) => {
 test('opens files in order when the first is still loading', async ({ page }) => {
   await page.addInitScript(() => {
     window.Worker = class extends Worker {
-      set onmessage(handler: (event: MessageEvent) => void) { super.onmessage = (event) => { setTimeout(() => handler(event), 300); }; }
+      set onmessage(handler: (event: MessageEvent) => void) {
+        super.onmessage = (event) => {
+          setTimeout(() => handler(event), 300);
+        };
+      }
     };
   });
   const dataset = await readFile('apps/web/src/sample/dataset.json', 'utf8');
@@ -560,15 +660,25 @@ test('opens files in order when the first is still loading', async ({ page }) =>
   await page.goto('/planner/');
   await expect(graph(page)).toBeVisible();
   await openFile(page, 'dataset.json', dataset);
-  await openFile(page, 'names.json', JSON.stringify({ datasetId, locale: 'en-US', names: { Desc_SynthPlate_C: 'Fine Plate' } }));
+  await openFile(
+    page,
+    'names.json',
+    JSON.stringify({ datasetId, locale: 'en-US', names: { Desc_SynthPlate_C: 'Fine Plate' } }),
+  );
   await expect(page.getByText('Satisfactory 0.0.0-synthetic')).toBeVisible();
   await page.getByRole('combobox', { name: 'Target 1 item' }).click();
-  await expect(page.getByRole('listbox', { name: 'Target 1 item' }).getByRole('option', { name: 'Fine Plate' }).first()).toBeVisible();
+  await expect(
+    page.getByRole('listbox', { name: 'Target 1 item' }).getByRole('option', { name: 'Fine Plate' }).first(),
+  ).toBeVisible();
 });
 
 test('changes nothing when a plan opened with game data is rejected', async ({ page }) => {
   const dataset = await readFile('apps/web/src/sample/dataset.json', 'utf8');
-  const json = (name: string, content: unknown) => ({ name, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(content)) });
+  const json = (name: string, content: unknown) => ({
+    name,
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(content)),
+  });
   await page.goto('/planner/');
   await targetRate(page).fill('33');
   const target = graph(page).getByRole('button', { name: /^Target Synth Plate/ });
@@ -576,8 +686,13 @@ test('changes nothing when a plan opened with game data is rejected', async ({ p
   await expect.poll(async () => (await stored(page)).plan?.targets[0].rate).toBe('33');
   const before = await stored(page);
   const plan = { ...before.plan, targets: [{ itemId: 'Desc_Gone_C', rate: '1' }] };
-  for (const [bad, reason] of [[plan, 'Missing here: Gone'], [{ ...plan, version: 99 }, 'damaged or from a newer version']] as const) {
-    await page.getByLabel('Import plan').setInputFiles([json('dataset.json', JSON.parse(dataset)), json('plan.json', bad)]);
+  for (const [bad, reason] of [
+    [plan, 'Missing here: Gone'],
+    [{ ...plan, version: 99 }, 'damaged or from a newer version'],
+  ] as const) {
+    await page
+      .getByLabel('Import plan')
+      .setInputFiles([json('dataset.json', JSON.parse(dataset)), json('plan.json', bad)]);
     await expect(page.getByRole('alert')).toContainText(reason);
     await expect(page.getByRole('alert')).toContainText('Nothing was changed');
     await expect(page.getByText('Sample data')).toBeVisible();
@@ -588,21 +703,36 @@ test('changes nothing when a plan opened with game data is rejected', async ({ p
   await expect(target).toContainText('44 /min');
 });
 
-type Stored = { game?: { dataset: { datasetId: string } } | null; plan?: { datasetId: string; targets: { rate: string }[] } };
-const stored = (page: Page) => page.evaluate(() => new Promise<Stored>((resolve) => {
-  indexedDB.open('ficsitops').onsuccess = ({ target }) => {
-    const store = (target as IDBOpenDBRequest).result.transaction('workspace').objectStore('workspace');
-    const [game, plan] = [store.get('game'), store.get('plan')];
-    store.transaction.oncomplete = () => resolve({ game: game.result as Stored['game'], plan: plan.result as Stored['plan'] });
-  };
-}));
-const put = (page: Page, values: Record<string, unknown>) => page.evaluate((entries) => new Promise<void>((resolve) => {
-  indexedDB.open('ficsitops').onsuccess = ({ target }) => {
-    const store = (target as IDBOpenDBRequest).result.transaction('workspace', 'readwrite').objectStore('workspace');
-    for (const [key, value] of Object.entries(entries)) store.put(value, key);
-    store.transaction.oncomplete = () => resolve();
-  };
-}), values);
+type Stored = {
+  game?: { dataset: { datasetId: string } } | null;
+  plan?: { datasetId: string; targets: { rate: string }[] };
+};
+const stored = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<Stored>((resolve) => {
+        indexedDB.open('ficsitops').onsuccess = ({ target }) => {
+          const store = (target as IDBOpenDBRequest).result.transaction('workspace').objectStore('workspace');
+          const [game, plan] = [store.get('game'), store.get('plan')];
+          store.transaction.oncomplete = () =>
+            resolve({ game: game.result as Stored['game'], plan: plan.result as Stored['plan'] });
+        };
+      }),
+  );
+const put = (page: Page, values: Record<string, unknown>) =>
+  page.evaluate(
+    (entries) =>
+      new Promise<void>((resolve) => {
+        indexedDB.open('ficsitops').onsuccess = ({ target }) => {
+          const store = (target as IDBOpenDBRequest).result
+            .transaction('workspace', 'readwrite')
+            .objectStore('workspace');
+          for (const [key, value] of Object.entries(entries)) store.put(value, key);
+          store.transaction.oncomplete = () => resolve();
+        };
+      }),
+    values,
+  );
 
 test('an interrupted save keeps the previous game data and plan together', async ({ page }) => {
   await page.addInitScript(() => {
@@ -612,7 +742,10 @@ test('an interrupted save keeps the previous game data and plan together', async
       return write.call(this, value, key);
     };
   });
-  const breakWrites = (broken: boolean) => page.evaluate((value) => { (window as unknown as { broken: boolean }).broken = value; }, broken);
+  const breakWrites = (broken: boolean) =>
+    page.evaluate((value) => {
+      (window as unknown as { broken: boolean }).broken = value;
+    }, broken);
   await page.goto('/planner/');
   await targetRate(page).fill('33');
   await expect.poll(async () => (await stored(page)).plan?.targets[0].rate).toBe('33');
@@ -638,7 +771,10 @@ test('keeps saved work it cannot open until the player replaces it', async ({ pa
   await targetRate(page).fill('33');
   await expect.poll(async () => (await stored(page)).plan?.targets[0].rate).toBe('33');
   const { plan } = await stored(page);
-  for (const broken of [{ game: null, plan: { ...plan, version: 99 } }, { game: { dataset: { schemaVersion: 99 } }, plan }]) {
+  for (const broken of [
+    { game: null, plan: { ...plan, version: 99 } },
+    { game: { dataset: { schemaVersion: 99 } }, plan },
+  ]) {
     await put(page, broken);
     await page.reload();
     await expect(page.getByRole('alert')).toContainText('Changes are not being saved');
@@ -669,19 +805,29 @@ test('plans the most that a stock of ore allows', async ({ page }) => {
 
 test('tries a clock before using it, and compares recipes', async ({ page }) => {
   await page.goto('/planner/');
-  await graph(page).getByRole('button', { name: /^Recipe Synth Reclaim/ }).click();
+  await graph(page)
+    .getByRole('button', { name: /^Recipe Synth Reclaim/ })
+    .click();
   await page.getByText('Try another clock').click();
   await page.getByRole('slider', { name: 'Highest clock to try' }).fill('130');
   await page.getByRole('button', { name: 'Use this clock' }).click();
   await expect(page.getByRole('combobox', { name: 'Highest clock' })).toHaveValue('1.3');
-  await page.getByRole('group', { name: 'What to save' }).getByRole('radio', { name: /^Machines/ }).check();
+  await page
+    .getByRole('group', { name: 'What to save' })
+    .getByRole('radio', { name: /^Machines/ })
+    .check();
   await expect(page.getByText('Updating')).toHaveCount(0);
-  await page.getByRole('group', { name: 'What to save' }).getByRole('radio', { name: /^Raw resources/ }).check();
+  await page
+    .getByRole('group', { name: 'What to save' })
+    .getByRole('radio', { name: /^Raw resources/ })
+    .check();
   await page.getByRole('button', { name: 'Advice', exact: true }).click();
   await page.getByRole('button', { name: 'Compare recipes and Somersloops' }).click();
   await expect(page.getByRole('heading', { name: 'Where Somersloops help most' })).toBeVisible();
   await page.getByRole('button', { name: 'Switch on Synth Alt Press' }).click();
-  await expect(page.getByRole('region', { name: 'Alternate recipes' }).getByRole('rowheader', { name: 'Synth Alt Press' })).toHaveCount(0);
+  await expect(
+    page.getByRole('region', { name: 'Alternate recipes' }).getByRole('rowheader', { name: 'Synth Alt Press' }),
+  ).toHaveCount(0);
   await page.getByRole('button', { name: 'Graph', exact: true }).click();
   await expect(graph(page).getByRole('button', { name: /^Recipe Synth Alt Press/ })).toBeVisible();
 });
@@ -691,12 +837,17 @@ test('says when a plan or a suggestion needs more Power Shards than the player h
   await targetRate(page).fill('600');
   await expect(page.getByText('Updating')).toHaveCount(0);
   await page.getByRole('button', { name: 'Advice', exact: true }).click();
-  const shards = page.getByRole('group', { name: 'What you have to spend' }).getByRole('spinbutton', { name: /^Power Shards/ });
+  const shards = page
+    .getByRole('group', { name: 'What you have to spend' })
+    .getByRole('spinbutton', { name: /^Power Shards/ });
   await shards.fill('0');
   const suggested = page.getByRole('region', { name: 'Power Shards' });
   await expect(suggested.getByText(/more than you have$/).first()).toBeVisible();
   await expect(page.locator('.totals [data-over]')).toHaveCount(0);
-  await suggested.getByRole('button', { name: /^Overclock/ }).first().click();
+  await suggested
+    .getByRole('button', { name: /^Overclock/ })
+    .first()
+    .click();
   await expect(page.getByText(/^This plan needs \d+ more Power Shards than you have\.$/)).toBeVisible();
   await expect(page.locator('.totals [data-over]')).toHaveCount(1);
   await shards.fill('');
@@ -717,13 +868,16 @@ test('lists machines by stage or by machine, and filters to one machine', async 
   await first.click();
   await expect(first).toHaveAttribute('aria-pressed', 'true');
   const machine = await list.locator('tbody tr.stage th > span').first().innerText();
-  for (const cell of await list.locator('tbody tr:not(.stage) td:nth-child(2)').allInnerTexts()) expect(cell).toContain(machine);
+  for (const cell of await list.locator('tbody tr:not(.stage) td:nth-child(2)').allInnerTexts())
+    expect(cell).toContain(machine);
   await first.click();
   expect((await recipes()).length).toBe(all.length);
 });
 
 test('walks through the setup one step at a time, or shows every setting', async ({ page }) => {
-  await page.addInitScript(() => { if (!sessionStorage.getItem('reloaded')) localStorage.setItem('ficsitops.setup', 'guided'); });
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('reloaded')) localStorage.setItem('ficsitops.setup', 'guided');
+  });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/planner/');
   await expect(page.getByText('Step 1 of 8')).toBeVisible();
@@ -739,7 +893,9 @@ test('walks through the setup one step at a time, or shows every setting', async
   await expect(page.getByText('Step 2 of 8')).toBeVisible();
   await expect(page.getByRole('checkbox', { name: 'Use only what I have unlocked' })).toBeVisible();
   await page.getByRole('button', { name: /^Power/ }).click();
-  await page.getByRole('combobox', { name: 'Power', exact: true }).selectOption({ label: 'Synth Burner burning Synth Mash' });
+  await page
+    .getByRole('combobox', { name: 'Power', exact: true })
+    .selectOption({ label: 'Synth Burner burning Synth Mash' });
   await expect(page.getByRole('button', { name: /^Power Synth Burner/ })).toBeVisible();
   await page.getByRole('button', { name: 'Next: Save on' }).click();
   await expect(page.getByText('All set.', { exact: false })).toBeVisible();
@@ -766,7 +922,9 @@ test('speeds up every machine, one machine type or one recipe, and the finest se
   await page.getByRole('combobox', { name: 'Synth Mixer Somersloops' }).selectOption('2');
   await expect(totals).toContainText(/Somersloops\s*[1-9]/);
 
-  await graph(page).getByRole('button', { name: /^Recipe Synth Mash/ }).click();
+  await graph(page)
+    .getByRole('button', { name: /^Recipe Synth Mash/ })
+    .click();
   const clock = inspector(page).getByRole('combobox', { name: 'Highest clock' });
   await expect(clock.locator('option:checked')).toHaveText('Plan setting (250%)');
   await clock.selectOption({ label: '100% (0 shards)' });
@@ -793,7 +951,12 @@ test('picks items by typing, with the keyboard, and remembers recent ones', asyn
   await field.press('Escape');
   await expect(field).toHaveValue('Synth Plate');
   await page.getByRole('combobox', { name: 'Target 2 item' }).click();
-  await expect(page.getByRole('listbox', { name: 'Target 2 item' }).getByRole('group', { name: 'Recent' }).getByRole('option', { name: 'Synth Plate' })).toBeVisible();
+  await expect(
+    page
+      .getByRole('listbox', { name: 'Target 2 item' })
+      .getByRole('group', { name: 'Recent' })
+      .getByRole('option', { name: 'Synth Plate' }),
+  ).toBeVisible();
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(result.violations.map(({ id, nodes }) => [id, nodes[0].html])).toEqual([]);
 });
@@ -855,8 +1018,12 @@ test('opens long setup steps in a wider view', async ({ page }) => {
 
 test('plans the fuel for its own generators', async ({ page }) => {
   await page.goto('/planner/');
-  await page.getByRole('combobox', { name: 'Power', exact: true }).selectOption({ label: 'Synth Burner burning Synth Mash' });
-  await expect(page.locator('.result .notice').first()).toContainText(/Synth Burner burning Synth Mash make .* MW for a peak of/);
+  await page
+    .getByRole('combobox', { name: 'Power', exact: true })
+    .selectOption({ label: 'Synth Burner burning Synth Mash' });
+  await expect(page.locator('.result .notice').first()).toContainText(
+    /Synth Burner burning Synth Mash make .* MW for a peak of/,
+  );
   await expect(graph(page).getByRole('button', { name: /^Power plant Synth Burner/ })).toBeVisible();
   const shards = page.locator('.totals div').filter({ hasText: 'Power Shards' }).locator('dd');
   const before = Number(await shards.innerText());
@@ -933,7 +1100,11 @@ test('a shared link opens as a new plan and keeps the one already there', async 
   await expect(targetRate(page)).toHaveValue('33');
   expect(new URL(page.url()).hash).toBe('');
   await page.locator('.plans summary').click();
-  await page.locator('.plans').getByRole('listitem').getByRole('button', { name: /^Synth Plate/ }).click();
+  await page
+    .locator('.plans')
+    .getByRole('listitem')
+    .getByRole('button', { name: /^Synth Plate/ })
+    .click();
   await expect(targetRate(page)).toHaveValue('55');
 
   await expect.poll(async () => (await stored(page)).plan?.targets[0].rate).toBe('55');
@@ -943,7 +1114,15 @@ test('a shared link opens as a new plan and keeps the one already there', async 
 });
 
 test('still plans when the browser refuses storage', async ({ page }) => {
-  await page.addInitScript(() => { Object.defineProperty(window, 'indexedDB', { value: { open() { throw new Error('blocked'); } } }); });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'indexedDB', {
+      value: {
+        open() {
+          throw new Error('blocked');
+        },
+      },
+    });
+  });
   await page.goto('/planner/');
   await expect(page.getByText('Changes are not being saved in this browser')).toBeVisible();
   await expect(graph(page)).toBeVisible();
@@ -953,7 +1132,9 @@ test('fits a narrow screen and passes the accessibility checks in every view', a
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/planner/');
   await expect(graph(page)).toBeVisible();
-  await graph(page).getByRole('button', { name: /^Recipe Synth Reclaim/ }).click();
+  await graph(page)
+    .getByRole('button', { name: /^Recipe Synth Reclaim/ })
+    .click();
   for (const view of ['Graph', 'Build list', 'Resources', 'Flow table', 'Advice']) {
     await page.getByRole('button', { name: view, exact: true }).click();
     if (view === 'Build list') await page.getByRole('button', { name: 'By machine' }).click();
@@ -963,6 +1144,9 @@ test('fits a narrow screen and passes the accessibility checks in every view', a
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), view).toBe(true);
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-    expect(result.violations.map(({ id, nodes }) => [id, nodes[0].html]), view).toEqual([]);
+    expect(
+      result.violations.map(({ id, nodes }) => [id, nodes[0].html]),
+      view,
+    ).toEqual([]);
   }
 });

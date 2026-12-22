@@ -5,18 +5,29 @@ import { loadProductionDataset } from '../../../packages/solver/src/load-dataset
 import type { Loaded } from './game-data.ts';
 import { fromPlanFile, planFileSchema, toPlanFile } from './saved-plan.ts';
 
-const loaded = await loadProductionDataset(JSON.parse(readFileSync(new URL('./sample/dataset.json', import.meta.url), 'utf8'))) as Loaded;
+const loaded = (await loadProductionDataset(
+  JSON.parse(readFileSync(new URL('./sample/dataset.json', import.meta.url), 'utf8')),
+)) as Loaded;
 
 const firstPlan = {
-  format: 'ficsitops-plan', version: 1, datasetId: loaded.dataset.datasetId, gameVersion: loaded.dataset.game.version,
-  targets: [{ itemId: 'Desc_SynthPlate_C', rate: '37.5' }], supplies: [], limits: [],
-  recipeIds: ['Recipe_SynthPlate_C'], machines: { Recipe_SynthPlate_C: { maxClockRatio: 2 } },
+  format: 'ficsitops-plan',
+  version: 1,
+  datasetId: loaded.dataset.datasetId,
+  gameVersion: loaded.dataset.game.version,
+  targets: [{ itemId: 'Desc_SynthPlate_C', rate: '37.5' }],
+  supplies: [],
+  limits: [],
+  recipeIds: ['Recipe_SynthPlate_C'],
+  machines: { Recipe_SynthPlate_C: { maxClockRatio: 2 } },
 };
 
 function open(file: object) {
   const opened = fromPlanFile(loaded, planFileSchema.parse(file));
   assert.ok(opened.ok);
-  const again = fromPlanFile(loaded, planFileSchema.parse(JSON.parse(JSON.stringify(toPlanFile(loaded, opened.draft)))));
+  const again = fromPlanFile(
+    loaded,
+    planFileSchema.parse(JSON.parse(JSON.stringify(toPlanFile(loaded, opened.draft)))),
+  );
   assert.ok(again.ok);
   assert.deepEqual(again.draft.completed, opened.draft.completed);
   return opened.draft;
@@ -47,7 +58,10 @@ test('tells a plan from before the unlock filter, a filter that is off and a fil
   assert.equal(open(checklistPlan).completed, null);
   assert.equal(open({ ...checklistPlan, completed: null }).completed, null);
   assert.deepEqual(open({ ...checklistPlan, completed: [] }).completed, new Set());
-  assert.deepEqual(open({ ...checklistPlan, completed: ['Schematic_StartingRecipes_C'] }).completed, new Set(['Schematic_StartingRecipes_C']));
+  assert.deepEqual(
+    open({ ...checklistPlan, completed: ['Schematic_StartingRecipes_C'] }).completed,
+    new Set(['Schematic_StartingRecipes_C']),
+  );
 });
 
 test('keeps the player’s factories, and opens older plans with none', () => {
@@ -65,7 +79,7 @@ test('keeps the Power Shards and Somersloops the player has, and opens older pla
   assert.throws(() => planFileSchema.parse({ ...firstPlan, have: { shards: 1.5, somersloops: null } }));
 });
 
-test('keeps the generators\' clocks, and opens older plans at 100%', () => {
+test("keeps the generators' clocks, and opens older plans at 100%", () => {
   const power = { buildingId: 'Build_SynthBurner_C', fuelItemId: 'Desc_SynthMash_C' };
   assert.equal(open({ ...firstPlan, power }).power?.clock, undefined);
   const clocked = { ...power, clock: 2.5, also: [{ ...power, generators: 3, clock: 1.5 }] };

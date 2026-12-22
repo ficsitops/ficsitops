@@ -16,7 +16,9 @@ test('stages follow the graph, and changing a rate moves nothing', { skip: !inst
   const loaded = await loadProductionDataset(JSON.parse(readFileSync(installed!, 'utf8')));
   assert.ok(loaded.ok);
   const graphFor = (rate: string) => {
-    const targets = ['Desc_SpaceElevatorPart_7_C', 'Desc_SpaceElevatorPart_9_C', 'Desc_Computer_C'].map((itemId, key) => ({ key, itemId, rate }));
+    const targets = ['Desc_SpaceElevatorPart_7_C', 'Desc_SpaceElevatorPart_9_C', 'Desc_Computer_C'].map(
+      (itemId, key) => ({ key, itemId, rate }),
+    );
     const { request } = draftRequest(loaded, { ...defaultDraft(loaded), targets });
     const plan = planFactory(loaded, request!, solve);
     assert.ok(plan.status === 'optimal');
@@ -26,7 +28,10 @@ test('stages follow the graph, and changing a rate moves nothing', { skip: !inst
   assert.deepEqual(graphFor('3.7').nodes, graph.nodes);
   const stages = buildStages(graph);
   assert.equal(stages.flatMap(({ nodes }) => nodes).length, graph.nodes.filter(({ kind }) => kind === 'recipe').length);
-  assert.deepEqual(stages.map(({ stage }) => stage), stages.map(({ stage }) => stage).sort((a, b) => a - b));
+  assert.deepEqual(
+    stages.map(({ stage }) => stage),
+    stages.map(({ stage }) => stage).sort((a, b) => a - b),
+  );
   const titles = columnTitles(graph);
   assert.deepEqual([titles[0], titles.at(-1), titles.length], ['Resources', 'Targets', graph.layers]);
 });

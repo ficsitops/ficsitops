@@ -8,15 +8,37 @@ test('rounds to rates a player would type', () => {
 });
 
 test('says where each goal rate came from and how long it really takes', () => {
-  const [plates, rotors] = goalTargets('Phase 2 · Construction Dock', [{ itemId: 'Plate', count: 1000 }, { itemId: 'Rotor', count: 480 }], 480);
+  const [plates, rotors] = goalTargets(
+    'Phase 2 · Construction Dock',
+    [
+      { itemId: 'Plate', count: 1000 },
+      { itemId: 'Rotor', count: 480 },
+    ],
+    480,
+  );
   assert.equal(plates.rate, '2');
-  assert.equal(plates.why, 'Phase 2 · Construction Dock needs 1,000. At 2 a minute, that takes 8 h 20 min. Exactly 8 h would need 2.08 a minute.');
+  assert.equal(
+    plates.why,
+    'Phase 2 · Construction Dock needs 1,000. At 2 a minute, that takes 8 h 20 min. Exactly 8 h would need 2.08 a minute.',
+  );
   assert.equal(rotors.rate, '1');
   assert.equal(rotors.why, 'Phase 2 · Construction Dock needs 480. At 1 a minute, that takes 8 h.');
 });
 
 test('rates the app fills in look typed', () => {
-  assert.deepEqual([typedRate(1.0416666666666667), typedRate(1.0416666666666667, 'down'), typedRate(22.5), typedRate(0.001), typedRate(4.999, 'down')], [1.04, 1.04, 22.5, 0.01, 4.99]);
-  assert.equal(typedRate(0.29 * 100 / 100, 'down'), 0.29);
-  assert.deepEqual([tidySaved('1.0416666666666667'), tidySaved('1.25'), tidySaved('0.3333'), tidySaved('60')], ['1.04', '1.25', '0.3333', '60']);
+  assert.deepEqual(
+    [
+      typedRate(1.0416666666666667),
+      typedRate(1.0416666666666667, 'down'),
+      typedRate(22.5),
+      typedRate(0.001),
+      typedRate(4.999, 'down'),
+    ],
+    [1.04, 1.04, 22.5, 0.01, 4.99],
+  );
+  assert.equal(typedRate((0.29 * 100) / 100, 'down'), 0.29);
+  assert.deepEqual(
+    [tidySaved('1.0416666666666667'), tidySaved('1.25'), tidySaved('0.3333'), tidySaved('60')],
+    ['1.04', '1.25', '0.3333', '60'],
+  );
 });

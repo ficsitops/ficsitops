@@ -7,7 +7,9 @@ export type NodeCounts = Readonly<Record<Purity, number>>;
 type Placement = 'node' | 'wellSatellite';
 
 export const DEFAULT_WORLD: readonly {
-  itemId: string; placement: Placement; count: NodeCounts;
+  itemId: string;
+  placement: Placement;
+  count: NodeCounts;
   wells?: number;
 }[] = [
   { itemId: 'Desc_OreIron_C', placement: 'node', count: { impure: 39, normal: 42, pure: 46 } },
@@ -48,31 +50,55 @@ export function nodeCaps(loaded: Loaded, completed: ReadonlySet<string> | null, 
   const progress = completed && evaluateProgression(dataset, { completedSchematicIds: [...completed] });
   if (progress && !progress.ok) throw new Error(progress.diagnostics[0].message);
   const unlocked = (buildingId: string) => !progress || progress.buildings[buildingId] === 'unlocked';
-  const overclock = !progress || progress.completedWithGrants.some((id) => dataset.schematics[id]?.capabilities.includes('overclock'));
+  const overclock =
+    !progress || progress.completedWithGrants.some((id) => dataset.schematics[id]?.capabilities.includes('overclock'));
   const carriers = dataset.transport.filter(({ buildingId }) => unlocked(buildingId));
-  const fastest = (unit: string) => Math.max(0, ...carriers.flatMap((row) => unit === 'm3'
-    ? row.kind === 'pipe' ? [row.nominalM3PerMinute] : []
-    : row.kind === 'belt' ? [row.nominalItemsPerMinute] : []));
+  const fastest = (unit: string) =>
+    Math.max(
+      0,
+      ...carriers.flatMap((row) =>
+        unit === 'm3'
+          ? row.kind === 'pipe'
+            ? [row.nominalM3PerMinute]
+            : []
+          : row.kind === 'belt'
+            ? [row.nominalItemsPerMinute]
+            : [],
+      ),
+    );
 
   return DEFAULT_WORLD.flatMap(({ itemId, placement, count: world }) => {
     if (!dataset.items[itemId]) return [];
-    const count = setting.mode === 'world' ? world : setting.mine[nodeKey(itemId, placement)] ?? { impure: 0, normal: 0, pure: 0 };
+    const count =
+      setting.mode === 'world'
+        ? world
+        : (setting.mine[nodeKey(itemId, placement)] ?? { impure: 0, normal: 0, pure: 0 });
     let best: { extractor: string; clock: number; perNode: Record<Purity, number> } | null = null;
     for (const source of loaded.extractionSources) {
       if (source.itemId !== itemId || source.placement !== placement || !unlocked(source.buildingId)) continue;
       const clock = dataset.buildings[source.clockOwner ?? source.buildingId]?.clock;
-      const ratio = clock?.kind === 'adjustable' ? overclock ? clock.ratio.max : clock.withoutShardsMax : 1;
+      const ratio = clock?.kind === 'adjustable' ? (overclock ? clock.ratio.max : clock.withoutShardsMax) : 1;
       const carry = fastest(dataset.items[itemId].unit);
-      const perNode = Object.fromEntries((['impure', 'normal', 'pure'] as const).map((purity) => [
-        purity, Math.min(source.baseOutputPerMinute * (source.purityMultiplier?.[purity] ?? 1) * ratio, carry),
-      ])) as Record<Purity, number>;
+      const perNode = Object.fromEntries(
+        (['impure', 'normal', 'pure'] as const).map((purity) => [
+          purity,
+          Math.min(source.baseOutputPerMinute * (source.purityMultiplier?.[purity] ?? 1) * ratio, carry),
+        ]),
+      ) as Record<Purity, number>;
       if (!best || perNode.pure > best.perNode.pure) best = { extractor: source.buildingId, clock: ratio, perNode };
     }
     const perNode = best?.perNode ?? { impure: 0, normal: 0, pure: 0 };
-    return [{
-      itemId, placement, count, extractor: best?.extractor ?? null, clock: best?.clock ?? 1, perNode,
-      perMinute: count.impure * perNode.impure + count.normal * perNode.normal + count.pure * perNode.pure,
-    }];
+    return [
+      {
+        itemId,
+        placement,
+        count,
+        extractor: best?.extractor ?? null,
+        clock: best?.clock ?? 1,
+        perNode,
+        perMinute: count.impure * perNode.impure + count.normal * perNode.normal + count.pure * perNode.pure,
+      },
+    ];
   });
 }
 
@@ -93,17 +119,37 @@ export function miningEstimates(loaded: Loaded, completed: ReadonlySet<string> |
     if (power?.kind !== 'fixed') continue;
     const perExtractor = source.baseOutputPerMinute * (source.purityMultiplier?.normal ?? 1);
     const known = best.get(source.itemId);
-    if (!known || perExtractor > known.perExtractor) best.set(source.itemId, { itemId: source.itemId, buildingId: source.buildingId, perExtractor, mw: power.baseMw });
+    if (!known || perExtractor > known.perExtractor)
+      best.set(source.itemId, { itemId: source.itemId, buildingId: source.buildingId, perExtractor, mw: power.baseMw });
   }
   for (const source of loaded.extractionSources) {
-    const world = DEFAULT_WORLD.find(({ itemId, placement }) => itemId === source.itemId && placement === 'wellSatellite');
+    const world = DEFAULT_WORLD.find(
+      ({ itemId, placement }) => itemId === source.itemId && placement === 'wellSatellite',
+    );
     const owner = 'clockOwner' in source ? source.clockOwner : undefined;
-    if (source.placement !== 'wellSatellite' || best.has(source.itemId) || !world?.wells || !owner || !unlocked(source.buildingId) || !unlocked(owner)) continue;
+    if (
+      source.placement !== 'wellSatellite' ||
+      best.has(source.itemId) ||
+      !world?.wells ||
+      !owner ||
+      !unlocked(source.buildingId) ||
+      !unlocked(owner)
+    )
+      continue;
     const power = dataset.buildings[owner]?.activePower;
     if (power?.kind !== 'fixed') continue;
     const purity = source.purityMultiplier ?? { impure: 1, normal: 1, pure: 1 };
-    const total = (['impure', 'normal', 'pure'] as const).reduce((sum, key) => sum + world.count[key] * source.baseOutputPerMinute * purity[key], 0);
-    if (total > 0) best.set(source.itemId, { itemId: source.itemId, buildingId: owner, perExtractor: total / world.wells, mw: power.baseMw });
+    const total = (['impure', 'normal', 'pure'] as const).reduce(
+      (sum, key) => sum + world.count[key] * source.baseOutputPerMinute * purity[key],
+      0,
+    );
+    if (total > 0)
+      best.set(source.itemId, {
+        itemId: source.itemId,
+        buildingId: owner,
+        perExtractor: total / world.wells,
+        mw: power.baseMw,
+      });
   }
   return [...best.values()];
 }

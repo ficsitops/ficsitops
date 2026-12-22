@@ -5,7 +5,8 @@ test('the front page leads to the planner and its example list counts machines',
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Less calculating.More building.');
   await expect(page.getByText('7 of 14 machines')).toBeVisible();
-  for (const name of ['Iron Rod', 'Screws', 'Reinforced Iron Plate']) await page.getByRole('checkbox', { name }).check();
+  for (const name of ['Iron Rod', 'Screws', 'Reinforced Iron Plate'])
+    await page.getByRole('checkbox', { name }).check();
   await expect(page.getByText('All 14 built')).toBeVisible();
   await page.getByLabel('Clock speed in percent').fill('250');
   await expect(page.locator('#clock-count')).toHaveText('5');
@@ -33,10 +34,19 @@ test('the front page tells search engines and link previews what it is', async (
   await page.goto('/');
   await expect(page).toHaveTitle(/Satisfactory Calculator/);
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://ficsitops.app/');
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://ficsitops.app/og-image.png');
-  const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}');
-  expect(data['@graph'].map((entry: { '@type': string }) => entry['@type'])).toEqual(['WebApplication', 'WebSite', 'FAQPage']);
-  for (const { name } of data['@graph'][2].mainEntity) await expect(page.locator('summary', { hasText: name })).toHaveCount(1);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    'https://ficsitops.app/og-image.png',
+  );
+  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}');
+  expect(data['@graph'].map((entry: { '@type': string }) => entry['@type'])).toEqual([
+    'WebApplication',
+    'WebSite',
+    'FAQPage',
+  ]);
+  for (const { name } of data['@graph'][2].mainEntity)
+    await expect(page.locator('summary', { hasText: name })).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'What you get' })).toHaveCount(0);
-  for (const path of ['/robots.txt', '/sitemap.xml', '/og-image.png']) expect((await request.get(path)).ok()).toBe(true);
+  for (const path of ['/robots.txt', '/sitemap.xml', '/og-image.png'])
+    expect((await request.get(path)).ok()).toBe(true);
 });

@@ -9,19 +9,40 @@ import type { WorkerRequest } from '../src/planner-worker.ts';
 import { createPlanner } from '../src/planner.ts';
 
 type Loaded = Extract<Awaited<ReturnType<typeof loadProductionDataset>>, { ok: true }>;
-const item = { form: 'solid', unit: 'item', resource: false, fuelEnergyMjPerUnit: null, sink: { kind: 'unknown' } } as const;
+const item = {
+  form: 'solid',
+  unit: 'item',
+  resource: false,
+  fuelEnergyMjPerUnit: null,
+  sink: { kind: 'unknown' },
+} as const;
 const operation = {
-  recipeId: 'Plate', buildingId: 'Press', content: 'base', variant: 'standard', baseCyclesPerMinute: 10,
-  inputs: [{ itemId: 'Ore', amount: 3, unit: 'item' }], outputs: [{ itemId: 'Plate', amount: 2, unit: 'item' }],
-  recipeAvailability: { kind: 'always' }, buildingAvailability: { kind: 'always' }, requiresCapacityBound: false,
-  clock: { kind: 'adjustable', ratio: { min: 0.01, max: 2.5 }, withoutShardsMax: 1, incrementPerShard: 0.5, maxShards: 3 },
+  recipeId: 'Plate',
+  buildingId: 'Press',
+  content: 'base',
+  variant: 'standard',
+  baseCyclesPerMinute: 10,
+  inputs: [{ itemId: 'Ore', amount: 3, unit: 'item' }],
+  outputs: [{ itemId: 'Plate', amount: 2, unit: 'item' }],
+  recipeAvailability: { kind: 'always' },
+  buildingAvailability: { kind: 'always' },
+  requiresCapacityBound: false,
+  clock: {
+    kind: 'adjustable',
+    ratio: { min: 0.01, max: 2.5 },
+    withoutShardsMax: 1,
+    incrementPerShard: 0.5,
+    maxShards: 3,
+  },
   amplification: { kind: 'output', slots: 2, incrementPerSlot: 0.5, powerExponent: 2 },
   power: { kind: 'fixed', baseMw: 10, clockExponent: 1.5 },
 } satisfies Operation;
 const loaded = { dataset: { items: { Ore: item, Plate: item } }, operations: [operation] } as unknown as Loaded;
 const request = (perMinute: number, machines?: FactoryRequest['machines']): FactoryRequest => ({
-  targets: [{ itemId: 'Plate', perMinute }], recipeIds: ['Plate'],
-  resources: [{ itemId: 'Ore', maxPerMinute: null, weight: 1 }], machines,
+  targets: [{ itemId: 'Plate', perMinute }],
+  recipeIds: ['Plate'],
+  resources: [{ itemId: 'Ore', maxPerMinute: null, weight: 1 }],
+  machines,
 });
 
 test('plans a factory with machine settings', async () => {
@@ -42,7 +63,10 @@ test('plans a factory with machine settings', async () => {
   assert.deepEqual(codes({ Nope: {} }), ['plan.recipe']);
   assert.deepEqual(codes({ Plate: { somersloops: 3 } }), ['amplification.range']);
   assert.deepEqual(codes({ Plate: { maxClockRatio: 3 } }), ['clock.range']);
-  const stations = { ...loaded, operations: [operation, { ...operation, buildingId: 'Mill', amplification: { kind: 'none' } }] } as Loaded;
+  const stations = {
+    ...loaded,
+    operations: [operation, { ...operation, buildingId: 'Mill', amplification: { kind: 'none' } }],
+  } as Loaded;
   const status = (buildingIds?: string[]) =>
     planFactory(stations, { ...request(40, { Plate: { somersloops: 2 } }), buildingIds }, solve).status;
   assert.deepEqual([status(['Press']), status()], ['optimal', 'invalid']);
@@ -50,7 +74,13 @@ test('plans a factory with machine settings', async () => {
 
 test('saves machines or power when asked, by choosing another recipe', async () => {
   const solve = highsSolver(await loadHighs());
-  const cast = { ...operation, recipeId: 'Cast', baseCyclesPerMinute: 40, inputs: [{ ...operation.inputs[0], amount: 4 }], power: { ...operation.power, baseMw: 60 } };
+  const cast = {
+    ...operation,
+    recipeId: 'Cast',
+    baseCyclesPerMinute: 40,
+    inputs: [{ ...operation.inputs[0], amount: 4 }],
+    power: { ...operation.power, baseMw: 60 },
+  };
   const both = { ...loaded, operations: [operation, cast] } as unknown as Loaded;
   const used = (change: Partial<FactoryRequest>) => {
     const plan = planFactory(both, { ...request(80), recipeIds: ['Plate', 'Cast'], ...change }, solve);
@@ -65,31 +95,59 @@ test('saves machines or power when asked, by choosing another recipe', async () 
   const unknown = { ...loaded, operations: [operation, mystery] } as unknown as Loaded;
   const plan = planFactory(unknown, { ...request(80), recipeIds: ['Plate', 'Mystery'], priority: 'power' }, solve);
   assert.ok(plan.status === 'optimal');
-  assert.deepEqual(plan.machines.map(({ recipeId }) => recipeId), ['Plate']);
+  assert.deepEqual(
+    plan.machines.map(({ recipeId }) => recipeId),
+    ['Plate'],
+  );
 });
 
 test('finds the most a request can make', async () => {
   const solve = highsSolver(await loadHighs());
-  const most = (ore: number | null, change: Partial<FactoryRequest> = {}) => maxRate((asked) => planFactory(loaded, asked, solve), {
-    ...request(0), resources: [{ itemId: 'Ore', maxPerMinute: ore, weight: 1 }], ...change,
-  }, 'Plate');
+  const most = (ore: number | null, change: Partial<FactoryRequest> = {}) =>
+    maxRate(
+      (asked) => planFactory(loaded, asked, solve),
+      {
+        ...request(0),
+        resources: [{ itemId: 'Ore', maxPerMinute: ore, weight: 1 }],
+        ...change,
+      },
+      'Plate',
+    );
   assert.deepEqual(await most(480), { status: 'found', perMinute: 320 });
   assert.deepEqual(await most(0.1), { status: 'found', perMinute: 0.0666666 });
-  assert.deepEqual(await most(480, { supplies: [{ itemId: 'Plate', maxPerMinute: 5 }] }), { status: 'found', perMinute: 325 });
-  assert.deepEqual(await most(480, { targets: [{ itemId: 'Ore', perMinute: 30 }] }), { status: 'found', perMinute: 300 });
-  assert.deepEqual(await most(480, { targets: [{ itemId: 'Ore', perMinute: 500 }] }), { status: 'blocked', itemId: 'Ore' });
+  assert.deepEqual(await most(480, { supplies: [{ itemId: 'Plate', maxPerMinute: 5 }] }), {
+    status: 'found',
+    perMinute: 325,
+  });
+  assert.deepEqual(await most(480, { targets: [{ itemId: 'Ore', perMinute: 30 }] }), {
+    status: 'found',
+    perMinute: 300,
+  });
+  assert.deepEqual(await most(480, { targets: [{ itemId: 'Ore', perMinute: 500 }] }), {
+    status: 'blocked',
+    itemId: 'Ore',
+  });
   assert.deepEqual([await most(null), await most(0)], [{ status: 'unlimited' }, { status: 'none' }]);
   assert.deepEqual(await most(3e6), { status: 'found', perMinute: 2e6 });
   assert.deepEqual(await most(7.5e-7), { status: 'found', perMinute: 5e-7 });
-  assert.deepEqual(await most(3e6, { targets: [{ itemId: 'Ore', perMinute: 2e6 }] }), { status: 'found', perMinute: 666666 });
+  assert.deepEqual(await most(3e6, { targets: [{ itemId: 'Ore', perMinute: 2e6 }] }), {
+    status: 'found',
+    perMinute: 666666,
+  });
 });
 
 function fakeWorker() {
   const sent: WorkerRequest[] = [];
   const port = {
-    onmessage: null as Worker['onmessage'], onerror: null as Worker['onerror'], terminated: false,
-    postMessage: (message: WorkerRequest) => { sent.push(message); },
-    terminate() { port.terminated = true; },
+    onmessage: null as Worker['onmessage'],
+    onerror: null as Worker['onerror'],
+    terminated: false,
+    postMessage: (message: WorkerRequest) => {
+      sent.push(message);
+    },
+    terminate() {
+      port.terminated = true;
+    },
   };
   const reply = async (index: number, body: { value: unknown } | { error: string }) => {
     port.onmessage?.call(port as never, { data: { id: sent[index].id, ...body } } as MessageEvent);

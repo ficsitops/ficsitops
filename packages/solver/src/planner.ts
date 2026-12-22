@@ -30,7 +30,9 @@ export function createPlanner(worker: Port) {
     if ('error' in data) entry?.reject(new Error(data.error));
     else entry?.resolve(data.value as never);
   };
-  function send<T>(message: { kind: 'load'; dataset: unknown } | { kind: 'plan'; request: FactoryRequest }): Promise<T> {
+  function send<T>(
+    message: { kind: 'load'; dataset: unknown } | { kind: 'plan'; request: FactoryRequest },
+  ): Promise<T> {
     if (stopped) return Promise.reject(stopped);
     return new Promise((resolve, reject) => {
       const id = ++lastId;
@@ -42,10 +44,13 @@ export function createPlanner(worker: Port) {
     const mine = revision;
     running = true;
     send<FactoryResult>({ kind: 'plan', request: job.request })
-      .then((result) => job.resolve(mine === revision ? result : null), (error: Error) => {
-        if (stopped || mine === revision) job.reject(error);
-        else job.resolve(null);
-      })
+      .then(
+        (result) => job.resolve(mine === revision ? result : null),
+        (error: Error) => {
+          if (stopped || mine === revision) job.reject(error);
+          else job.resolve(null);
+        },
+      )
       .finally(() => {
         running = false;
         const waiting = next;

@@ -34,12 +34,12 @@ Rules for Satisfactory 1.2.5.3 with the default world and game settings. Coeffic
 
 ## Fixture acceptance cases
 
-| Case | Expected |
-| --- | --- |
-| Iron Plate, one Constructor at 100% | 30 ingots make 20 plates a minute. At 50% with one Somersloop, 15 ingots make 20 plates for about 1.6 times the power. |
+| Case                                                                | Expected                                                                                                                                                                   |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Iron Plate, one Constructor at 100%                                 | 30 ingots make 20 plates a minute. At 50% with one Somersloop, 15 ingots make 20 plates for about 1.6 times the power.                                                     |
 | One Alumina Solution Refinery at 100% feeding Aluminum Scrap at 50% | 120 m³ of solution is used up. Returns 60 m³ of water and makes 180 scrap a minute. Needs 120 m³ of outside water, 120 bauxite and 60 coal. The 50 silica needs an outlet. |
-| Dark Matter Crystal, one Particle Accelerator at 100% | 150 m³ of residue and 30 diamonds make 30 crystals a minute at 500–1,500 MW, average 1,000. |
-| Nuclear Power Plant on uranium at 100% | 0.2 rods and 240 m³ of water a minute give 2,500 MW and 10 waste. |
+| Dark Matter Crystal, one Particle Accelerator at 100%               | 150 m³ of residue and 30 diamonds make 30 crystals a minute at 500–1,500 MW, average 1,000.                                                                                |
+| Nuclear Power Plant on uranium at 100%                              | 0.2 rods and 240 m³ of water a minute give 2,500 MW and 10 waste.                                                                                                          |
 
 ## Still open
 

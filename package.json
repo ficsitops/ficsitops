@@ -15,7 +15,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "playwright test",
-    "test:unit": "node --disable-warning=ExperimentalWarning --test packages/solver/test/dataset.test.ts packages/solver/test/plan.test.ts packages/solver/test/schedule.test.ts packages/solver/test/supply.test.ts packages/solver/test/planner.test.ts packages/solver/test/power-plant.test.ts packages/solver/test/game-mode.test.ts apps/web/src/plan-graph.test.ts apps/web/src/build-progress.test.ts apps/web/src/saved-plan.test.ts apps/web/src/share-link.test.ts apps/web/src/transport.test.ts apps/web/src/game-goals.test.ts apps/web/src/goal-rates.test.ts apps/web/src/speed.test.ts apps/web/src/item-match.test.ts apps/web/src/recipe-groups.test.ts apps/web/src/factory-groups.test.ts apps/web/src/belt-split.test.ts apps/web/src/save-file.test.ts apps/web/src/map-nodes.test.ts apps/web/src/advice.test.ts apps/web/src/machines.test.ts apps/web/src/outlets.test.ts apps/web/src/stages.test.ts apps/web/src/unlocks.test.ts apps/web/src/licenses.test.ts apps/web/src/head-lift.test.ts apps/web/src/power-storage.test.ts apps/web/src/ship.test.ts apps/web/src/exploration-sink.test.ts"
+    "test:unit": "node --disable-warning=ExperimentalWarning --test \"packages/solver/test/*.test.ts\" \"apps/web/src/*.test.ts\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.2",
@@ -37,6 +39,8 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "prettier": "3.10.3",
     "typescript": "5.9.3",
     "typescript-eslint": "8.76.0",
     "vite": "8.4.4"

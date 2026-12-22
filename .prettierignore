@@ -1,0 +1,6 @@
+game-data/
+tests/fixtures/
+apps/web/public/licenses.txt
+apps/web/src/sample/
+package-lock.json
+dist/

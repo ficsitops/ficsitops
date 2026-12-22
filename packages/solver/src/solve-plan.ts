@@ -15,18 +15,21 @@ export type PlanRequest = {
 
 export type PlanResult =
   | {
-    status: 'optimal';
-    operations: readonly {
-      recipeId: string;
-      buildingId: string;
-      cyclesPerMinute: number;
-      machineEquivalents: number;
-    }[];
-    resources: readonly { itemId: string; perMinute: number }[];
-    supplies: readonly { itemId: string; usedPerMinute: number; sparePerMinute: number }[];
-    surplus: readonly { itemId: string; perMinute: number; sink: Items[string]['sink']['kind'] }[];
-  }
-  | { status: 'infeasible'; unmet: readonly { itemId: string; requestedPerMinute: number; achievablePerMinute: number }[] }
+      status: 'optimal';
+      operations: readonly {
+        recipeId: string;
+        buildingId: string;
+        cyclesPerMinute: number;
+        machineEquivalents: number;
+      }[];
+      resources: readonly { itemId: string; perMinute: number }[];
+      supplies: readonly { itemId: string; usedPerMinute: number; sparePerMinute: number }[];
+      surplus: readonly { itemId: string; perMinute: number; sink: Items[string]['sink']['kind'] }[];
+    }
+  | {
+      status: 'infeasible';
+      unmet: readonly { itemId: string; requestedPerMinute: number; achievablePerMinute: number }[];
+    }
   | { status: 'invalid'; diagnostics: readonly DatasetDiagnostic[] }
   | { status: 'failed'; message: string };
 
@@ -34,11 +37,14 @@ export const TOLERANCE = 1e-6;
 const ROUNDING = 1e-9;
 
 export function usableOperations(
-  operations: readonly Operation[], { recipeIds, buildingIds }: Pick<PlanRequest, 'recipeIds' | 'buildingIds'>,
+  operations: readonly Operation[],
+  { recipeIds, buildingIds }: Pick<PlanRequest, 'recipeIds' | 'buildingIds'>,
 ): Operation[] {
   const recipes = new Set(recipeIds);
   const buildings = buildingIds && new Set(buildingIds);
-  return operations.filter(({ recipeId, buildingId }) => recipes.has(recipeId) && (!buildings || buildings.has(buildingId)));
+  return operations.filter(
+    ({ recipeId, buildingId }) => recipes.has(recipeId) && (!buildings || buildings.has(buildingId)),
+  );
 }
 
 type Sizes = { items: ReadonlyMap<string, number>; rates: ReadonlyMap<Operation, number> };
@@ -47,12 +53,13 @@ function estimateSizes(operations: readonly Operation[], targets: PlanRequest['t
   const items = new Map<string, number>();
   const rates = new Map<Operation, number>();
   const makers = new Map<string, Operation[]>();
-  for (const operation of operations) for (const { itemId } of operation.outputs) {
-    makers.set(itemId, [...makers.get(itemId) ?? [], operation]);
-  }
+  for (const operation of operations)
+    for (const { itemId } of operation.outputs) {
+      makers.set(itemId, [...(makers.get(itemId) ?? []), operation]);
+    }
   const open = new Map(targets.map(({ itemId, perMinute }) => [itemId, perMinute]));
   while (open.size) {
-    const [itemId, size] = [...open].reduce((largest, entry) => entry[1] > largest[1] ? entry : largest);
+    const [itemId, size] = [...open].reduce((largest, entry) => (entry[1] > largest[1] ? entry : largest));
     open.delete(itemId);
     items.set(itemId, size);
     for (const operation of makers.get(itemId) ?? []) {
@@ -60,7 +67,8 @@ function estimateSizes(operations: readonly Operation[], targets: PlanRequest['t
       const cycles = size / operation.outputs.find((output) => output.itemId === itemId)!.amount;
       rates.set(operation, cycles);
       for (const input of operation.inputs) {
-        if (!items.has(input.itemId)) open.set(input.itemId, Math.max(open.get(input.itemId) ?? 0, cycles * input.amount));
+        if (!items.has(input.itemId))
+          open.set(input.itemId, Math.max(open.get(input.itemId) ?? 0, cycles * input.amount));
       }
     }
   }
@@ -85,7 +93,10 @@ function check(items: Items, operations: readonly Operation[], request: PlanRequ
     });
   }
   function checkItems(rows: readonly { itemId: string }[], path: string) {
-    unique(rows.map((row) => row.itemId), path);
+    unique(
+      rows.map((row) => row.itemId),
+      path,
+    );
     rows.forEach(({ itemId }, index) => {
       if (!Object.hasOwn(items, itemId)) report('plan.item', `${path}[${index}].itemId`, `Unknown item ${itemId}`);
     });
@@ -111,7 +122,10 @@ function check(items: Items, operations: readonly Operation[], request: PlanRequ
     if (!known.has(id)) report('plan.recipe', `recipeIds[${index}]`, `Unknown recipe ${id}`);
   });
   const caps = request.operationCaps ?? [];
-  unique(caps.map((cap) => cap.recipeId), 'operationCaps');
+  unique(
+    caps.map((cap) => cap.recipeId),
+    'operationCaps',
+  );
   caps.forEach(({ recipeId, maxOperationCyclesPerMinute }, index) => {
     if (!known.has(recipeId)) report('plan.recipe', `operationCaps[${index}].recipeId`, `Unknown recipe ${recipeId}`);
     if (!valid(maxOperationCyclesPerMinute)) {
@@ -148,23 +162,31 @@ export function solvePlan(
 }
 
 function solveScaled(
-  items: Items, allOperations: readonly Operation[], request: PlanRequest, solve: LinearSolver, cost?: OperationCost, known?: Sizes,
+  items: Items,
+  allOperations: readonly Operation[],
+  request: PlanRequest,
+  solve: LinearSolver,
+  cost?: OperationCost,
+  known?: Sizes,
 ): { result: PlanResult; sizes?: Sizes } {
-  const order = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
+  const order = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   const byItem = (a: { itemId: string }, b: { itemId: string }) => order(a.itemId, b.itemId);
   const enabled = new Set(request.recipeIds);
-  const operations = usableOperations(allOperations, request)
-    .sort((a, b) => order(a.recipeId, b.recipeId) || order(a.buildingId, b.buildingId));
+  const operations = usableOperations(allOperations, request).sort(
+    (a, b) => order(a.recipeId, b.recipeId) || order(a.buildingId, b.buildingId),
+  );
   const targets = request.targets.filter((target) => target.perMinute > 0).sort(byItem);
-  const supplies = [...request.supplies ?? []].sort(byItem);
+  const supplies = [...(request.supplies ?? [])].sort(byItem);
   const resources = [...request.resources].sort(byItem);
   const caps = new Map(request.operationCaps?.map((cap) => [cap.recipeId, cap.maxOperationCyclesPerMinute]));
 
   const scale = Math.max(0, ...targets.map((target) => target.perMinute)) || 1;
-  const itemIds = [...new Set([
-    ...operations.flatMap((operation) => [...operation.inputs, ...operation.outputs].map((amount) => amount.itemId)),
-    ...[...targets, ...supplies, ...resources].map((row) => row.itemId),
-  ])].sort(order);
+  const itemIds = [
+    ...new Set([
+      ...operations.flatMap((operation) => [...operation.inputs, ...operation.outputs].map((amount) => amount.itemId)),
+      ...[...targets, ...supplies, ...resources].map((row) => row.itemId),
+    ]),
+  ].sort(order);
   const sizes = known ?? estimateSizes(operations, targets);
   const itemSize = itemIds.map((id) => sizes.items.get(id) ?? scale);
   const rowOf = new Map(itemIds.map((id, index) => [id, index]));
@@ -182,7 +204,8 @@ function solveScaled(
     return [...terms];
   });
   const draw = (itemId: string, max: number | null): Column => ({
-    max: max === null ? null : max / itemSize[rowOf.get(itemId)!], terms: [[rowOf.get(itemId)!, 1]],
+    max: max === null ? null : max / itemSize[rowOf.get(itemId)!],
+    terms: [[rowOf.get(itemId)!, 1]],
   });
   const cappedRecipes = [...caps.keys()].filter((id) => enabled.has(id)).sort(order);
   const capRow = new Map(cappedRecipes.map((id, index) => [id, itemIds.length + index]));
@@ -193,8 +216,11 @@ function solveScaled(
   const columns: Column[] = [
     ...operations.map(({ recipeId }, index): Column => {
       const row = capRow.get(recipeId);
-      const terms = net[index].map(([item, amount]) => [item, amount * columnSize[index] / itemSize[item]] as const);
-      return { max: null, terms: row === undefined ? terms : [...terms, [row, columnSize[index] / (caps.get(recipeId) || 1)]] };
+      const terms = net[index].map(([item, amount]) => [item, (amount * columnSize[index]) / itemSize[item]] as const);
+      return {
+        max: null,
+        terms: row === undefined ? terms : [...terms, [row, columnSize[index] / (caps.get(recipeId) || 1)]],
+      };
     }),
     ...supplies.map((supply) => draw(supply.itemId, supply.maxPerMinute)),
     ...resources.map((resource) => draw(resource.itemId, resource.maxPerMinute)),
@@ -206,83 +232,129 @@ function solveScaled(
 
   const shortfall = targets.map((target) => draw(target.itemId, target.perMinute));
   const elastic = solve({ columns: [...columns, ...shortfall], rows }, [
-    ...columns.map(() => 0), ...targets.map(({ itemId, perMinute }) => itemSize[rowOf.get(itemId)!] / perMinute),
+    ...columns.map(() => 0),
+    ...targets.map(({ itemId, perMinute }) => itemSize[rowOf.get(itemId)!] / perMinute),
   ]);
-  if (!('values' in elastic)) return { result: { status: 'failed', message: `Feasibility check ended as ${elastic.status}` } };
+  if (!('values' in elastic))
+    return { result: { status: 'failed', message: `Feasibility check ended as ${elastic.status}` } };
   const unmet = targets.flatMap(({ itemId, perMinute }, index) => {
     const missing = elastic.values[columns.length + index] * itemSize[rowOf.get(itemId)!];
-    return missing <= TOLERANCE * perMinute ? [] : [{
-      itemId, requestedPerMinute: perMinute, achievablePerMinute: Math.max(0, perMinute - missing),
-    }];
+    return missing <= TOLERANCE * perMinute
+      ? []
+      : [
+          {
+            itemId,
+            requestedPerMinute: perMinute,
+            achievablePerMinute: Math.max(0, perMinute - missing),
+          },
+        ];
   });
   if (unmet.length) return { result: { status: 'infeasible', unmet } };
 
   const resourceStart = operations.length + supplies.length;
   const goals = [
-    ...cost ? [columns.map((_, index) => index < operations.length ? cost(operations[index]) * columnSize[index] : 0)] : [],
-    columns.map((_, index) => index < resourceStart ? 0 : resources[index - resourceStart].weight * columnSize[index]),
-    columns.map(({ terms }) => terms.reduce((sum, [row, amount]) => row < itemIds.length ? sum + amount * itemSize[row] : sum, 0)),
-    ...resources.some(({ weight }) => weight === 0)
-      ? [columns.map((_, index) => index >= resourceStart && resources[index - resourceStart].weight === 0 ? columnSize[index] : 0)]
-      : [],
-    columns.map((_, index) => index < operations.length ? columnSize[index] / operations[index].baseCyclesPerMinute : 0),
+    ...(cost
+      ? [columns.map((_, index) => (index < operations.length ? cost(operations[index]) * columnSize[index] : 0))]
+      : []),
+    columns.map((_, index) =>
+      index < resourceStart ? 0 : resources[index - resourceStart].weight * columnSize[index],
+    ),
+    columns.map(({ terms }) =>
+      terms.reduce((sum, [row, amount]) => (row < itemIds.length ? sum + amount * itemSize[row] : sum), 0),
+    ),
+    ...(resources.some(({ weight }) => weight === 0)
+      ? [
+          columns.map((_, index) =>
+            index >= resourceStart && resources[index - resourceStart].weight === 0 ? columnSize[index] : 0,
+          ),
+        ]
+      : []),
+    columns.map((_, index) =>
+      index < operations.length ? columnSize[index] / operations[index].baseCyclesPerMinute : 0,
+    ),
   ].map((goal) => goal.map((value) => value / scale));
   const reached: number[] = [];
   let values: readonly number[] = [];
   for (const [stage, goal] of goals.entries()) {
-    const attempt = (slack: number) => solve({
-      columns: columns.map((column, index) => ({
-        ...column,
-        terms: [...column.terms, ...reached.map((_, held) => [rows.length + held, goals[held][index]] as const)],
-      })),
-      rows: [...rows, ...reached.map((best) => ({ min: null, max: best + slack * Math.max(1, Math.abs(best)) }))],
-    }, goal);
+    const attempt = (slack: number) =>
+      solve(
+        {
+          columns: columns.map((column, index) => ({
+            ...column,
+            terms: [...column.terms, ...reached.map((_, held) => [rows.length + held, goals[held][index]] as const)],
+          })),
+          rows: [...rows, ...reached.map((best) => ({ min: null, max: best + slack * Math.max(1, Math.abs(best)) }))],
+        },
+        goal,
+      );
     let solution = attempt(0);
     if (!('values' in solution) && stage > 0) solution = attempt(1e-8);
-    if (!('values' in solution)) return { result: { status: 'failed', message: `Goal ${stage + 1} ended as ${solution.status}` } };
+    if (!('values' in solution))
+      return { result: { status: 'failed', message: `Goal ${stage + 1} ended as ${solution.status}` } };
     values = solution.values;
     reached.push(solution.objective);
   }
 
-  const flows = values.map((value) => value <= ROUNDING ? 0 : value);
+  const flows = values.map((value) => (value <= ROUNDING ? 0 : value));
   const balance = itemIds.map((id) => -(wanted.get(id) ?? 0));
   const traffic = itemIds.map((id) => wanted.get(id) ?? 0);
   columns.forEach(({ terms }, index) => {
-    for (const [row, amount] of terms) if (row < itemIds.length) {
-      balance[row] += amount * flows[index] * itemSize[row];
-      traffic[row] += Math.abs(amount * flows[index] * itemSize[row]);
-    }
+    for (const [row, amount] of terms)
+      if (row < itemIds.length) {
+        balance[row] += amount * flows[index] * itemSize[row];
+        traffic[row] += Math.abs(amount * flows[index] * itemSize[row]);
+      }
   });
   const allowance = traffic.map((total, row) => TOLERANCE * total + ROUNDING * itemSize[row]);
-  const broken = balance.findIndex((value, row) => value < -(wanted.has(itemIds[row]) ? TOLERANCE * traffic[row] : allowance[row]));
+  const broken = balance.findIndex(
+    (value, row) => value < -(wanted.has(itemIds[row]) ? TOLERANCE * traffic[row] : allowance[row]),
+  );
   const rates = flows.map((value, index) => value * columnSize[index]);
   const flowOf = (itemId: string) => traffic[rowOf.get(itemId)!] || itemSize[rowOf.get(itemId)!];
-  if (broken >= 0) return {
-    result: { status: 'failed', message: `${itemIds[broken]} is short by ${-balance[broken]} per minute` },
-    sizes: {
-      items: new Map(itemIds.map((id) => [id, flowOf(id)])),
-      rates: new Map(operations.map((operation, index) => [
-        operation, rates[index] || Math.min(...operation.outputs.map(({ itemId, amount }) => flowOf(itemId) / amount)),
-      ])),
-    },
-  };
-  const matters = (index: number) => columns[index].terms.some(([row, amount]) =>
-    row < itemIds.length && Math.abs(amount * flows[index] * itemSize[row]) > TOLERANCE * traffic[row]);
+  if (broken >= 0)
+    return {
+      result: { status: 'failed', message: `${itemIds[broken]} is short by ${-balance[broken]} per minute` },
+      sizes: {
+        items: new Map(itemIds.map((id) => [id, flowOf(id)])),
+        rates: new Map(
+          operations.map((operation, index) => [
+            operation,
+            rates[index] || Math.min(...operation.outputs.map(({ itemId, amount }) => flowOf(itemId) / amount)),
+          ]),
+        ),
+      },
+    };
+  const matters = (index: number) =>
+    columns[index].terms.some(
+      ([row, amount]) =>
+        row < itemIds.length && Math.abs(amount * flows[index] * itemSize[row]) > TOLERANCE * traffic[row],
+    );
   const result: PlanResult = {
     status: 'optimal',
-    operations: operations.flatMap(({ recipeId, buildingId, baseCyclesPerMinute }, index) => matters(index)
-      ? [{ recipeId, buildingId, cyclesPerMinute: rates[index], machineEquivalents: rates[index] / baseCyclesPerMinute }]
-      : []),
-    resources: resources.flatMap(({ itemId }, index) => rates[resourceStart + index]
-      ? [{ itemId, perMinute: rates[resourceStart + index] }]
-      : []),
+    operations: operations.flatMap(({ recipeId, buildingId, baseCyclesPerMinute }, index) =>
+      matters(index)
+        ? [
+            {
+              recipeId,
+              buildingId,
+              cyclesPerMinute: rates[index],
+              machineEquivalents: rates[index] / baseCyclesPerMinute,
+            },
+          ]
+        : [],
+    ),
+    resources: resources.flatMap(({ itemId }, index) =>
+      rates[resourceStart + index] ? [{ itemId, perMinute: rates[resourceStart + index] }] : [],
+    ),
     supplies: supplies.map(({ itemId, maxPerMinute }, index) => {
       const used = Math.min(maxPerMinute, rates[operations.length + index]);
       return { itemId, usedPerMinute: used, sparePerMinute: maxPerMinute - used };
     }),
-    surplus: itemIds.flatMap((itemId, row) => balance[row] > ROUNDING * (traffic[row] + itemSize[row])
-      ? [{ itemId, perMinute: balance[row], sink: items[itemId].sink.kind }]
-      : []),
+    surplus: itemIds.flatMap((itemId, row) =>
+      balance[row] > ROUNDING * (traffic[row] + itemSize[row])
+        ? [{ itemId, perMinute: balance[row], sink: items[itemId].sink.kind }]
+        : [],
+    ),
   };
   return { result };
 }

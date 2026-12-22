@@ -2,14 +2,17 @@ import { z } from 'zod';
 
 export const manufacturingCoverage = ['items', 'recipes.automated', 'buildings.manufacturers'] as const;
 export const supportedCoverage = [
-  ...manufacturingCoverage, 'schematics', 'extraction', 'generators', 'construction', 'transport',
+  ...manufacturingCoverage,
+  'schematics',
+  'extraction',
+  'generators',
+  'construction',
+  'transport',
 ] as const;
 export const coverage = z.array(z.enum(supportedCoverage));
 
 const classId = z.string().min(3).endsWith('_C');
-const canonical = (value: number) => Number.isInteger(value)
-  ? Number.isSafeInteger(value)
-  : Math.abs(value) >= 1e-4;
+const canonical = (value: number) => (Number.isInteger(value) ? Number.isSafeInteger(value) : Math.abs(value) >= 1e-4);
 const positive = z.number().positive().refine(canonical, 'Outside the current canonical number range');
 const nonnegative = z.number().nonnegative().refine(canonical, 'Outside the current canonical number range');
 const availability = z.union([
@@ -17,7 +20,11 @@ const availability = z.union([
   z.strictObject({ kind: z.literal('grant'), schematicIds: z.array(classId).min(1) }),
 ]);
 const amount = z.strictObject({ itemId: classId, amount: positive });
-const construction = z.strictObject({ recipeId: classId, outputCount: z.int().positive(), costs: z.array(amount).min(1) });
+const construction = z.strictObject({
+  recipeId: classId,
+  outputCount: z.int().positive(),
+  costs: z.array(amount).min(1),
+});
 const item = z.strictObject({
   form: z.enum(['solid', 'liquid', 'gas']),
   unit: z.enum(['item', 'm3']),
@@ -78,7 +85,9 @@ const activePower = z.union([
   z.strictObject({ kind: z.literal('unknown') }),
 ]);
 const building = z.strictObject({
-  roles: z.array(z.enum(['manufacturer', 'extractor', 'wellController', 'generator', 'sink', 'logistics', 'other'])).min(1),
+  roles: z
+    .array(z.enum(['manufacturer', 'extractor', 'wellController', 'generator', 'sink', 'logistics', 'other']))
+    .min(1),
   descriptorId: classId.nullable(),
   construction: z.array(construction),
   availability,
@@ -91,11 +100,13 @@ type Dependency =
   | { kind: 'completed'; schematicId: string }
   | { kind: 'all' | 'any'; conditions: Dependency[] }
   | { kind: 'unknown'; diagnosticCode: string };
-const dependency: z.ZodType<Dependency> = z.lazy(() => z.union([
-  z.strictObject({ kind: z.literal('completed'), schematicId: classId }),
-  z.strictObject({ kind: z.enum(['all', 'any']), conditions: z.array(dependency) }),
-  z.strictObject({ kind: z.literal('unknown'), diagnosticCode: z.string().min(1) }),
-]));
+const dependency: z.ZodType<Dependency> = z.lazy(() =>
+  z.union([
+    z.strictObject({ kind: z.literal('completed'), schematicId: classId }),
+    z.strictObject({ kind: z.enum(['all', 'any']), conditions: z.array(dependency) }),
+    z.strictObject({ kind: z.literal('unknown'), diagnosticCode: z.string().min(1) }),
+  ]),
+);
 const schematic = z.strictObject({
   kind: z.enum(['milestone', 'mam', 'hardDriveAlternate', 'tutorial', 'shop', 'other']),
   tier: z.int().nonnegative().nullable(),
@@ -124,20 +135,28 @@ const fuelMode = z.strictObject({
 });
 const generator = z.discriminatedUnion('kind', [
   z.strictObject({
-    kind: z.literal('fuel'), buildingId: classId, basePowerMw: positive,
-    dispatch: z.enum(['demandLimited', 'nameplate']), fuelModes: z.array(fuelMode).min(1),
+    kind: z.literal('fuel'),
+    buildingId: classId,
+    basePowerMw: positive,
+    dispatch: z.enum(['demandLimited', 'nameplate']),
+    fuelModes: z.array(fuelMode).min(1),
   }),
   z.strictObject({
-    kind: z.literal('geothermal'), buildingId: classId,
+    kind: z.literal('geothermal'),
+    buildingId: classId,
     baseRangesMw: z.record(purity, z.strictObject({ min: nonnegative, max: positive })),
   }),
   z.strictObject({
-    kind: z.literal('gridAugmenter'), buildingId: classId, basePowerMw: nonnegative,
+    kind: z.literal('gridAugmenter'),
+    buildingId: classId,
+    basePowerMw: nonnegative,
     modes: z.array(z.strictObject({ consumedPerMinute: z.array(amount), gridBoostRatio: positive })).min(1),
   }),
   z.strictObject({ kind: z.literal('unsupported'), buildingId: classId, diagnosticCode: z.string().min(1) }),
 ]);
-const segmentCosts = z.array(z.strictObject({ recipeId: classId, metersPerSegment: positive, costs: z.array(amount).min(1) }));
+const segmentCosts = z.array(
+  z.strictObject({ recipeId: classId, metersPerSegment: positive, costs: z.array(amount).min(1) }),
+);
 const transportFields = { buildingId: classId, segmentCosts };
 const transport = z.union([
   z.strictObject({ ...transportFields, kind: z.enum(['belt', 'lift']), nominalItemsPerMinute: positive }),

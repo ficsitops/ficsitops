@@ -13,32 +13,45 @@ export type PlanNode = {
   row: number;
 };
 export type PlanFlow = { id: string; from: string; to: string; itemId: string; perMinute: number };
-export const recipeNode = ({ recipeId, buildingId }: { recipeId: string; buildingId: string }) => `recipe:${recipeId}/${buildingId}`;
+export const recipeNode = ({ recipeId, buildingId }: { recipeId: string; buildingId: string }) =>
+  `recipe:${recipeId}/${buildingId}`;
 export type PlanGraph = { nodes: readonly PlanNode[]; flows: readonly PlanFlow[]; layers: number; rows: number };
 
 export function planGraph(plan: Plan, request: FactoryRequest, operations: readonly Operation[]): PlanGraph {
   const nodes = new Map<string, Omit<PlanNode, 'layer' | 'row'>>();
   const makers = new Map<string, { node: string; perMinute: number }[]>();
   const users = new Map<string, { node: string; perMinute: number }[]>();
-  function add(side: typeof makers, kind: NodeKind, entityId: string, itemId: string, perMinute: number, buildingId?: string) {
+  function add(
+    side: typeof makers,
+    kind: NodeKind,
+    entityId: string,
+    itemId: string,
+    perMinute: number,
+    buildingId?: string,
+  ) {
     if (perMinute <= 0) return;
     const id = buildingId ? recipeNode({ recipeId: entityId, buildingId }) : `${kind}:${entityId}`;
     nodes.set(id, { id, kind, entityId, buildingId });
-    side.set(itemId, [...side.get(itemId) ?? [], { node: id, perMinute }]);
+    side.set(itemId, [...(side.get(itemId) ?? []), { node: id, perMinute }]);
   }
   for (const { itemId, perMinute } of plan.resources) add(makers, 'resource', itemId, itemId, perMinute);
   for (const { itemId, usedPerMinute } of plan.supplies) add(makers, 'supply', itemId, itemId, usedPerMinute);
   for (const { recipeId, buildingId, cyclesPerMinute } of plan.operations) {
-    const original = operations.find((candidate) => candidate.recipeId === recipeId && candidate.buildingId === buildingId)!;
+    const original = operations.find(
+      (candidate) => candidate.recipeId === recipeId && candidate.buildingId === buildingId,
+    )!;
     const operation = amplifyOperation(original, request.machines?.[recipeId]?.somersloops ?? 0) ?? original;
-    for (const { itemId, amount } of operation.inputs) add(users, 'recipe', recipeId, itemId, amount * cyclesPerMinute, buildingId);
-    for (const { itemId, amount } of operation.outputs) add(makers, 'recipe', recipeId, itemId, amount * cyclesPerMinute, buildingId);
+    for (const { itemId, amount } of operation.inputs)
+      add(users, 'recipe', recipeId, itemId, amount * cyclesPerMinute, buildingId);
+    for (const { itemId, amount } of operation.outputs)
+      add(makers, 'recipe', recipeId, itemId, amount * cyclesPerMinute, buildingId);
   }
   for (const { itemId, perMinute } of request.targets) add(users, 'target', itemId, itemId, perMinute);
   for (const { itemId, perMinute } of plan.surplus) add(users, 'surplus', itemId, itemId, perMinute);
   const burned = new Map<string, number>();
   for (const source of plan.plant?.sources ?? []) {
-    for (const { itemId, perMinute } of source.burns) burned.set(`${source.buildingId}|${itemId}`, (burned.get(`${source.buildingId}|${itemId}`) ?? 0) + perMinute);
+    for (const { itemId, perMinute } of source.burns)
+      burned.set(`${source.buildingId}|${itemId}`, (burned.get(`${source.buildingId}|${itemId}`) ?? 0) + perMinute);
   }
   for (const [key, perMinute] of burned) {
     const [buildingId, itemId] = key.split('|');
@@ -50,15 +63,25 @@ export function planGraph(plan: Plan, request: FactoryRequest, operations: reado
     const total = from.reduce((sum, { perMinute }) => sum + perMinute, 0);
     for (const maker of from) {
       for (const user of users.get(itemId) ?? []) {
-        const perMinute = user.perMinute * maker.perMinute / total;
-        if (perMinute > 0) flows.push({ id: `${maker.node}>${user.node}>${itemId}`, from: maker.node, to: user.node, itemId, perMinute });
+        const perMinute = (user.perMinute * maker.perMinute) / total;
+        if (perMinute > 0)
+          flows.push({
+            id: `${maker.node}>${user.node}>${itemId}`,
+            from: maker.node,
+            to: user.node,
+            itemId,
+            perMinute,
+          });
       }
     }
   }
   return { ...layout([...nodes.values()], flows), flows };
 }
 
-function layout(nodes: readonly Omit<PlanNode, 'layer' | 'row'>[], flows: readonly PlanFlow[]): Omit<PlanGraph, 'flows'> {
+function layout(
+  nodes: readonly Omit<PlanNode, 'layer' | 'row'>[],
+  flows: readonly PlanFlow[],
+): Omit<PlanGraph, 'flows'> {
   const next = new Map<string, string[]>(nodes.map(({ id }) => [id, []]));
   for (const { from, to } of flows) next.get(from)!.push(to);
   const state = new Map<string, 'open' | 'done'>();
@@ -80,12 +103,15 @@ function layout(nodes: readonly Omit<PlanNode, 'layer' | 'row'>[], flows: readon
   for (const { id } of starts) if (!state.has(id)) visit(id);
 
   const layer = new Map(nodes.map(({ id }) => [id, 0]));
-  for (const id of order) for (const to of forward.get(id)!) layer.set(to, Math.max(layer.get(to)!, layer.get(id)! + 1));
+  for (const id of order)
+    for (const to of forward.get(id)!) layer.set(to, Math.max(layer.get(to)!, layer.get(id)! + 1));
   const last = Math.max(0, ...layer.values());
-  for (const { id, kind } of nodes) if (kind === 'target' || kind === 'surplus' || kind === 'power') layer.set(id, last);
+  for (const { id, kind } of nodes)
+    if (kind === 'target' || kind === 'surplus' || kind === 'power') layer.set(id, last);
   for (const { id, kind } of nodes) {
     const after = forward.get(id)!;
-    if ((kind === 'resource' || kind === 'supply') && after.length > 0) layer.set(id, Math.max(layer.get(id)!, Math.min(...after.map((to) => layer.get(to)!)) - 1));
+    if ((kind === 'resource' || kind === 'supply') && after.length > 0)
+      layer.set(id, Math.max(layer.get(id)!, Math.min(...after.map((to) => layer.get(to)!)) - 1));
   }
 
   const columns: string[][] = Array.from({ length: last + 1 }, () => []);
@@ -103,10 +129,15 @@ function layout(nodes: readonly Omit<PlanNode, 'layer' | 'row'>[], flows: readon
   let best = { count: crossings(), order: columns.map((column) => [...column]) };
   for (let pass = 0; pass < 24; pass += 1) {
     for (const column of pass % 2 ? [...columns].reverse() : columns) {
-      const centre = new Map(column.map((id) => {
-        const near = linked.get(id)!;
-        return [id, near.length ? near.reduce((sum, other) => sum + position.get(other)!, 0) / near.length : position.get(id)!];
-      }));
+      const centre = new Map(
+        column.map((id) => {
+          const near = linked.get(id)!;
+          return [
+            id,
+            near.length ? near.reduce((sum, other) => sum + position.get(other)!, 0) / near.length : position.get(id)!,
+          ];
+        }),
+      );
       column.sort((a, b) => centre.get(a)! - centre.get(b)!);
       place(column);
     }
@@ -118,14 +149,20 @@ function layout(nodes: readonly Omit<PlanNode, 'layer' | 'row'>[], flows: readon
           [column[index], column[index + 1]] = [column[index + 1], column[index]];
           place(column);
           if (crossings() < before) improved = true;
-          else { [column[index], column[index + 1]] = [column[index + 1], column[index]]; place(column); }
+          else {
+            [column[index], column[index + 1]] = [column[index + 1], column[index]];
+            place(column);
+          }
         }
       }
     }
     const count = crossings();
     if (count < best.count) best = { count, order: columns.map((column) => [...column]) };
   }
-  best.order.forEach((column, index) => { columns[index] = column; place(column); });
+  best.order.forEach((column, index) => {
+    columns[index] = column;
+    place(column);
+  });
   const rows = Math.max(0, ...columns.map(({ length }) => length));
   return {
     layers: columns.length,
@@ -136,7 +173,10 @@ function layout(nodes: readonly Omit<PlanNode, 'layer' | 'row'>[], flows: readon
 
 export function traceNode(flows: readonly PlanFlow[], selected: string) {
   const traced = { nodes: new Set([selected]), flows: new Set<string>() };
-  for (const [near, far] of [['from', 'to'], ['to', 'from']] as const) {
+  for (const [near, far] of [
+    ['from', 'to'],
+    ['to', 'from'],
+  ] as const) {
     const visited = new Set([selected]);
     for (const id of visited) {
       for (const flow of flows) {
@@ -150,19 +190,26 @@ export function traceNode(flows: readonly PlanFlow[], selected: string) {
   return traced;
 }
 
-function countCrossings(links: readonly (readonly [string, string])[], layer: ReadonlyMap<string, number>, position: ReadonlyMap<string, number>) {
-  const lines = links.map(([from, to]) => {
-    const [a, b] = [layer.get(from)!, layer.get(to)!];
-    return a <= b ? [a, position.get(from)!, b, position.get(to)!] : [b, position.get(to)!, a, position.get(from)!];
-  }).filter(([a, , b]) => b > a);
-  const at = ([x1, y1, x2, y2]: number[], x: number) => y1 + (y2 - y1) * (x - x1) / (x2 - x1);
+function countCrossings(
+  links: readonly (readonly [string, string])[],
+  layer: ReadonlyMap<string, number>,
+  position: ReadonlyMap<string, number>,
+) {
+  const lines = links
+    .map(([from, to]) => {
+      const [a, b] = [layer.get(from)!, layer.get(to)!];
+      return a <= b ? [a, position.get(from)!, b, position.get(to)!] : [b, position.get(to)!, a, position.get(from)!];
+    })
+    .filter(([a, , b]) => b > a);
+  const at = ([x1, y1, x2, y2]: number[], x: number) => y1 + ((y2 - y1) * (x - x1)) / (x2 - x1);
   let count = 0;
   for (let i = 0; i < lines.length; i += 1) {
     for (let j = i + 1; j < lines.length; j += 1) {
       const lo = Math.max(lines[i][0], lines[j][0]);
       const hi = Math.min(lines[i][2], lines[j][2]);
       if (hi <= lo) continue;
-      if ((at(lines[i], lo + 1e-3) - at(lines[j], lo + 1e-3)) * (at(lines[i], hi - 1e-3) - at(lines[j], hi - 1e-3)) < 0) count += 1;
+      if ((at(lines[i], lo + 1e-3) - at(lines[j], lo + 1e-3)) * (at(lines[i], hi - 1e-3) - at(lines[j], hi - 1e-3)) < 0)
+        count += 1;
     }
   }
   return count;

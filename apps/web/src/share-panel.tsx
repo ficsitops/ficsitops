@@ -16,20 +16,37 @@ export function SharePanel({ makeLink }: { makeLink: () => Promise<string> }) {
   }
   return (
     <>
-      <button className="button" popoverTarget="share-panel"><Link2 size={16} aria-hidden="true" />Share</button>
+      <button className="button" popoverTarget="share-panel">
+        <Link2 size={16} aria-hidden="true" />
+        Share
+      </button>
       <div
-        id="share-panel" popover="auto" className="action-pop" role="dialog" aria-labelledby="share-heading"
+        id="share-panel"
+        popover="auto"
+        className="action-pop"
+        role="dialog"
+        aria-labelledby="share-heading"
         onToggle={(event) => {
           if ((event as unknown as ToggleEvent).newState !== 'open') return;
           setCopied(null);
-          void makeLink().then((made) => { setLink(made); void copy(made); });
+          void makeLink().then((made) => {
+            setLink(made);
+            void copy(made);
+          });
         }}
       >
         <h3 id="share-heading">Share this plan</h3>
         <div className="share-row">
-          <input ref={field} readOnly value={link} aria-label="Link to this plan" onFocus={(event) => event.target.select()} />
+          <input
+            ref={field}
+            readOnly
+            value={link}
+            aria-label="Link to this plan"
+            onFocus={(event) => event.target.select()}
+          />
           <button className="button" onClick={() => void copy()} disabled={!link}>
-            {copied === 'yes' ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}{copied === 'yes' ? 'Copied' : 'Copy'}
+            {copied === 'yes' ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+            {copied === 'yes' ? 'Copied' : 'Copy'}
           </button>
         </div>
         <p aria-live="polite" className="card-note">

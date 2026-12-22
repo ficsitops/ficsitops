@@ -3,7 +3,10 @@ import test from 'node:test';
 import { balancer, balancerShares, manifold, manifoldFill } from './belt-split.ts';
 
 test('a manifold has a splitter at every machine but the last', () => {
-  assert.deepEqual([0, 1, 2, 7].map((n) => manifold(n).splitters), [0, 0, 1, 6]);
+  assert.deepEqual(
+    [0, 1, 2, 7].map((n) => manifold(n).splitters),
+    [0, 0, 1, 6],
+  );
 });
 
 test('a balancer splits in twos and threes', () => {
@@ -34,7 +37,10 @@ test('a manifold of three smelters waits for the first to hold a stack', () => {
 test('four nuclear plants on a manifold take twelve and a half hours to all run', () => {
   const fill = manifoldFill(4, 0.2, 50);
   assert.ok(Math.abs(fill.full - 750) < 1e-6, String(fill.full));
-  assert.deepEqual(fill.starts.map((m) => Math.round(m)), [0, 0, 750, 750]);
+  assert.deepEqual(
+    fill.starts.map((m) => Math.round(m)),
+    [0, 0, 750, 750],
+  );
 });
 
 test('a balancer halves at each split', () => {

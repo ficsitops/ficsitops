@@ -13,7 +13,11 @@ export type FactoryGroup = {
 
 export const ONE_FACTORY = 30;
 
-export function suggestFactories(graph: PlanGraph, machinesOf: ReadonlyMap<string, number>, isSolid: (itemId: string) => boolean): FactoryGroup[] {
+export function suggestFactories(
+  graph: PlanGraph,
+  machinesOf: ReadonlyMap<string, number>,
+  isSolid: (itemId: string) => boolean,
+): FactoryGroup[] {
   const kindOf = new Map(graph.nodes.map((node) => [node.id, node.kind]));
   const recipes = graph.nodes.filter(({ kind }) => kind === 'recipe').map(({ id }) => id);
   const total = recipes.reduce((sum, id) => sum + (machinesOf.get(id) ?? 0), 0);
@@ -45,7 +49,9 @@ export function suggestFactories(graph: PlanGraph, machinesOf: ReadonlyMap<strin
       return size;
     };
     for (const { from, to, itemId } of between) if (!isSolid(itemId)) join(from, to);
-    for (const { from, to, itemId } of [...between].filter(({ itemId }) => isSolid(itemId) && !cut(itemId)).sort((a, b) => b.perMinute - a.perMinute)) {
+    for (const { from, to, itemId } of [...between]
+      .filter(({ itemId }) => isSolid(itemId) && !cut(itemId))
+      .sort((a, b) => b.perMinute - a.perMinute)) {
       const size = sizeOf();
       if (find(from) !== find(to) && size.get(find(from))! + size.get(find(to))! <= largest) join(from, to);
       void itemId;
@@ -57,7 +63,9 @@ export function suggestFactories(graph: PlanGraph, machinesOf: ReadonlyMap<strin
       if (size.size === 1) break;
       const kinds = new Map<string, number>();
       for (const id of recipes) kinds.set(find(id), (kinds.get(find(id)) ?? 0) + 1);
-      const [small] = [...size].filter(([root, machines]) => machines < smallest || kinds.get(root) === 1).sort((a, b) => a[1] - b[1]);
+      const [small] = [...size]
+        .filter(([root, machines]) => machines < smallest || kinds.get(root) === 1)
+        .sort((a, b) => a[1] - b[1]);
       if (!small) break;
       const trade = new Map<string, number>();
       for (const { from, to, perMinute } of between) {
@@ -66,7 +74,10 @@ export function suggestFactories(graph: PlanGraph, machinesOf: ReadonlyMap<strin
         if (a === small[0]) trade.set(b, (trade.get(b) ?? 0) + perMinute);
         if (b === small[0]) trade.set(a, (trade.get(a) ?? 0) + perMinute);
       }
-      const [partner] = [...trade].sort((a, b) => Number(size.get(a[0])! + small[1] > largest) - Number(size.get(b[0])! + small[1] > largest) || b[1] - a[1]);
+      const [partner] = [...trade].sort(
+        (a, b) =>
+          Number(size.get(a[0])! + small[1] > largest) - Number(size.get(b[0])! + small[1] > largest) || b[1] - a[1],
+      );
       if (!partner) break;
       join(partner[0], small[0]);
     }
@@ -79,10 +90,16 @@ export function suggestFactories(graph: PlanGraph, machinesOf: ReadonlyMap<strin
 
 export type KeptFactory = { name: string; recipes: readonly string[] };
 
-export function keptFactories(graph: PlanGraph, machinesOf: ReadonlyMap<string, number>, kept: readonly KeptFactory[]): FactoryGroup[] {
+export function keptFactories(
+  graph: PlanGraph,
+  machinesOf: ReadonlyMap<string, number>,
+  kept: readonly KeptFactory[],
+): FactoryGroup[] {
   const recipes = graph.nodes.filter(({ kind }) => kind === 'recipe');
   const home = new Map(kept.flatMap(({ recipes: ids }, index) => ids.map((id) => [id, `kept:${index}`])));
-  const assignment = new Map(recipes.flatMap((node) => home.has(node.entityId) ? [[node.id, home.get(node.entityId)!] as const] : []));
+  const assignment = new Map(
+    recipes.flatMap((node) => (home.has(node.entityId) ? [[node.id, home.get(node.entityId)!] as const] : [])),
+  );
   const loose = recipes.filter(({ id }) => !assignment.has(id));
   for (let placed = true; placed && loose.length;) {
     placed = false;
@@ -108,7 +125,11 @@ export function keptFactories(graph: PlanGraph, machinesOf: ReadonlyMap<string, 
     .sort((a, b) => (order.get(a.id) ?? kept.length) - (order.get(b.id) ?? kept.length));
 }
 
-function collect(graph: PlanGraph, machinesOf: ReadonlyMap<string, number>, assignment: ReadonlyMap<string, string>): FactoryGroup[] {
+function collect(
+  graph: PlanGraph,
+  machinesOf: ReadonlyMap<string, number>,
+  assignment: ReadonlyMap<string, string>,
+): FactoryGroup[] {
   const kindOf = new Map(graph.nodes.map((node) => [node.id, node.kind]));
   const owner = new Map<string, string>(assignment);
   const weight = new Map<string, Map<string, number>>();
@@ -143,7 +164,8 @@ function collect(graph: PlanGraph, machinesOf: ReadonlyMap<string, number>, assi
     if (a === undefined || b === undefined) continue;
     const inner = kindOf.get(flow.from) !== 'recipe' || kindOf.get(flow.to) !== 'recipe';
     if (kindOf.get(flow.from) === 'resource' || kindOf.get(flow.from) === 'supply') add(groups.get(b)!.imports, flow);
-    if (kindOf.get(flow.to) === 'target' || kindOf.get(flow.to) === 'surplus') add(made.get(a) ?? (made.set(a, []), made.get(a)!), flow);
+    if (kindOf.get(flow.to) === 'target' || kindOf.get(flow.to) === 'surplus')
+      add(made.get(a) ?? (made.set(a, []), made.get(a)!), flow);
     if (inner || a === b) continue;
     add(groups.get(a)!.exports, flow);
     stage.set(`${a}/${flow.itemId}`, Math.max(stage.get(`${a}/${flow.itemId}`) ?? 0, layerOf.get(flow.from) ?? 0));
@@ -151,20 +173,33 @@ function collect(graph: PlanGraph, machinesOf: ReadonlyMap<string, number>, assi
   }
   for (const group of groups.values()) {
     for (const list of [group.imports, group.exports]) list.sort((x, y) => y.perMinute - x.perMinute);
-    group.exports = [...made.get(group.id) ?? [], ...group.exports.filter(({ itemId }) => !made.get(group.id)?.some((flow) => flow.itemId === itemId))];
-    const finished = [...group.exports].sort((x, y) => (stage.get(`${group.id}/${y.itemId}`) ?? 0) - (stage.get(`${group.id}/${x.itemId}`) ?? 0) || y.perMinute - x.perMinute);
+    group.exports = [
+      ...(made.get(group.id) ?? []),
+      ...group.exports.filter(({ itemId }) => !made.get(group.id)?.some((flow) => flow.itemId === itemId)),
+    ];
+    const finished = [...group.exports].sort(
+      (x, y) =>
+        (stage.get(`${group.id}/${y.itemId}`) ?? 0) - (stage.get(`${group.id}/${x.itemId}`) ?? 0) ||
+        y.perMinute - x.perMinute,
+    );
     group.itemId = (made.get(group.id)?.[0] ?? finished[0])?.itemId ?? '';
   }
   return [...groups.values()].sort((a, b) => b.machines - a.machines);
 }
 
-export function floorColumns(factories: readonly Pick<FactoryGroup, 'id'>[], links: readonly { from: string; to: string }[]) {
+export function floorColumns(
+  factories: readonly Pick<FactoryGroup, 'id'>[],
+  links: readonly { from: string; to: string }[],
+) {
   const depth = new Map(factories.map(({ id }) => [id, 0]));
   for (let pass = 0; pass < factories.length; pass++) {
     let changed = false;
     for (const { from, to } of links) {
       const next = (depth.get(from) ?? 0) + 1;
-      if (from !== to && next > (depth.get(to) ?? 0) && next < factories.length) { depth.set(to, next); changed = true; }
+      if (from !== to && next > (depth.get(to) ?? 0) && next < factories.length) {
+        depth.set(to, next);
+        changed = true;
+      }
     }
     if (!changed) break;
   }

@@ -14,12 +14,15 @@ const ENDLESS = 1e15;
 const TRACE = 1e-12;
 
 export async function maxRate(
-  plan: (request: FactoryRequest) => Promise<FactoryResult> | FactoryResult, request: FactoryRequest, itemId: string,
+  plan: (request: FactoryRequest) => Promise<FactoryResult> | FactoryResult,
+  request: FactoryRequest,
+  itemId: string,
 ): Promise<MaxRate> {
   const others = request.targets.filter((target) => target.itemId !== itemId);
-  const failure = (result: Exclude<FactoryResult, { status: 'optimal' | 'infeasible' }>): MaxRate => (
-    { status: 'failed', message: result.status === 'failed' ? result.message : result.diagnostics[0].message }
-  );
+  const failure = (result: Exclude<FactoryResult, { status: 'optimal' | 'infeasible' }>): MaxRate => ({
+    status: 'failed',
+    message: result.status === 'failed' ? result.message : result.diagnostics[0].message,
+  });
   if (others.length) {
     const alone = await plan({ ...request, targets: others });
     if (alone.status === 'infeasible') return { status: 'blocked', itemId: alone.unmet[0].itemId };
@@ -34,8 +37,10 @@ export async function maxRate(
 
   const probe = await plan({ ...request, targets: [...others, { itemId, perMinute: 1e6 }] });
   if (probe.status !== 'optimal' && probe.status !== 'infeasible') return failure(probe);
-  const guess = probe.status === 'optimal' ? 1e6 : probe.unmet.find((row) => row.itemId === itemId)?.achievablePerMinute ?? 1;
-  let low = 0, high = Number.POSITIVE_INFINITY;
+  const guess =
+    probe.status === 'optimal' ? 1e6 : (probe.unmet.find((row) => row.itemId === itemId)?.achievablePerMinute ?? 1);
+  let low = 0,
+    high = Number.POSITIVE_INFINITY;
   let rate = Math.min(Math.max(guess, TRACE), ENDLESS);
   while (low === 0 || high === Number.POSITIVE_INFINITY) {
     if (await works(rate)) {
@@ -57,7 +62,7 @@ export async function maxRate(
   }
   const scale = 10 ** (Math.floor(Math.log10(low)) - 5);
   for (const perMinute of [Number(low.toPrecision(6)), Number((Math.floor(low / scale) * scale).toPrecision(6))]) {
-    if (perMinute > 0 && perMinute <= high && await works(perMinute)) return { status: 'found', perMinute };
+    if (perMinute > 0 && perMinute <= high && (await works(perMinute))) return { status: 'found', perMinute };
   }
   return { status: 'found', perMinute: low };
 }

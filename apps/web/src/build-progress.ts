@@ -6,10 +6,14 @@ export type Built = Readonly<Record<string, number>>;
 export const builtKey = ({ recipeId, buildingId }: Station) => `${recipeId}/${buildingId}`;
 export const recipeOfKey = (key: string) => key.split('/')[0];
 export const builtCount = (built: Built, row: Station) => built[builtKey(row)] ?? 0;
-export const unplacedCounts = (built: Built) => Object.entries(built).filter(([key, count]) => !key.includes('/') && count > 0);
+export const unplacedCounts = (built: Built) =>
+  Object.entries(built).filter(([key, count]) => !key.includes('/') && count > 0);
 
 export function withBuilt(built: Built, row: Station, count: number): Built {
-  return { ...Object.fromEntries(Object.entries(built).filter(([key]) => key !== row.recipeId)), [builtKey(row)]: count };
+  return {
+    ...Object.fromEntries(Object.entries(built).filter(([key]) => key !== row.recipeId)),
+    [builtKey(row)]: count,
+  };
 }
 
 export function buildProgress(rows: readonly MachineRow[], built: Built) {
@@ -22,7 +26,11 @@ export function buildProgress(rows: readonly MachineRow[], built: Built) {
   };
 }
 
-export function remainingMaterials(rows: readonly MachineRow[], built: Built, { buildings }: Pick<Loaded['dataset'], 'buildings'>) {
+export function remainingMaterials(
+  rows: readonly MachineRow[],
+  built: Built,
+  { buildings }: Pick<Loaded['dataset'], 'buildings'>,
+) {
   const items = new Map<string, number>();
   const unknown = new Set<string>();
   for (const row of rows) {
