@@ -11,7 +11,8 @@ export function quantityGoals(
   }
   return [...totals].map(([itemId, count]) => {
     const perMinute = count / minutes;
-    if (!Number.isFinite(perMinute) || perMinute <= 0) throw new RangeError('Delivery rate must be positive and finite');
+    if (!Number.isFinite(perMinute) || perMinute <= 0)
+      throw new RangeError('Delivery rate must be positive and finite');
     return { itemId, perMinute };
   });
 }

@@ -8,7 +8,8 @@ type Extraction = ManufacturingDatasetV1['extraction'][number];
 type Generator = ManufacturingDatasetV1['generators'][number];
 type FuelGenerator = Extract<Generator, { kind: 'fuel' }>;
 type Coefficient = { itemId: string; amount: number; unit: Item['unit'] };
-type OperationPower = Extract<Building['activePower'], { kind: 'fixed' | 'unknown' }>
+type OperationPower =
+  | Extract<Building['activePower'], { kind: 'fixed' | 'unknown' }>
   | (Extract<Building['activePower'], { kind: 'recipeVariable' }> & NonNullable<Recipe['variablePower']>);
 
 export type Operation = {
@@ -32,23 +33,27 @@ export type DatasetDiagnostic = { code: string; path: string; message: string };
 
 type LoadResult =
   | {
-    ok: true;
-    dataset: ManufacturingDatasetV1;
-    operations: readonly Operation[];
-    extractionSources: readonly (Extraction & { unit: Item['unit']; baseOutputPerMinute: number })[];
-    powerSources: readonly (Exclude<Generator, FuelGenerator> | (
-      Omit<FuelGenerator, 'fuelModes'> & {
-        fuelModes: readonly (FuelGenerator['fuelModes'][number] & { baseFuelPerMinute: number })[];
-      }
-    ))[];
-  }
+      ok: true;
+      dataset: ManufacturingDatasetV1;
+      operations: readonly Operation[];
+      extractionSources: readonly (Extraction & { unit: Item['unit']; baseOutputPerMinute: number })[];
+      powerSources: readonly (
+        | Exclude<Generator, FuelGenerator>
+        | (Omit<FuelGenerator, 'fuelModes'> & {
+            fuelModes: readonly (FuelGenerator['fuelModes'][number] & { baseFuelPerMinute: number })[];
+          })
+      )[];
+    }
   | { ok: false; diagnostics: readonly DatasetDiagnostic[] };
 
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
   if (typeof value === 'object' && value !== null) {
     const object = value as Record<string, unknown>;
-    return `{${Object.keys(object).sort().map((key) => `${JSON.stringify(key)}:${canonical(object[key])}`).join(',')}}`;
+    return `{${Object.keys(object)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${canonical(object[key])}`)
+      .join(',')}}`;
   }
   return JSON.stringify(value);
 }
@@ -128,12 +133,17 @@ function issues(dataset: ManufacturingDatasetV1): DatasetDiagnostic[] {
       }
     }
     if (!dataset.coverage.includes('construction') && building.construction.length) {
-      report('coverage.mismatch', `buildings.${id}.construction`, 'Costs present without declared construction coverage');
+      report(
+        'coverage.mismatch',
+        `buildings.${id}.construction`,
+        'Costs present without declared construction coverage',
+      );
     }
     const seenConstruction = new Set<string>();
     building.construction.forEach(({ recipeId, costs }, index) => {
       const path = `buildings.${id}.construction[${index}]`;
-      if (seenConstruction.has(recipeId)) report('construction.duplicate', `${path}.recipeId`, 'Repeated construction alternative');
+      if (seenConstruction.has(recipeId))
+        report('construction.duplicate', `${path}.recipeId`, 'Repeated construction alternative');
       seenConstruction.add(recipeId);
       checkAmounts(costs, `${path}.costs`);
     });
@@ -157,7 +167,8 @@ function issues(dataset: ManufacturingDatasetV1): DatasetDiagnostic[] {
       if (station.kind !== 'machine') continue;
       const stationPath = `${path}.stations[${index}].buildingId`;
       checkBuilding(station.buildingId, 'manufacturer', stationPath);
-      if (seen.has(station.buildingId)) report('recipe.duplicateStation', stationPath, 'Repeated manufacturing station');
+      if (seen.has(station.buildingId))
+        report('recipe.duplicateStation', stationPath, 'Repeated manufacturing station');
       seen.add(station.buildingId);
     }
   }
@@ -165,9 +176,11 @@ function issues(dataset: ManufacturingDatasetV1): DatasetDiagnostic[] {
   dataset.extraction.forEach((row, index) => {
     const path = `extraction[${index}]`;
     checkBuilding(row.buildingId, 'extractor', `${path}.buildingId`);
-    if (!Object.hasOwn(dataset.items, row.itemId)) report('reference.item', `${path}.itemId`, `Missing item ${row.itemId}`);
+    if (!Object.hasOwn(dataset.items, row.itemId))
+      report('reference.item', `${path}.itemId`, `Missing item ${row.itemId}`);
     if (row.placement === 'wellSatellite') checkBuilding(row.clockOwner, 'wellController', `${path}.clockOwner`);
-    else if (row.clockOwner !== row.buildingId) report('extraction.clockOwner', `${path}.clockOwner`, 'Extractor must own its own clock');
+    else if (row.clockOwner !== row.buildingId)
+      report('extraction.clockOwner', `${path}.clockOwner`, 'Extractor must own its own clock');
     if ((row.placement === 'waterBody') !== (row.purityMultiplier === null)) {
       report('extraction.purity', `${path}.purityMultiplier`, 'Purity applies only to node and well extraction');
     }
@@ -195,18 +208,21 @@ function issues(dataset: ManufacturingDatasetV1): DatasetDiagnostic[] {
             `Fuel ${fuel.fuelItemId} has ${fuelItem.fuelEnergyMjPerUnit ?? 'unknown'} MJ per ${fuelItem.unit}, got ${fuel.energyMjPerUnit}`,
           );
         }
-        if (fuels.has(fuel.fuelItemId)) report('generator.duplicateFuel', `${modePath}.fuelItemId`, 'Repeated fuel mode');
+        if (fuels.has(fuel.fuelItemId))
+          report('generator.duplicateFuel', `${modePath}.fuelItemId`, 'Repeated fuel mode');
         fuels.add(fuel.fuelItemId);
         checkAmounts(fuel.supplementalPerMinuteAtBase, `${modePath}.supplementalPerMinuteAtBase`);
         checkAmounts(fuel.outputsPerFuelUnit, `${modePath}.outputsPerFuelUnit`);
       });
     } else if (generator.kind === 'geothermal') {
       for (const [purity, range] of Object.entries(generator.baseRangesMw)) {
-        if (range.max < range.min) report('generator.range', `${path}.baseRangesMw.${purity}`, 'Maximum must reach minimum');
+        if (range.max < range.min)
+          report('generator.range', `${path}.baseRangesMw.${purity}`, 'Maximum must reach minimum');
       }
     } else if (generator.kind === 'gridAugmenter') {
       generator.modes.forEach((mode, modeIndex) =>
-        checkAmounts(mode.consumedPerMinute, `${path}.modes[${modeIndex}].consumedPerMinute`));
+        checkAmounts(mode.consumedPerMinute, `${path}.modes[${modeIndex}].consumedPerMinute`),
+      );
     }
   });
   const transportIds = new Set<string>();
@@ -221,7 +237,8 @@ function issues(dataset: ManufacturingDatasetV1): DatasetDiagnostic[] {
     const alternatives = new Set<string>();
     row.segmentCosts.forEach(({ recipeId, costs }, index) => {
       const segmentPath = `${path}.segmentCosts[${index}]`;
-      if (alternatives.has(recipeId)) report('construction.duplicate', `${segmentPath}.recipeId`, 'Repeated segment alternative');
+      if (alternatives.has(recipeId))
+        report('construction.duplicate', `${segmentPath}.recipeId`, 'Repeated segment alternative');
       alternatives.add(recipeId);
       checkAmounts(costs, `${segmentPath}.costs`);
     });
@@ -233,48 +250,70 @@ function makeOperations(dataset: ManufacturingDatasetV1): Operation[] {
   function coefficients(side: Recipe['inputs']): Coefficient[] {
     return side.map((amount) => ({ ...amount, unit: dataset.items[amount.itemId].unit }));
   }
-  return Object.keys(dataset.recipes).sort().flatMap((recipeId) => {
-    const recipe = dataset.recipes[recipeId];
-    return recipe.stations.flatMap((station): Operation[] => {
-      if (station.kind !== 'machine') return [];
-      const building = dataset.buildings[station.buildingId];
-      const activePower = building.activePower;
-      const power = activePower.kind === 'recipeVariable'
-        ? recipe.variablePower ? { ...activePower, ...recipe.variablePower } : { kind: 'unknown' as const }
-        : activePower;
-      return [{
-        recipeId,
-        buildingId: station.buildingId,
-        content: recipe.content,
-        variant: recipe.variant,
-        recipeAvailability: recipe.availability,
-        buildingAvailability: building.availability,
-        baseCyclesPerMinute: 60 * building.manufacturingSpeed! / recipe.cycleSeconds,
-        inputs: coefficients(recipe.inputs),
-        outputs: coefficients(recipe.outputs),
-        requiresCapacityBound: recipe.inputs.length === 0,
-        partsCost: recipe.partsCost === true,
-        clock: building.clock,
-        amplification: building.amplification,
-        power,
-      }];
+  return Object.keys(dataset.recipes)
+    .sort()
+    .flatMap((recipeId) => {
+      const recipe = dataset.recipes[recipeId];
+      return recipe.stations.flatMap((station): Operation[] => {
+        if (station.kind !== 'machine') return [];
+        const building = dataset.buildings[station.buildingId];
+        const activePower = building.activePower;
+        const power =
+          activePower.kind === 'recipeVariable'
+            ? recipe.variablePower
+              ? { ...activePower, ...recipe.variablePower }
+              : { kind: 'unknown' as const }
+            : activePower;
+        return [
+          {
+            recipeId,
+            buildingId: station.buildingId,
+            content: recipe.content,
+            variant: recipe.variant,
+            recipeAvailability: recipe.availability,
+            buildingAvailability: building.availability,
+            baseCyclesPerMinute: (60 * building.manufacturingSpeed!) / recipe.cycleSeconds,
+            inputs: coefficients(recipe.inputs),
+            outputs: coefficients(recipe.outputs),
+            requiresCapacityBound: recipe.inputs.length === 0,
+            partsCost: recipe.partsCost === true,
+            clock: building.clock,
+            amplification: building.amplification,
+            power,
+          },
+        ];
+      });
     });
-  });
 }
 
 export async function loadProductionDataset(input: unknown): Promise<LoadResult> {
   const header = typeof input === 'object' && input !== null ? input : {};
   if (!('schemaVersion' in header) || header.schemaVersion !== 1) {
-    return { ok: false, diagnostics: [{ code: 'schema.version', path: 'schemaVersion', message: 'Expected dataset schema version 1' }] };
+    return {
+      ok: false,
+      diagnostics: [{ code: 'schema.version', path: 'schemaVersion', message: 'Expected dataset schema version 1' }],
+    };
   }
   if ('coverage' in header) {
     const declared = coverage.safeParse(header.coverage);
     if (declared.success) {
       const allowed = new Set<string>(supportedCoverage);
       const families = new Set(declared.data);
-      if (families.size !== declared.data.length || !manufacturingCoverage.every((family) => families.has(family))
-        || declared.data.some((family) => !allowed.has(family))) {
-        return { ok: false, diagnostics: [{ code: 'coverage.unsupported', path: 'coverage', message: 'Expected unique known families including items, automated recipes and manufacturers' }] };
+      if (
+        families.size !== declared.data.length ||
+        !manufacturingCoverage.every((family) => families.has(family)) ||
+        declared.data.some((family) => !allowed.has(family))
+      ) {
+        return {
+          ok: false,
+          diagnostics: [
+            {
+              code: 'coverage.unsupported',
+              path: 'coverage',
+              message: 'Expected unique known families including items, automated recipes and manufacturers',
+            },
+          ],
+        };
       }
     }
   }
@@ -302,13 +341,18 @@ export async function loadProductionDataset(input: unknown): Promise<LoadResult>
     extractionSources: dataset.extraction.map((row) => ({
       ...row,
       unit: dataset.items[row.itemId].unit,
-      baseOutputPerMinute: 60 * row.outputPerCycle / row.cycleSeconds,
+      baseOutputPerMinute: (60 * row.outputPerCycle) / row.cycleSeconds,
     })),
-    powerSources: dataset.generators.map((generator) => generator.kind === 'fuel'
-      ? { ...generator, fuelModes: generator.fuelModes.map((mode) => ({
-        ...mode,
-        baseFuelPerMinute: 60 * generator.basePowerMw / mode.energyMjPerUnit,
-      })) }
-      : generator),
+    powerSources: dataset.generators.map((generator) =>
+      generator.kind === 'fuel'
+        ? {
+            ...generator,
+            fuelModes: generator.fuelModes.map((mode) => ({
+              ...mode,
+              baseFuelPerMinute: (60 * generator.basePowerMw) / mode.energyMjPerUnit,
+            })),
+          }
+        : generator,
+    ),
   };
 }

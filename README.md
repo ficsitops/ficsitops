@@ -32,13 +32,13 @@ Tests run on an invented sample dataset. Set `FICSITOPS_SYNTHETIC_DATASET`, `FIC
 
 ## Layout
 
-| Path | What it holds |
-| --- | --- |
-| `apps/web` | The site: front page, planner and browser tests |
-| `packages/solver` | The production solver, independent of the UI |
-| `tools/extract-game-data` | Reads the game's `Docs` export into a dataset |
-| `docs` | Game mechanics, data contract, solver notes and plans |
-| `branding` | Logo and icon sources |
+| Path                      | What it holds                                         |
+| ------------------------- | ----------------------------------------------------- |
+| `apps/web`                | The site: front page, planner and browser tests       |
+| `packages/solver`         | The production solver, independent of the UI          |
+| `tools/extract-game-data` | Reads the game's `Docs` export into a dataset         |
+| `docs`                    | Game mechanics, data contract, solver notes and plans |
+| `branding`                | Logo and icon sources                                 |
 
 ## License
 

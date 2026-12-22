@@ -25,8 +25,20 @@ function fixture() {
     game: { version: '0.0.0-adapter-test', changelist: 0, storefrontBuild: null },
     mechanicsRevision: '1',
     items: {
-      Desc_TestOre_C: { form: 'solid', unit: 'item', resource: true, fuelEnergyMjPerUnit: null, sink: { kind: 'unknown' } },
-      Desc_TestGas_C: { form: 'gas', unit: 'm3', resource: false, fuelEnergyMjPerUnit: null, sink: { kind: 'blocked' } },
+      Desc_TestOre_C: {
+        form: 'solid',
+        unit: 'item',
+        resource: true,
+        fuelEnergyMjPerUnit: null,
+        sink: { kind: 'unknown' },
+      },
+      Desc_TestGas_C: {
+        form: 'gas',
+        unit: 'm3',
+        resource: false,
+        fuelEnergyMjPerUnit: null,
+        sink: { kind: 'blocked' },
+      },
     },
     recipes: {
       Recipe_TestConvert_C: {
@@ -35,7 +47,10 @@ function fixture() {
         content: 'base',
         cycleSeconds: 3,
         inputs: [{ itemId: 'Desc_TestOre_C', amount: 2 }],
-        outputs: [{ itemId: 'Desc_TestGas_C', amount: 0.5 }, { itemId: 'Desc_TestOre_C', amount: 1 }],
+        outputs: [
+          { itemId: 'Desc_TestGas_C', amount: 0.5 },
+          { itemId: 'Desc_TestOre_C', amount: 1 },
+        ],
         stations: [
           { kind: 'hand', classId: 'BP_WorkBenchComponent_C' },
           { kind: 'machine', buildingId: 'Build_TestMachine_C' },
@@ -65,7 +80,9 @@ function seal<T extends object>(payload: T) {
     if (key) keys.add(key);
     return value;
   });
-  const hash = createHash('sha256').update(JSON.stringify(payload, [...keys].sort())).digest('hex');
+  const hash = createHash('sha256')
+    .update(JSON.stringify(payload, [...keys].sort()))
+    .digest('hex');
   return { ...payload, datasetId: `sha256:${hash}` };
 }
 
@@ -84,7 +101,11 @@ test('loads one operation per factory station and preserves gross flows and unit
   assert.deepEqual(fixed.buildingAvailability, { kind: 'unknown' });
   assert.deepEqual(fixed.power, { kind: 'fixed', baseMw: 10, clockExponent: 1.32 });
   assert.deepEqual(variable.power, {
-    kind: 'recipeVariable', clockExponent: 1.32, profile: 'unknown', constantMw: 50, spanMw: 100,
+    kind: 'recipeVariable',
+    clockExponent: 1.32,
+    profile: 'unknown',
+    constantMw: 50,
+    spanMw: 100,
   });
 });
 
@@ -93,7 +114,10 @@ test('exposes an input-free recipe and its capacity constraint', async () => {
   input.recipes.Recipe_TestConvert_C.inputs = [];
   const result = await loadProductionDataset(seal(input));
   assert.equal(result.ok, true);
-  assert.equal(result.operations.every(({ requiresCapacityBound }) => requiresCapacityBound), true);
+  assert.equal(
+    result.operations.every(({ requiresCapacityBound }) => requiresCapacityBound),
+    true,
+  );
 });
 
 test('rejects bad identity, unsupported coverage, and unknown schema versions', async () => {
@@ -120,10 +144,16 @@ test('reports bad references, duplicate stations and incorrect fluid units', asy
   const result = await loadProductionDataset(seal(input));
   assert.equal(result.ok, false);
   assert.deepEqual(result.diagnostics.map(({ code }) => code).sort(), [
-    'item.sink', 'item.unit', 'recipe.duplicateStation', 'reference.building', 'reference.item',
+    'item.sink',
+    'item.unit',
+    'recipe.duplicateStation',
+    'reference.building',
+    'reference.item',
   ]);
-  assert.equal(result.diagnostics.find(({ code }) => code === 'reference.item')?.path,
-    'recipes.Recipe_TestConvert_C.inputs[0].itemId');
+  assert.equal(
+    result.diagnostics.find(({ code }) => code === 'reference.item')?.path,
+    'recipes.Recipe_TestConvert_C.inputs[0].itemId',
+  );
 });
 
 test('rejects numbers outside the normalizer’s current canonical range', async () => {
@@ -150,27 +180,49 @@ function resourceFixture() {
     buildings: {
       ...input.buildings,
       [miner]: {
-        ...manufacturer, roles: ['extractor'], manufacturingSpeed: null,
+        ...manufacturer,
+        roles: ['extractor'],
+        manufacturingSpeed: null,
         construction: [{ recipeId: 'Recipe_TestBuildMiner_C', outputCount: 1, costs: [cost] }],
       },
       [generator]: {
-        ...manufacturer, roles: ['generator'], manufacturingSpeed: null,
+        ...manufacturer,
+        roles: ['generator'],
+        manufacturingSpeed: null,
         activePower: { kind: 'fixed', baseMw: 0, clockExponent: 1.32 },
       },
       [belt]: { ...manufacturer, roles: ['logistics'], manufacturingSpeed: null },
     },
-    extraction: [{
-      buildingId: miner, clockOwner: miner, itemId: cost.itemId,
-      placement: 'node', cycleSeconds: 3, outputPerCycle: 2, purityMultiplier: { impure: 0.5, normal: 1, pure: 2 },
-    }],
-    generators: [{
-      buildingId: generator, kind: 'fuel', basePowerMw: 80, dispatch: 'demandLimited',
-      fuelModes: [{ fuelItemId: cost.itemId, energyMjPerUnit: 400, supplementalPerMinuteAtBase: [], outputsPerFuelUnit: [] }],
-    }],
-    transport: [{
-      buildingId: belt, kind: 'belt', nominalItemsPerMinute: 120,
-      segmentCosts: [{ recipeId: 'Recipe_TestBuildBelt_C', metersPerSegment: 2, costs: [cost] }],
-    }],
+    extraction: [
+      {
+        buildingId: miner,
+        clockOwner: miner,
+        itemId: cost.itemId,
+        placement: 'node',
+        cycleSeconds: 3,
+        outputPerCycle: 2,
+        purityMultiplier: { impure: 0.5, normal: 1, pure: 2 },
+      },
+    ],
+    generators: [
+      {
+        buildingId: generator,
+        kind: 'fuel',
+        basePowerMw: 80,
+        dispatch: 'demandLimited',
+        fuelModes: [
+          { fuelItemId: cost.itemId, energyMjPerUnit: 400, supplementalPerMinuteAtBase: [], outputsPerFuelUnit: [] },
+        ],
+      },
+    ],
+    transport: [
+      {
+        buildingId: belt,
+        kind: 'belt',
+        nominalItemsPerMinute: 120,
+        segmentCosts: [{ recipeId: 'Recipe_TestBuildBelt_C', metersPerSegment: 2, costs: [cost] }],
+      },
+    ],
   };
 }
 
@@ -189,7 +241,9 @@ test('validates plant fuel modes, extraction, construction and transport as sepa
   assert.equal(plant.fuelModes[0].baseFuelPerMinute, 12);
   assert.equal(result.dataset.transport[0].segmentCosts?.[0].metersPerSegment, 2);
   assert.deepEqual(estimateTransportRun(result.dataset, { buildingId: belt, lengthMeters: 9 }), {
-    kind: 'known', segments: 5, costs: [{ itemId: 'Desc_TestOre_C', amount: 10, unit: 'item' }],
+    kind: 'known',
+    segments: 5,
+    costs: [{ itemId: 'Desc_TestOre_C', amount: 10, unit: 'item' }],
   });
   const segments = [0, 0.4, 2.9, 3, 8.9].map((lengthMeters) => {
     const run = estimateTransportRun(result.dataset, { buildingId: belt, lengthMeters });
@@ -227,29 +281,45 @@ test('rejects invalid datasets from independent PR review even with a matching d
     [emptyFixedCost, 'schema.invalid', `buildings.${miner}.construction.0.costs`],
     [emptySegmentCost, 'schema.invalid', 'transport.0.segmentCosts.0.costs'],
     [{ ...missingSegments, transport: [pipe] }, 'schema.invalid', 'transport.0'],
-    [{
-      ...fixedPipeBill,
-      buildings: {
-        ...fixedPipeBill.buildings,
-        [belt]: { ...fixedPipeBill.buildings[belt], construction: fixedPipeBill.buildings[miner].construction },
+    [
+      {
+        ...fixedPipeBill,
+        buildings: {
+          ...fixedPipeBill.buildings,
+          [belt]: { ...fixedPipeBill.buildings[belt], construction: fixedPipeBill.buildings[miner].construction },
+        },
+        transport: [pipeWithSegments],
       },
-      transport: [pipeWithSegments],
-    }, 'construction.doubleCount', 'transport[0]'],
+      'construction.doubleCount',
+      'transport[0]',
+    ],
     [mismatchedFuel, 'generator.energy', 'generators[0].fuelModes[0].energyMjPerUnit'],
     [zeroManufacturer, 'building.power', 'buildings.Build_TestMachine_C.activePower.baseMw'],
-    [{
-      ...zeroAugmenter,
-      generators: [{
-        buildingId: 'Build_TestGenerator_C', kind: 'gridAugmenter', basePowerMw: 80,
-        modes: [{ consumedPerMinute: [], gridBoostRatio: 0 }],
-      }],
-    }, 'schema.invalid', 'generators.0.modes.0.gridBoostRatio'],
+    [
+      {
+        ...zeroAugmenter,
+        generators: [
+          {
+            buildingId: 'Build_TestGenerator_C',
+            kind: 'gridAugmenter',
+            basePowerMw: 80,
+            modes: [{ consumedPerMinute: [], gridBoostRatio: 0 }],
+          },
+        ],
+      },
+      'schema.invalid',
+      'generators.0.modes.0.gridBoostRatio',
+    ],
   ] as const) {
     const result = await loadProductionDataset(seal(input));
     assert.equal(result.ok, false, path);
     assert.equal(result.diagnostics[0].code, code, path);
     assert.equal(result.diagnostics[0].path, path);
-    assert.equal(result.diagnostics.some((diagnostic) => diagnostic.code === 'dataset.id'), false, path);
+    assert.equal(
+      result.diagnostics.some((diagnostic) => diagnostic.code === 'dataset.id'),
+      false,
+      path,
+    );
   }
 });
 
@@ -284,7 +354,8 @@ test('preserves alternate prerequisites and reports missing schematic references
   const valid = await loadProductionDataset(seal(payload));
   assert.equal(valid.ok, true);
   assert.deepEqual(valid.dataset.schematics.Schematic_TestAlternate_C.prerequisites, {
-    kind: 'completed', schematicId: 'Schematic_Test-Milestone_C',
+    kind: 'completed',
+    schematicId: 'Schematic_Test-Milestone_C',
   });
   assert.deepEqual(valid.dataset.schematics.Schematic_TestAlternate_C.unresolvedCosts, [
     { classId: 'Desc_TestMissing_C', amount: null },
@@ -302,7 +373,13 @@ test('eligible alternates stay locked until completed, then their automatic gran
   const alternateId = 'Schematic_TestAlternate_C';
   const followId = 'Schematic_TestFollow_C';
   const recipeId = 'Recipe_TestConvert_C';
-  const common = { tier: null, prerequisites: { kind: 'all', conditions: [] }, costs: [], unresolvedCosts: [], capabilities: [] };
+  const common = {
+    tier: null,
+    prerequisites: { kind: 'all', conditions: [] },
+    costs: [],
+    unresolvedCosts: [],
+    capabilities: [],
+  };
   const payload = {
     ...input,
     recipes: {
@@ -348,29 +425,41 @@ test('loads the synthetic fixture from the normalizer', { skip: !syntheticPath }
   }
   const sampleBelt = result.dataset.transport.find(({ buildingId }) => buildingId === 'Build_SynthBelt_C');
   if (sampleBelt?.segmentCosts?.length) {
-    assert.deepEqual(estimateTransportRun(result.dataset, { buildingId: sampleBelt.buildingId, lengthMeters: 4 }),
-      { kind: 'selectAlternative' });
-    assert.deepEqual(estimateTransportRun(result.dataset, {
-      buildingId: sampleBelt.buildingId, lengthMeters: 5, recipeId: 'Recipe_SynthBelt_C',
-    }), { kind: 'known', segments: 2, costs: [{ itemId: 'Desc_SynthPlate_C', amount: 2, unit: 'item' }] });
+    assert.deepEqual(estimateTransportRun(result.dataset, { buildingId: sampleBelt.buildingId, lengthMeters: 4 }), {
+      kind: 'selectAlternative',
+    });
+    assert.deepEqual(
+      estimateTransportRun(result.dataset, {
+        buildingId: sampleBelt.buildingId,
+        lengthMeters: 5,
+        recipeId: 'Recipe_SynthBelt_C',
+      }),
+      { kind: 'known', segments: 2, costs: [{ itemId: 'Desc_SynthPlate_C', amount: 2, unit: 'item' }] },
+    );
   }
 });
 
 const progressionPath = process.env.FICSITOPS_PROGRESSION_FIXTURE;
-type ExpectedProgression = Omit<Extract<ReturnType<typeof evaluateProgression>, { ok: true }>, 'ok'>
-  & { name: string; completed: string[] };
-test('matches every schematic, recipe and building state from the normalizer fixture', {
-  skip: !syntheticPath || !progressionPath,
-}, async () => {
-  const loaded = await loadProductionDataset(JSON.parse(readFileSync(syntheticPath!, 'utf8')));
-  assert.ok(loaded.ok, loaded.ok ? undefined : JSON.stringify(loaded.diagnostics));
-  const scenarios = JSON.parse(readFileSync(progressionPath!, 'utf8')) as ExpectedProgression[];
-  assert.ok(scenarios.length);
-  for (const { name, completed, ...expected } of scenarios) {
-    const actual = evaluateProgression(loaded.dataset, { completedSchematicIds: completed });
-    assert.deepEqual(actual, { ok: true, ...expected }, name);
-  }
-});
+type ExpectedProgression = Omit<Extract<ReturnType<typeof evaluateProgression>, { ok: true }>, 'ok'> & {
+  name: string;
+  completed: string[];
+};
+test(
+  'matches every schematic, recipe and building state from the normalizer fixture',
+  {
+    skip: !syntheticPath || !progressionPath,
+  },
+  async () => {
+    const loaded = await loadProductionDataset(JSON.parse(readFileSync(syntheticPath!, 'utf8')));
+    assert.ok(loaded.ok, loaded.ok ? undefined : JSON.stringify(loaded.diagnostics));
+    const scenarios = JSON.parse(readFileSync(progressionPath!, 'utf8')) as ExpectedProgression[];
+    assert.ok(scenarios.length);
+    for (const { name, completed, ...expected } of scenarios) {
+      const actual = evaluateProgression(loaded.dataset, { completedSchematicIds: completed });
+      assert.deepEqual(actual, { ok: true, ...expected }, name);
+    }
+  },
+);
 
 const installedPath = process.env.FICSITOPS_INSTALLED_DATASET;
 test('loads the locally generated 1.2.5.3 manufacturing bundle', { skip: !installedPath }, async () => {
@@ -383,24 +472,32 @@ test('loads the locally generated 1.2.5.3 manufacturing bundle', { skip: !instal
   assert.equal(plate?.baseCyclesPerMinute, 10);
   assert.equal(plate.outputs[0].amount, 2);
   const alumina = result.operations.find(({ recipeId }) => recipeId === 'Recipe_AluminaSolution_C');
-  assert.deepEqual(alumina?.inputs.find(({ itemId }) => itemId === 'Desc_Water_C'),
-    { itemId: 'Desc_Water_C', amount: 18, unit: 'm3' });
+  assert.deepEqual(
+    alumina?.inputs.find(({ itemId }) => itemId === 'Desc_Water_C'),
+    { itemId: 'Desc_Water_C', amount: 18, unit: 'm3' },
+  );
   const quantum = result.operations.find(({ recipeId }) => recipeId === 'Recipe_QuantumEnergy_C');
   assert.equal(quantum?.requiresCapacityBound, true);
   if (result.dataset.coverage.includes('schematics')) {
     const schematics = Object.values(result.dataset.schematics);
     assert.equal(schematics.length, 574);
     assert.equal(schematics.filter(({ unresolvedCosts }) => unresolvedCosts.length > 0).length, 180);
-    for (const [classId, expected] of [['Desc_HardDrive_C', 5], ['Desc_ResourceSinkCoupon_C', 175]] as const) {
-      const actual = schematics.filter(({ unresolvedCosts }) => unresolvedCosts.some((cost) => cost.classId === classId)).length;
+    for (const [classId, expected] of [
+      ['Desc_HardDrive_C', 5],
+      ['Desc_ResourceSinkCoupon_C', 175],
+    ] as const) {
+      const actual = schematics.filter(({ unresolvedCosts }) =>
+        unresolvedCosts.some((cost) => cost.classId === classId),
+      ).length;
       assert.equal(actual, expected, `Affected schematics for ${classId}: expected ${expected}, got ${actual}`);
       assert.equal(Object.hasOwn(result.dataset.items, classId), false);
     }
   }
   if (result.dataset.coverage.includes('extraction')) {
     assert.equal(result.extractionSources.length, 35);
-    const iron = result.extractionSources.find(({ buildingId, itemId }) =>
-      buildingId === 'Build_MinerMk1_C' && itemId === 'Desc_OreIron_C');
+    const iron = result.extractionSources.find(
+      ({ buildingId, itemId }) => buildingId === 'Build_MinerMk1_C' && itemId === 'Desc_OreIron_C',
+    );
     assert.equal(iron?.baseOutputPerMinute, 60, 'Build_MinerMk1_C iron ore at normal purity, items/min');
     const water = result.extractionSources.find(({ placement }) => placement === 'waterBody');
     assert.equal(water?.baseOutputPerMinute, 120, 'Build_WaterPump_C water, m³/min');
@@ -417,7 +514,10 @@ test('loads the locally generated 1.2.5.3 manufacturing bundle', { skip: !instal
     assert.equal(uranium.outputsPerFuelUnit[0].amount * uranium.baseFuelPerMinute, 10, 'Uranium waste/min');
     const booster = result.powerSources.find(({ buildingId }) => buildingId === 'Build_AlienPowerBuilding_C');
     assert.equal(booster?.kind, 'gridAugmenter');
-    assert.deepEqual(booster.modes.map(({ gridBoostRatio }) => gridBoostRatio), [0.1, 0.3]);
+    assert.deepEqual(
+      booster.modes.map(({ gridBoostRatio }) => gridBoostRatio),
+      [0.1, 0.3],
+    );
     const geothermal = result.powerSources.find(({ buildingId }) => buildingId === 'Build_GeneratorGeoThermal_C');
     assert.equal(geothermal?.kind, 'geothermal');
     assert.deepEqual(geothermal.baseRangesMw.normal, { min: 100, max: 300 });
@@ -440,24 +540,43 @@ test('loads the locally generated 1.2.5.3 manufacturing bundle', { skip: !instal
     if (result.dataset.transport.some((row) => row.segmentCosts !== undefined)) {
       const conveyorCosts = result.dataset.transport.filter((row) => row.kind !== 'pipe');
       assert.equal(conveyorCosts.length, 12);
-      assert.ok(conveyorCosts.every((row) => row.segmentCosts?.length
-        && row.segmentCosts.every(({ metersPerSegment }) => metersPerSegment === 2)));
-      assert.ok(result.dataset.transport.filter((row) => row.kind === 'pipe')
-        .every((row) => row.segmentCosts?.length
-          && row.segmentCosts.every(({ metersPerSegment }) => metersPerSegment === 4)));
-      assert.ok(result.dataset.transport.every((row) => result.dataset.buildings[row.buildingId].construction.length === 0));
+      assert.ok(
+        conveyorCosts.every(
+          (row) => row.segmentCosts?.length && row.segmentCosts.every(({ metersPerSegment }) => metersPerSegment === 2),
+        ),
+      );
+      assert.ok(
+        result.dataset.transport
+          .filter((row) => row.kind === 'pipe')
+          .every(
+            (row) =>
+              row.segmentCosts?.length && row.segmentCosts.every(({ metersPerSegment }) => metersPerSegment === 4),
+          ),
+      );
+      assert.ok(
+        result.dataset.transport.every((row) => result.dataset.buildings[row.buildingId].construction.length === 0),
+      );
       const beltId = 'Build_ConveyorBeltMk1_C';
       const liftId = 'Build_ConveyorLiftMk1_C';
-      assert.deepEqual(estimateTransportRun(result.dataset, { buildingId: beltId, lengthMeters: 9 }),
-        { kind: 'known', segments: 5, costs: [{ itemId: 'Desc_IronPlate_C', amount: 5, unit: 'item' }] });
-      assert.deepEqual(estimateTransportRun(result.dataset, { buildingId: liftId, lengthMeters: 9 }),
-        { kind: 'known', segments: 5, costs: [{ itemId: 'Desc_IronPlate_C', amount: 10, unit: 'item' }] });
+      assert.deepEqual(estimateTransportRun(result.dataset, { buildingId: beltId, lengthMeters: 9 }), {
+        kind: 'known',
+        segments: 5,
+        costs: [{ itemId: 'Desc_IronPlate_C', amount: 5, unit: 'item' }],
+      });
+      assert.deepEqual(estimateTransportRun(result.dataset, { buildingId: liftId, lengthMeters: 9 }), {
+        kind: 'known',
+        segments: 5,
+        costs: [{ itemId: 'Desc_IronPlate_C', amount: 10, unit: 'item' }],
+      });
       const shortRun = estimateTransportRun(result.dataset, { buildingId: beltId, lengthMeters: 3 });
       assert.equal(shortRun.kind, 'known');
       assert.equal(shortRun.costs[0].amount * 2, 4, 'Iron Plates for two separate 3 m Mk.1 belt runs');
       const pipeRun = estimateTransportRun(result.dataset, { buildingId: 'Build_Pipeline_C', lengthMeters: 9 });
-      assert.deepEqual(pipeRun,
-        { kind: 'known', segments: 2, costs: [{ itemId: 'Desc_CopperSheet_C', amount: 2, unit: 'item' }] });
+      assert.deepEqual(pipeRun, {
+        kind: 'known',
+        segments: 2,
+        costs: [{ itemId: 'Desc_CopperSheet_C', amount: 2, unit: 'item' }],
+      });
     }
   }
 });

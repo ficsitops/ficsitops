@@ -21,8 +21,7 @@ export type MachineRow = {
 };
 const FLOAT_ERROR = 1e-12;
 export type ScheduleResult =
-  | { ok: true; row: MachineRow }
-  | { ok: false; code: Extract<MachineRun, { ok: false }>['code'] | 'rate.invalid' };
+  { ok: true; row: MachineRow } | { ok: false; code: Extract<MachineRun, { ok: false }>['code'] | 'rate.invalid' };
 
 export function amplifyOperation(operation: Operation, somersloops: number): Operation | null {
   const run = runMachine(operation, { somersloops });
@@ -30,23 +29,31 @@ export function amplifyOperation(operation: Operation, somersloops: number): Ope
   return {
     ...operation,
     outputs: operation.outputs.map((amount, index) => ({
-      ...amount, amount: run.outputs[index].perMinute / run.cyclesPerMinute,
+      ...amount,
+      amount: run.outputs[index].perMinute / run.cyclesPerMinute,
     })),
   };
 }
 
 export function scheduleMachines(
-  operation: Operation, cyclesPerMinute: number, settings: MachineSettings = {}, mode: ClockMode = 'equal',
+  operation: Operation,
+  cyclesPerMinute: number,
+  settings: MachineSettings = {},
+  mode: ClockMode = 'equal',
 ): ScheduleResult {
   if (!Number.isFinite(cyclesPerMinute) || cyclesPerMinute <= 0) return { ok: false, code: 'rate.invalid' };
   const { clock, baseCyclesPerMinute } = operation;
   const somersloops = settings.somersloops ?? 0;
-  const fastest = runMachine(operation, { clockRatio: settings.lockedClock ? undefined : settings.maxClockRatio, somersloops });
+  const fastest = runMachine(operation, {
+    clockRatio: settings.lockedClock ? undefined : settings.maxClockRatio,
+    somersloops,
+  });
   if (!fastest.ok) return fastest;
-  const machines = Math.max(1, Math.ceil(cyclesPerMinute / fastest.cyclesPerMinute * (1 - FLOAT_ERROR)));
-  const highest = settings.lockedClock ? 1 : settings.maxClockRatio ?? 1;
+  const machines = Math.max(1, Math.ceil((cyclesPerMinute / fastest.cyclesPerMinute) * (1 - FLOAT_ERROR)));
+  const highest = settings.lockedClock ? 1 : (settings.maxClockRatio ?? 1);
   const settle = (exact: number) => {
-    const clockRatio = clock.kind === 'adjustable' && !settings.lockedClock ? Math.min(highest, Math.max(clock.ratio.min, exact)) : 1;
+    const clockRatio =
+      clock.kind === 'adjustable' && !settings.lockedClock ? Math.min(highest, Math.max(clock.ratio.min, exact)) : 1;
     return { clockRatio, utilization: Math.min(1, exact / clockRatio) };
   };
   const needed = cyclesPerMinute / baseCyclesPerMinute;
@@ -68,17 +75,21 @@ export function scheduleMachines(
       final,
       somersloops: somersloops * machines,
       shards: sum(run.shards, last.shards),
-      power: run.power && last.power && {
-        minMw: sum(run.power.minMw, last.power.minMw),
-        maxMw: sum(run.power.maxMw, last.power.maxMw),
-        averageMw: run.power.averageMw === null || last.power.averageMw === null ? null : sum(run.power.averageMw, last.power.averageMw),
-      },
+      power: run.power &&
+        last.power && {
+          minMw: sum(run.power.minMw, last.power.minMw),
+          maxMw: sum(run.power.maxMw, last.power.maxMw),
+          averageMw:
+            run.power.averageMw === null || last.power.averageMw === null
+              ? null
+              : sum(run.power.averageMw, last.power.averageMw),
+        },
     },
   };
 }
 
 export function totalSchedule(rows: readonly MachineRow[]) {
-  const known = rows.flatMap(({ power }) => power ? [power] : []);
+  const known = rows.flatMap(({ power }) => (power ? [power] : []));
   const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
   const complete = known.length === rows.length;
   return {
@@ -87,9 +98,10 @@ export function totalSchedule(rows: readonly MachineRow[]) {
     shards: sum(rows.map((row) => row.shards)),
     minMw: sum(known.map((power) => power.minMw)),
     maxMw: sum(known.map((power) => power.maxMw)),
-    averageMw: complete && known.every((power) => power.averageMw !== null)
-      ? sum(known.map((power) => power.averageMw ?? 0))
-      : null,
+    averageMw:
+      complete && known.every((power) => power.averageMw !== null)
+        ? sum(known.map((power) => power.averageMw ?? 0))
+        : null,
     unknownPower: rows.filter(({ power }) => !power).map(({ recipeId }) => recipeId),
   };
 }

@@ -35,25 +35,46 @@ const MOST_GENERATORS = 100_000;
 const WATER = 'Desc_Water_C';
 
 export function powerItself(
-  loaded: Loaded, request: FactoryRequest, solve: LinearSolver, plan: (loaded: Loaded, request: FactoryRequest, solve: LinearSolver) => FactoryResult,
+  loaded: Loaded,
+  request: FactoryRequest,
+  solve: LinearSolver,
+  plan: (loaded: Loaded, request: FactoryRequest, solve: LinearSolver) => FactoryResult,
 ): FactoryResult {
   const choice = request.power!;
-  const wanted = [{ ...choice, generators: null as number | null }, ...(choice.also ?? []).filter(({ generators }) => generators > 0)];
+  const wanted = [
+    { ...choice, generators: null as number | null },
+    ...(choice.also ?? []).filter(({ generators }) => generators > 0),
+  ];
   type FuelSource = Extract<Loaded['powerSources'][number], { kind: 'fuel' }>;
   const kinds: {
-    source: (typeof wanted)[number]; generator: FuelSource; mode: FuelSource['fuelModes'][number];
-    clock: number; shards: number; mw: number;
+    source: (typeof wanted)[number];
+    generator: FuelSource;
+    mode: FuelSource['fuelModes'][number];
+    clock: number;
+    shards: number;
+    mw: number;
   }[] = [];
   for (const source of wanted) {
     const generator = loaded.powerSources.find((candidate) => candidate.buildingId === source.buildingId);
-    const mode = generator?.kind === 'fuel' ? generator.fuelModes.find(({ fuelItemId }) => fuelItemId === source.fuelItemId) : undefined;
+    const mode =
+      generator?.kind === 'fuel'
+        ? generator.fuelModes.find(({ fuelItemId }) => fuelItemId === source.fuelItemId)
+        : undefined;
     if (!generator || generator.kind !== 'fuel' || !mode) {
-      return { status: 'invalid', diagnostics: [{ code: 'plan.power', path: 'power', message: `${source.buildingId} cannot burn ${source.fuelItemId}` }] };
+      return {
+        status: 'invalid',
+        diagnostics: [
+          { code: 'plan.power', path: 'power', message: `${source.buildingId} cannot burn ${source.fuelItemId}` },
+        ],
+      };
     }
     const limits = loaded.dataset.buildings[source.buildingId]?.clock;
-    const clock = limits?.kind === 'adjustable' ? Math.min(limits.ratio.max, Math.max(limits.ratio.min, source.clock ?? 1)) : 1;
-    const shards = limits?.kind === 'adjustable' && clock > limits.withoutShardsMax
-      ? Math.ceil((clock - limits.withoutShardsMax) / limits.incrementPerShard - 1e-9) : 0;
+    const clock =
+      limits?.kind === 'adjustable' ? Math.min(limits.ratio.max, Math.max(limits.ratio.min, source.clock ?? 1)) : 1;
+    const shards =
+      limits?.kind === 'adjustable' && clock > limits.withoutShardsMax
+        ? Math.ceil((clock - limits.withoutShardsMax) / limits.incrementPerShard - 1e-9)
+        : 0;
     kinds.push({ source, generator, mode, clock, shards, mw: generator.basePowerMw * clock });
   }
   const [main, ...fixed] = kinds;
@@ -64,15 +85,23 @@ export function powerItself(
   const estimated = new Set((request.mining ?? []).map(({ itemId }) => itemId));
   const leftOutOf = (result: Optimal) => {
     const used = new Set(result.resources.filter(({ perMinute }) => perMinute > 0).map(({ itemId }) => itemId));
-    return [...new Set(loaded.extractionSources
-      .filter(({ itemId, placement }) => used.has(itemId) && itemId !== WATER && !(placement !== 'waterBody' && estimated.has(itemId)))
-      .map(({ buildingId }) => buildingId))];
+    return [
+      ...new Set(
+        loaded.extractionSources
+          .filter(
+            ({ itemId, placement }) =>
+              used.has(itemId) && itemId !== WATER && !(placement !== 'waterBody' && estimated.has(itemId)),
+          )
+          .map(({ buildingId }) => buildingId),
+      ),
+    ];
   };
-  const miningOf = (result: Optimal) => (request.mining ?? []).flatMap(({ itemId, buildingId, perExtractor, mw }) => {
-    const used = result.resources.find((row) => row.itemId === itemId)?.perMinute ?? 0;
-    const count = used > 0 && perExtractor > 0 ? Math.ceil(used / perExtractor - 1e-9) : 0;
-    return count > 0 ? [{ itemId, buildingId, count, mw: count * mw }] : [];
-  });
+  const miningOf = (result: Optimal) =>
+    (request.mining ?? []).flatMap(({ itemId, buildingId, perExtractor, mw }) => {
+      const used = result.resources.find((row) => row.itemId === itemId)?.perMinute ?? 0;
+      const count = used > 0 && perExtractor > 0 ? Math.ceil(used / perExtractor - 1e-9) : 0;
+      return count > 0 ? [{ itemId, buildingId, count, mw: count * mw }] : [];
+    });
   const plain: FactoryRequest = { ...request, power: undefined };
 
   const sourcesFor = (generators: number, peakMw: number): PowerSource[] => {
@@ -87,8 +116,16 @@ export function powerItself(
       ].filter(({ perMinute }) => perMinute > 0);
       const fuel = burns.find(({ itemId }) => itemId === mode.fuelItemId)?.perMinute ?? 0;
       return {
-        buildingId: source.buildingId, fuelItemId: source.fuelItemId, generators: count, clock, shards: count * shards, capacityMw: count * mw, burns,
-        waste: mode.outputsPerFuelUnit.map(({ itemId, amount }) => ({ itemId, perMinute: amount * fuel })).filter(({ perMinute }) => perMinute > 0),
+        buildingId: source.buildingId,
+        fuelItemId: source.fuelItemId,
+        generators: count,
+        clock,
+        shards: count * shards,
+        capacityMw: count * mw,
+        burns,
+        waste: mode.outputsPerFuelUnit
+          .map(({ itemId, amount }) => ({ itemId, perMinute: amount * fuel }))
+          .filter(({ perMinute }) => perMinute > 0),
       };
     });
   };
@@ -123,14 +160,27 @@ export function powerItself(
         ...result,
         totals: { ...result.totals, shards: result.totals.shards + shards },
         plant: {
-          buildingId: choice.buildingId, fuelItemId: choice.fuelItemId, generators, ...choice.clock !== undefined && { clock: main.clock }, shards,
-          capacityMw: fixedMw + generators * main.mw, peakMw: peak,
-          burns, waterExtractors: extractors, mining, leftOut: leftOutOf(result),
-          waste: together(sources.flatMap(({ waste }) => waste)), sources,
+          buildingId: choice.buildingId,
+          fuelItemId: choice.fuelItemId,
+          generators,
+          ...(choice.clock !== undefined && { clock: main.clock }),
+          shards,
+          capacityMw: fixedMw + generators * main.mw,
+          peakMw: peak,
+          burns,
+          waterExtractors: extractors,
+          mining,
+          leftOut: leftOutOf(result),
+          waste: together(sources.flatMap(({ waste }) => waste)),
+          sources,
         },
       };
     }
-    if (needed > MOST_GENERATORS) return { status: 'failed', message: 'This plan cannot power itself: its generators need more power than they make' };
+    if (needed > MOST_GENERATORS)
+      return {
+        status: 'failed',
+        message: 'This plan cannot power itself: its generators need more power than they make',
+      };
     generators = Math.max(generators, needed);
     peakMw = peak;
   }

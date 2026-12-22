@@ -26,34 +26,62 @@ const sample = new URL('./sample/dataset.json', import.meta.url);
 
 test('flows match the plan, and nodes never share a place', async () => {
   const { plan, request, graph } = await graphFor(sample, {
-    targets: [{ key: 1, itemId: 'Desc_SynthPlate_C', rate: '60' }, { key: 2, itemId: 'Desc_SynthMash_C', rate: '10' }],
+    targets: [
+      { key: 1, itemId: 'Desc_SynthPlate_C', rate: '60' },
+      { key: 2, itemId: 'Desc_SynthMash_C', rate: '10' },
+    ],
     supplies: [{ key: 3, itemId: 'Desc_SynthPlate_C', rate: '5' }],
   });
-  for (const { itemId, perMinute } of request.targets) near(total(graph.flows.filter(({ to }) => to === `target:${itemId}`)), perMinute);
-  for (const { itemId, perMinute } of plan.resources) near(total(graph.flows.filter(({ from }) => from === `resource:${itemId}`)), perMinute);
+  for (const { itemId, perMinute } of request.targets)
+    near(total(graph.flows.filter(({ to }) => to === `target:${itemId}`)), perMinute);
+  for (const { itemId, perMinute } of plan.resources)
+    near(total(graph.flows.filter(({ from }) => from === `resource:${itemId}`)), perMinute);
   near(total(graph.flows.filter(({ from }) => from === 'supply:Desc_SynthPlate_C')), 5);
   assert.ok(graph.nodes.some(({ kind }) => kind === 'surplus'));
   assert.equal(new Set(graph.nodes.map(({ layer, row }) => `${layer}/${row}`)).size, graph.nodes.length);
 });
 
 test('keeps every flow the plan has, however small, and one node for each station', () => {
-  const operation = (buildingId: string) => ({
-    recipeId: 'Mix', buildingId, amplification: { kind: 'none' }, clock: { kind: 'fixed', ratio: 1 }, baseCyclesPerMinute: 1, power: { kind: 'fixed', baseMw: 1, clockExponent: 1 },
-    inputs: [{ itemId: 'Ore', amount: 1 }], outputs: [{ itemId: 'Plate', amount: 1 }, { itemId: 'Dust', amount: 1e-7 }],
-  }) as unknown as Operation;
+  const operation = (buildingId: string) =>
+    ({
+      recipeId: 'Mix',
+      buildingId,
+      amplification: { kind: 'none' },
+      clock: { kind: 'fixed', ratio: 1 },
+      baseCyclesPerMinute: 1,
+      power: { kind: 'fixed', baseMw: 1, clockExponent: 1 },
+      inputs: [{ itemId: 'Ore', amount: 1 }],
+      outputs: [
+        { itemId: 'Plate', amount: 1 },
+        { itemId: 'Dust', amount: 1e-7 },
+      ],
+    }) as unknown as Operation;
   const row = (buildingId: string) => ({ recipeId: 'Mix', buildingId, cyclesPerMinute: 1, machineEquivalents: 1 });
   const plan = {
-    status: 'optimal', operations: [row('Press'), row('Mixer')], resources: [{ itemId: 'Ore', perMinute: 2 }], supplies: [],
+    status: 'optimal',
+    operations: [row('Press'), row('Mixer')],
+    resources: [{ itemId: 'Ore', perMinute: 2 }],
+    supplies: [],
     surplus: [{ itemId: 'Dust', perMinute: 2e-7, sink: 'allowed' }],
   } as unknown as Parameters<typeof planGraph>[0];
   const request = { targets: [{ itemId: 'Plate', perMinute: 2 }] } as unknown as Parameters<typeof planGraph>[1];
   const { nodes, flows } = planGraph(plan, request, [operation('Press'), operation('Mixer')]);
   const dust = flows.filter(({ itemId }) => itemId === 'Dust');
-  assert.deepEqual(dust.map(({ from, to }) => [from, to]), [
-    [recipeNode(row('Press')), 'surplus:Dust'], [recipeNode(row('Mixer')), 'surplus:Dust'],
-  ]);
+  assert.deepEqual(
+    dust.map(({ from, to }) => [from, to]),
+    [
+      [recipeNode(row('Press')), 'surplus:Dust'],
+      [recipeNode(row('Mixer')), 'surplus:Dust'],
+    ],
+  );
   for (const { perMinute } of dust) assert.ok(Math.abs(perMinute / 1e-7 - 1) < 1e-9);
-  assert.deepEqual(nodes.filter(({ kind }) => kind === 'recipe').map(({ entityId, buildingId }) => [entityId, buildingId]), [['Mix', 'Press'], ['Mix', 'Mixer']]);
+  assert.deepEqual(
+    nodes.filter(({ kind }) => kind === 'recipe').map(({ entityId, buildingId }) => [entityId, buildingId]),
+    [
+      ['Mix', 'Press'],
+      ['Mix', 'Mixer'],
+    ],
+  );
 });
 
 test('tracing follows each direction and survives loops', () => {
@@ -81,12 +109,29 @@ test('reports rows that cannot be solved', async () => {
 
 const installed = process.env.FICSITOPS_INSTALLED_DATASET;
 test('lays out late-game plans', { skip: !installed }, async () => {
-  const items = ['Desc_SpaceElevatorPart_9_C', 'Desc_SpaceElevatorPart_10_C', 'Desc_SpaceElevatorPart_12_C', 'Desc_NuclearFuelRod_C'];
+  const items = [
+    'Desc_SpaceElevatorPart_9_C',
+    'Desc_SpaceElevatorPart_10_C',
+    'Desc_SpaceElevatorPart_12_C',
+    'Desc_NuclearFuelRod_C',
+  ];
   const started = performance.now();
   const { graph } = await graphFor(installed!, { targets: items.map((itemId, key) => ({ key, itemId, rate: '2' })) });
   assert.ok(graph.nodes.length > 60);
   assert.equal(new Set(graph.nodes.map(({ layer, row }) => `${layer}/${row}`)).size, graph.nodes.length);
   const at = new Map(graph.nodes.map((node) => [node.id, node.layer]));
   const backwards = graph.flows.filter(({ from, to }) => at.get(from)! >= at.get(to)!);
-  console.log(graph.nodes.length, 'nodes', graph.flows.length, 'flows', graph.layers, 'x', graph.rows, 'backwards', backwards.length, Math.round(performance.now() - started), 'ms');
+  console.log(
+    graph.nodes.length,
+    'nodes',
+    graph.flows.length,
+    'flows',
+    graph.layers,
+    'x',
+    graph.rows,
+    'backwards',
+    backwards.length,
+    Math.round(performance.now() - started),
+    'ms',
+  );
 });

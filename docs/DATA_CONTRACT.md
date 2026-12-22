@@ -22,11 +22,15 @@ type Purity = 'impure' | 'normal' | 'pure';
 type PurityValues = Readonly<Record<Purity, number>>;
 type Form = 'solid' | 'liquid' | 'gas';
 type Family =
-  | 'items' | 'recipes.automated' | 'buildings.manufacturers'
-  | 'extraction' | 'generators' | 'schematics' | 'transport' | 'construction';
-type Availability =
-  | { kind: 'always' | 'unknown' }
-  | { kind: 'grant'; schematicIds: readonly SchematicId[] };
+  | 'items'
+  | 'recipes.automated'
+  | 'buildings.manufacturers'
+  | 'extraction'
+  | 'generators'
+  | 'schematics'
+  | 'transport'
+  | 'construction';
+type Availability = { kind: 'always' | 'unknown' } | { kind: 'grant'; schematicIds: readonly SchematicId[] };
 type Dependency =
   | { kind: 'completed'; schematicId: SchematicId }
   | { kind: 'all' | 'any'; conditions: readonly Dependency[] }
@@ -57,8 +61,7 @@ type ClockRule =
   | { kind: 'adjustable'; ratio: Range; withoutShardsMax: number; incrementPerShard: number; maxShards: number }
   | { kind: 'unknown' };
 type Amplification =
-  | { kind: 'none' | 'unknown' }
-  | { kind: 'output'; slots: number; incrementPerSlot: number; powerExponent: number };
+  { kind: 'none' | 'unknown' } | { kind: 'output'; slots: number; incrementPerSlot: number; powerExponent: number };
 type Building = {
   roles: readonly ('manufacturer' | 'extractor' | 'wellController' | 'generator' | 'sink' | 'logistics' | 'other')[];
   descriptorId: string | null;
@@ -92,7 +95,11 @@ type Generator = {
 } & (
   | { kind: 'fuel'; basePowerMw: number; fuelModes: readonly FuelMode[]; dispatch: 'demandLimited' | 'nameplate' }
   | { kind: 'geothermal'; baseRangesMw: Readonly<Record<Purity, Range>> }
-  | { kind: 'gridAugmenter'; basePowerMw: number; modes: readonly { consumedPerMinute: readonly Amount[]; gridBoostRatio: number }[] }
+  | {
+      kind: 'gridAugmenter';
+      basePowerMw: number;
+      modes: readonly { consumedPerMinute: readonly Amount[]; gridBoostRatio: number }[];
+    }
   | { kind: 'unsupported'; diagnosticCode: string }
 );
 type Schematic = {
@@ -108,10 +115,7 @@ type Schematic = {
 type Transport = {
   buildingId: BuildingId;
   segmentCosts: readonly { recipeId: RecipeId; metersPerSegment: number; costs: readonly Amount[] }[];
-} & (
-  | { kind: 'belt' | 'lift'; nominalItemsPerMinute: number }
-  | { kind: 'pipe'; nominalM3PerMinute: number }
-);
+} & ({ kind: 'belt' | 'lift'; nominalItemsPerMinute: number } | { kind: 'pipe'; nominalM3PerMinute: number });
 export type GameDatasetV1 = {
   schemaVersion: 1;
   datasetId: string;

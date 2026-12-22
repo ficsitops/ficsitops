@@ -2,10 +2,10 @@ import type { ManufacturingDatasetV1 } from './dataset-schema.ts';
 
 type TransportCost =
   | {
-    kind: 'known';
-    segments: number;
-    costs: readonly { itemId: string; amount: number; unit: 'item' | 'm3' }[];
-  }
+      kind: 'known';
+      segments: number;
+      costs: readonly { itemId: string; amount: number; unit: 'item' | 'm3' }[];
+    }
   | { kind: 'unknownCost' | 'unknownTransport' | 'selectAlternative' | 'unknownAlternative' | 'invalidLength' };
 
 export function estimateTransportRun(

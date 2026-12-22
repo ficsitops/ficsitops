@@ -4,7 +4,9 @@ import { highsSolver, type LinearSolver } from './linear-program.ts';
 import { loadProductionDataset } from './load-dataset.ts';
 import { planFactory, type FactoryRequest } from './plan-factory.ts';
 
-export type WorkerRequest = { id: number } & ({ kind: 'load'; dataset: unknown } | { kind: 'plan'; request: FactoryRequest });
+export type WorkerRequest = { id: number } & (
+  { kind: 'load'; dataset: unknown } | { kind: 'plan'; request: FactoryRequest }
+);
 export type WorkerResponse = { id: number } & ({ value: unknown } | { error: string });
 
 let loaded: Extract<Awaited<ReturnType<typeof loadProductionDataset>>, { ok: true }> | undefined;

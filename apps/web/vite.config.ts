@@ -21,14 +21,17 @@ function gameData(folder: string | null): Plugin {
       }
     },
     generateBundle() {
-      for (const file of folder ? files : []) this.emitFile({ type: 'asset', fileName: `game-data/${file}`, source: readFileSync(join(folder!, file)) });
+      for (const file of folder ? files : [])
+        this.emitFile({ type: 'asset', fileName: `game-data/${file}`, source: readFileSync(join(folder!, file)) });
     },
   };
 }
 
 export default defineConfig(({ command, isPreview }) => {
-  const found = [page('../../.local/game-data'), page('../../game-data')].find((dir) => files.every((file) => existsSync(join(dir, file))));
-  const folder = process.env.FICSITOPS_GAME_DATA || (command === 'serve' && !isPreview ? found ?? null : null);
+  const found = [page('../../.local/game-data'), page('../../game-data')].find((dir) =>
+    files.every((file) => existsSync(join(dir, file))),
+  );
+  const folder = process.env.FICSITOPS_GAME_DATA || (command === 'serve' && !isPreview ? (found ?? null) : null);
   return {
     plugins: [react(), gameData(isPreview ? null : folder)],
     appType: 'mpa',

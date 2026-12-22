@@ -27,23 +27,36 @@ const variable = (side: Side) => `--${side}-width`;
 
 export function usePanelWidths() {
   const [widths, setWidths] = useState<Widths>(stored);
-  const style = Object.fromEntries(Object.entries(widths).map(([side, width]) => [variable(side as Side), `${width}px`])) as CSSProperties;
-  const save = (side: Side, width: number | undefined) => setWidths((before) => {
-    const next = { ...before };
-    if (width === undefined) delete next[side];
-    else next[side] = clamp(width);
-    try {
-      localStorage.setItem(KEY, JSON.stringify(next));
-    } catch {
-      // Without storage the width lasts until the page closes.
-    }
-    return next;
-  });
+  const style = Object.fromEntries(
+    Object.entries(widths).map(([side, width]) => [variable(side as Side), `${width}px`]),
+  ) as CSSProperties;
+  const save = (side: Side, width: number | undefined) =>
+    setWidths((before) => {
+      const next = { ...before };
+      if (width === undefined) delete next[side];
+      else next[side] = clamp(width);
+      try {
+        localStorage.setItem(KEY, JSON.stringify(next));
+      } catch {
+        // Without storage the width lasts until the page closes.
+      }
+      return next;
+    });
   return { widths, style, save };
 }
 
-export function ResizeHandle({ side, label, width, grid, onResize }: {
-  side: Side; label: string; width: number | undefined; grid: RefObject<HTMLElement | null>; onResize: (width: number | undefined) => void;
+export function ResizeHandle({
+  side,
+  label,
+  width,
+  grid,
+  onResize,
+}: {
+  side: Side;
+  label: string;
+  width: number | undefined;
+  grid: RefObject<HTMLElement | null>;
+  onResize: (width: number | undefined) => void;
 }) {
   const current = width ?? DEFAULTS[side];
   const direction = side === 'setup' ? 1 : -1;
@@ -56,7 +69,7 @@ export function ResizeHandle({ side, label, width, grid, onResize }: {
     const { left, right } = box.getBoundingClientRect();
     const widthAt = (x: number) => clamp(Math.min(side === 'setup' ? x - left : right - x, (right - left) * 0.45));
     let latest = current;
-    box.dataset.resizing = side;
+    box.setAttribute('data-resizing', side);
     const move = (moved: globalThis.PointerEvent) => {
       latest = widthAt(moved.clientX);
       box.style.setProperty(variable(side), `${latest}px`);
@@ -65,7 +78,7 @@ export function ResizeHandle({ side, label, width, grid, onResize }: {
       handle.removeEventListener('pointermove', move);
       handle.removeEventListener('pointerup', end);
       handle.removeEventListener('pointercancel', end);
-      delete box.dataset.resizing;
+      box.removeAttribute('data-resizing');
       onResize(latest);
     };
     handle.addEventListener('pointermove', move);
@@ -74,8 +87,11 @@ export function ResizeHandle({ side, label, width, grid, onResize }: {
   }
   function key(event: KeyboardEvent<HTMLDivElement>) {
     const change: Record<string, number | null | undefined> = {
-      ArrowLeft: current - STEP * direction, ArrowRight: current + STEP * direction,
-      Home: direction === 1 ? MIN : MAX, End: direction === 1 ? MAX : MIN, Enter: null,
+      ArrowLeft: current - STEP * direction,
+      ArrowRight: current + STEP * direction,
+      Home: direction === 1 ? MIN : MAX,
+      End: direction === 1 ? MAX : MIN,
+      Enter: null,
     };
     if (!(event.key in change)) return;
     event.preventDefault();
@@ -84,9 +100,19 @@ export function ResizeHandle({ side, label, width, grid, onResize }: {
   }
   return (
     <div
-      className="resize-handle" data-side={side} role="separator" aria-orientation="vertical" aria-label={label}
-      aria-valuemin={MIN} aria-valuemax={MAX} aria-valuenow={current} tabIndex={0} title="Drag to resize. Double-click to reset."
-      onPointerDown={start} onKeyDown={key} onDoubleClick={() => onResize(undefined)}
+      className="resize-handle"
+      data-side={side}
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={label}
+      aria-valuemin={MIN}
+      aria-valuemax={MAX}
+      aria-valuenow={current}
+      tabIndex={0}
+      title="Drag to resize. Double-click to reset."
+      onPointerDown={start}
+      onKeyDown={key}
+      onDoubleClick={() => onResize(undefined)}
     />
   );
 }

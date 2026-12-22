@@ -46,12 +46,12 @@ Mine ore, turn it into parts, spend the parts on unlocks, and use the unlocks to
 
 Share of the whole map's supply used if a phase is made in one hour with standard recipes. Divide by the hours you plan to take.
 
-| Phase | Most used |
-| --- | --- |
-| 2 | Iron 1.1%, coal 1.0% |
-| 3 | Coal 3.2%, oil 3.2%, iron 3.1% |
-| 4 | Oil 41.5%, copper 20.8%, iron 9.1%, coal 9.0% |
-| 5 | Copper 73.4%, oil 44.7%, bauxite 28.7%, coal 25.3%, SAM 23.6% |
+| Phase | Most used                                                     |
+| ----- | ------------------------------------------------------------- |
+| 2     | Iron 1.1%, coal 1.0%                                          |
+| 3     | Coal 3.2%, oil 3.2%, iron 3.1%                                |
+| 4     | Oil 41.5%, copper 20.8%, iron 9.1%, coal 9.0%                 |
+| 5     | Copper 73.4%, oil 44.7%, bauxite 28.7%, coal 25.3%, SAM 23.6% |
 
 - **Iron and limestone** are plentiful. Distance matters more than supply.
 - **Coal** is wanted by steel, power and diamonds.
@@ -70,16 +70,16 @@ Using every alternate cuts raw use by 59–72% and machines by 43–56% in phase
 
 Net power leaves out what it takes to refine the fuel, but not mining or pumping. All alternates are allowed.
 
-| Fuel | Net of plant output | Main raw use per net 1,000 MW, a minute |
-| --- | --- | --- |
-| Coal | 100% | 200 coal |
-| Compacted Coal | 95% | 101 coal, 101 sulfur |
-| Petroleum Coke | 80% | 103 m³ oil |
-| Fuel | 90% | 33 m³ oil |
-| Turbofuel | 91% | 25 m³ oil, 17 sulfur |
-| Rocket Fuel | 95% | 7 m³ oil, 7 m³ nitrogen, 4 sulfur |
-| Ionized Fuel | 62% | 61 coal, 19 quartz, 10 m³ oil |
-| Uranium Fuel Rod | 96% | 8 uranium on standard recipes, about 3 with Infused Uranium Cell and Uranium Fuel Unit |
+| Fuel             | Net of plant output | Main raw use per net 1,000 MW, a minute                                                |
+| ---------------- | ------------------- | -------------------------------------------------------------------------------------- |
+| Coal             | 100%                | 200 coal                                                                               |
+| Compacted Coal   | 95%                 | 101 coal, 101 sulfur                                                                   |
+| Petroleum Coke   | 80%                 | 103 m³ oil                                                                             |
+| Fuel             | 90%                 | 33 m³ oil                                                                              |
+| Turbofuel        | 91%                 | 25 m³ oil, 17 sulfur                                                                   |
+| Rocket Fuel      | 95%                 | 7 m³ oil, 7 m³ nitrogen, 4 sulfur                                                      |
+| Ionized Fuel     | 62%                 | 61 coal, 19 quartz, 10 m³ oil                                                          |
+| Uranium Fuel Rod | 96%                 | 8 uranium on standard recipes, about 3 with Infused Uranium Cell and Uranium Fuel Unit |
 
 - **Rocket Fuel** gives the most power per unit of oil. **Ionized Fuel** loses over a third of its output to making the fuel.
 - **Nuclear** needs the least material but leaves waste that cannot be sunk or trashed. Uranium rods leave 10 waste a minute per plant, plutonium rods 1, and Ficsonium rods none. The waste must be stored or turned into the next fuel. The planner's power notice has a button for each kind of waste. It opens a new plan that takes the waste as a supply and makes as much of the next fuel as it allows: Plutonium Fuel Rods from Uranium Waste, Ficsonium Fuel Rods from Plutonium Waste. A fuel counts only if it cannot be made without the waste.
@@ -91,13 +91,13 @@ Net power leaves out what it takes to refine the fuel, but not mining or pumping
 ## Overclocking and Power Shards
 
 | Clock | Power | Energy per item |
-| --- | --- | --- |
-| 25% | 0.16× | 0.64× |
-| 50% | 0.40× | 0.80× |
-| 100% | 1× | 1× |
-| 150% | 1.71× | 1.14× |
-| 200% | 2.50× | 1.25× |
-| 250% | 3.36× | 1.34× |
+| ----- | ----- | --------------- |
+| 25%   | 0.16× | 0.64×           |
+| 50%   | 0.40× | 0.80×           |
+| 100%  | 1×    | 1×              |
+| 150%  | 1.71× | 1.14×           |
+| 200%  | 2.50× | 1.25×           |
+| 250%  | 3.36× | 1.34×           |
 
 - **Best use:** miners and extractors, because nodes are limited and machines are not. Overclocking elsewhere saves space, not material.
 - **Generators** gain output in step with fuel, so overclocking them only saves buildings.

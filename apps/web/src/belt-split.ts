@@ -13,7 +13,11 @@ export function manifold(machines: number): Manifold {
 
 const factorise = (count: number) => {
   const found: number[] = [];
-  for (const factor of [2, 3]) while (count % factor === 0) { found.push(factor); count /= factor; }
+  for (const factor of [2, 3])
+    while (count % factor === 0) {
+      found.push(factor);
+      count /= factor;
+    }
   return { found, rest: count };
 };
 const treeSplitters = (levels: readonly number[]) => {
@@ -37,12 +41,25 @@ export function balancer(machines: number): Balancer {
   const first = treeSplitters(odd) + rest * treeSplitters(sortedPlain);
   const after = treeSplitters(sortedPlain) + branchesOf(sortedPlain) * treeSplitters(odd);
   const spare = built - rest;
-  if (spare === 0) return { levels: sortedPlain, splitters: treeSplitters(sortedPlain), loopBack: 0, mergers: 0, load: 1 };
+  if (spare === 0)
+    return { levels: sortedPlain, splitters: treeSplitters(sortedPlain), loopBack: 0, mergers: 0, load: 1 };
   if (first <= after) {
-    return { levels: [...odd, ...sortedPlain], splitters: first, loopBack: spare, mergers: Math.ceil(spare / 2), load: built / rest };
+    return {
+      levels: [...odd, ...sortedPlain],
+      splitters: first,
+      loopBack: spare,
+      mergers: Math.ceil(spare / 2),
+      load: built / rest,
+    };
   }
   const branches = branchesOf(sortedPlain);
-  return { levels: [...sortedPlain, ...odd], splitters: after, loopBack: spare * branches, mergers: Math.ceil(spare / 2) * branches, load: 1 };
+  return {
+    levels: [...sortedPlain, ...odd],
+    splitters: after,
+    loopBack: spare * branches,
+    mergers: Math.ceil(spare / 2) * branches,
+    load: 1,
+  };
 }
 
 export type Fill = {
@@ -65,7 +82,9 @@ export function manifoldFill(machines: number, perMachine: number, stack: number
       belt -= taken;
       return taken;
     });
-    into.forEach((rate, index) => { if (rate >= perMachine - 1e-9 && starts[index] === Number.POSITIVE_INFINITY) starts[index] = now; });
+    into.forEach((rate, index) => {
+      if (rate >= perMachine - 1e-9 && starts[index] === Number.POSITIVE_INFINITY) starts[index] = now;
+    });
     if (starts.every(Number.isFinite)) return { starts, full: Math.max(...starts) };
     let step = Number.POSITIVE_INFINITY;
     into.forEach((rate, index) => {

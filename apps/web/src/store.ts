@@ -24,7 +24,8 @@ export async function readSaved(): Promise<Saved> {
     const transaction = database.transaction('workspace');
     const read = (key: keyof Saved) => transaction.objectStore('workspace').get(key);
     const [game, plan, gameId, planId] = [read('game'), read('plan'), read('gameId'), read('planId')];
-    transaction.oncomplete = () => resolve({ game: game.result, plan: plan.result, gameId: gameId.result, planId: planId.result });
+    transaction.oncomplete = () =>
+      resolve({ game: game.result, plan: plan.result, gameId: gameId.result, planId: planId.result });
     transaction.onabort = () => reject(transaction.error ?? new Error('Storage could not be read'));
   });
 }
@@ -56,9 +57,12 @@ export async function listPlans(): Promise<{ id: string; plan: unknown; savedAt:
     const transaction = database.transaction('workspace');
     const workspace = transaction.objectStore('workspace');
     const [keys, values] = [workspace.getAllKeys(allPlans()), workspace.getAll(allPlans())];
-    transaction.oncomplete = () => resolve((values.result as { plan: unknown; savedAt: number }[])
-      .map((value, index) => ({ ...value, id: String(keys.result[index]).slice(planKey('').length) }))
-      .sort((a, b) => b.savedAt - a.savedAt));
+    transaction.oncomplete = () =>
+      resolve(
+        (values.result as { plan: unknown; savedAt: number }[])
+          .map((value, index) => ({ ...value, id: String(keys.result[index]).slice(planKey('').length) }))
+          .sort((a, b) => b.savedAt - a.savedAt),
+      );
     transaction.onabort = () => reject(transaction.error ?? new Error('Storage could not be read'));
   });
 }

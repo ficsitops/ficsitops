@@ -9,7 +9,12 @@ export const noSpeed: Speed = { all: {}, buildings: {} };
 
 export type Allowed = ReadonlySet<'overclock' | 'amplification'> | null;
 
-export function settingsFor(operation: Operation, speed: Speed, own: MachineSettings | undefined, allowed: Allowed): MachineSettings {
+export function settingsFor(
+  operation: Operation,
+  speed: Speed,
+  own: MachineSettings | undefined,
+  allowed: Allowed,
+): MachineSettings {
   const type = speed.buildings[operation.buildingId];
   const { clock, amplification } = operation;
   const settings: MachineSettings = {};

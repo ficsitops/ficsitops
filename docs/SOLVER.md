@@ -2,16 +2,16 @@
 
 The solver core is in `packages/solver/src`. It has no user interface code and can run in Node or a web worker.
 
-| File | Purpose |
-| --- | --- |
-| `solve-plan.ts` | `solvePlan` finds recipe rates for a set of targets |
-| `planner.ts` | `createPlanner` runs everything in a worker. This is what the app should call |
-| `planner-worker.ts` | The worker itself |
-| `plan-factory.ts` | `planFactory` solves a plan and sizes its machines in one step |
-| `run-machine.ts` | `runMachine` gives the rates and power of one machine at a chosen clock and number of Somersloops |
+| File                   | Purpose                                                                                                                                      |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `solve-plan.ts`        | `solvePlan` finds recipe rates for a set of targets                                                                                          |
+| `planner.ts`           | `createPlanner` runs everything in a worker. This is what the app should call                                                                |
+| `planner-worker.ts`    | The worker itself                                                                                                                            |
+| `plan-factory.ts`      | `planFactory` solves a plan and sizes its machines in one step                                                                               |
+| `run-machine.ts`       | `runMachine` gives the rates and power of one machine at a chosen clock and number of Somersloops                                            |
 | `schedule-machines.ts` | `scheduleMachines` turns a rate into whole machines, `totalSchedule` adds up rows, and `amplifyOperation` prepares a recipe with Somersloops |
-| `supply-machines.ts` | `scheduleExtractors`, `scheduleWell` and `scheduleGenerators` size miners, pumps, resource wells and fuel generators |
-| `linear-program.ts` | The only file that knows about the LP library |
+| `supply-machines.ts`   | `scheduleExtractors`, `scheduleWell` and `scheduleGenerators` size miners, pumps, resource wells and fuel generators                         |
+| `linear-program.ts`    | The only file that knows about the LP library                                                                                                |
 
 ## Use it from the app
 
@@ -26,10 +26,14 @@ if (!loaded.ok) return showDiagnostics(loaded.diagnostics);
 const result = await planner.plan({ targets, recipeIds, buildingIds, resources, machines });
 if (result === null) return; // a newer edit replaced this one
 switch (result.status) {
-  case 'optimal': return showPlan(result); // the only status with operations, machines and totals
-  case 'infeasible': return showUnmet(result.unmet);
-  case 'invalid': return showDiagnostics(result.diagnostics);
-  case 'failed': return showMessage(result.message);
+  case 'optimal':
+    return showPlan(result); // the only status with operations, machines and totals
+  case 'infeasible':
+    return showUnmet(result.unmet);
+  case 'invalid':
+    return showDiagnostics(result.diagnostics);
+  case 'failed':
+    return showMessage(result.message);
 }
 ```
 
@@ -75,12 +79,12 @@ Things the caller should know:
 
 Tested on 278 recipes from the local 1.2.5.3 bundle: 149 plans, each with one goal.
 
-| Library | License | Compressed size | Result |
-| --- | --- | --- | --- |
-| `highs` 1.16.1 | MIT | 1.4 MB | Largest balance error 2e-13, slowest plan 3 ms |
-| `javascript-lp-solver` 1.2.0 | Unlicense | 77 kB | Same optima, error up to 2e-7, slowest plan 193 ms |
-| `yalps` 0.6.4 | MIT | 3 kB | Failed on Fused Modular Frame (`cycled`), slowest plan 388 ms |
-| `glpk.js` 5.0.0 | GPL-3.0 | not measured | Not tested because of its license |
+| Library                      | License   | Compressed size | Result                                                        |
+| ---------------------------- | --------- | --------------- | ------------------------------------------------------------- |
+| `highs` 1.16.1               | MIT       | 1.4 MB          | Largest balance error 2e-13, slowest plan 3 ms                |
+| `javascript-lp-solver` 1.2.0 | Unlicense | 77 kB           | Same optima, error up to 2e-7, slowest plan 193 ms            |
+| `yalps` 0.6.4                | MIT       | 3 kB            | Failed on Fused Modular Frame (`cycled`), slowest plan 388 ms |
+| `glpk.js` 5.0.0              | GPL-3.0   | not measured    | Not tested because of its license                             |
 
 HiGHS was chosen for accuracy. Its download is large, so load it only when a plan is solved, and in a worker because `solve` blocks the thread. The solver runs HiGHS at a tolerance of 1e-9.
 

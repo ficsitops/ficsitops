@@ -8,11 +8,22 @@ export const VEHICLES = [
 
 export type Shipment = { name: string; perTrip: number; perVehicle: number; vehicles: number };
 
-export function shipments(perMinute: number, tripMinutes: number, item: { fluid: boolean; stackSize?: number }): Shipment[] {
+export function shipments(
+  perMinute: number,
+  tripMinutes: number,
+  item: { fluid: boolean; stackSize?: number },
+): Shipment[] {
   if (!(perMinute > 0) || !(tripMinutes > 0)) return [];
   return VEHICLES.flatMap(({ name, slots, m3 }) => {
     const perTrip = item.fluid ? m3 : slots === null || !item.stackSize ? null : slots * item.stackSize;
     if (!perTrip) return [];
-    return [{ name, perTrip, perVehicle: perTrip / tripMinutes, vehicles: Math.ceil(perMinute * tripMinutes / perTrip - 1e-9) }];
+    return [
+      {
+        name,
+        perTrip,
+        perVehicle: perTrip / tripMinutes,
+        vehicles: Math.ceil((perMinute * tripMinutes) / perTrip - 1e-9),
+      },
+    ];
   });
 }
