@@ -13,9 +13,18 @@ test('the front page leads to the planner and its example list counts machines',
   await expect(page.locator('#clock-shards')).toHaveText('14');
   await expect(page.locator('#clock-total')).toHaveText('239 MW');
   await expect(page.getByRole('link', { name: 'Donate' })).toHaveAttribute('href', 'https://ko-fi.com/ficsitops');
+  const outside = await page
+    .locator('a[href^="http"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
   expect(
-    await page.locator('a[href^="http"]').evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
-  ).toEqual(['https://ko-fi.com/ficsitops']);
+    outside.filter(
+      (href) => href !== 'https://ko-fi.com/ficsitops' && !href.startsWith('https://github.com/ficsitops/ficsitops'),
+    ),
+  ).toEqual([]);
+  await expect(page.getByRole('link', { name: 'Report a problem' })).toHaveAttribute(
+    'href',
+    'https://github.com/ficsitops/ficsitops/issues/new/choose',
+  );
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(result.violations.map(({ id, nodes }) => [id, nodes[0].html])).toEqual([]);
   await page.getByRole('link', { name: 'Open the planner' }).first().click();

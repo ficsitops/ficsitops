@@ -471,7 +471,7 @@ button:disabled {
   cursor: not-allowed;
 }
 .icon-button,
-footer button {
+footer nav a {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
