@@ -1,0 +1,23 @@
+name: Wrong game data
+description: A recipe, rate, cost or other game fact does not match the game
+labels: [game data]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Game version
+      description: Shown in the planner's header, such as Satisfactory 1.2.5.3.
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong
+      description: What FicsitOps shows and what the game shows.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How you checked
+      description: A screenshot from the game or the game's own files. Please do not paste text from wikis.

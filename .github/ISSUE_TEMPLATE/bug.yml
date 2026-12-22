@@ -1,0 +1,21 @@
+name: Bug
+description: Something in the planner or the site does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: Plan link
+      description: Use Share in the planner and paste the link, if the bug is about a plan.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Firefox 147 on Windows 11

@@ -1,11 +1,11 @@
 # Contributing
 
-FicsitOps is source-available under the [PolyForm Strict License 1.0.0](LICENSE). You may read and use it for noncommercial purposes, but you may not change it outside this repository, publish copies, or keep a fork.
+FicsitOps is source-available under the [PolyForm Strict License 1.0.0](LICENSE). You may read and use it for noncommercial purposes, but you may not change it or distribute it outside this repository, publish copies, or run your own copy as a public site.
 
 ## How to contribute
 
-- Contributions come in only as pull requests to this repository, from a branch in it. Forks are turned off.
-- Report bugs and ideas as issues here.
+- Contributions come in only as pull requests to this repository. GitHub needs a fork to open one; use a fork only to propose changes here, and do not develop it, publish it or deploy it as a separate project.
+- Report bugs, wrong game data and ideas as issues here, using the templates. Report security problems privately; see [SECURITY.md](SECURITY.md).
 - By opening a pull request, you agree that your contribution is licensed to the licensor, wuffbyte, with the right to use, change, relicense and distribute it as part of FicsitOps or otherwise, and you confirm that you have the right to grant that.
 
 ## Conventions
