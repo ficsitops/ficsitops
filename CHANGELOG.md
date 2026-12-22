@@ -1,0 +1,29 @@
+# Changelog
+
+FicsitOps follows [semantic versioning](https://semver.org/). Each release lists the Satisfactory version its game data comes from.
+
+## 1.0.0 - 2026-12-22
+
+The first public release, at https://ficsitops.app, with game data from Satisfactory 1.2.5.3.
+
+### Planning
+
+- Set targets by item and rate, or start from a Space Elevator phase, a milestone, research or a set of buildings.
+- Plans use only the tiers, research and Hard Drive alternates you mark, or read them from your save file.
+- Cap each raw resource at what the world's nodes, or the ones you have tapped, can supply with your miners.
+- Power plants on coal, fuel, nuclear or a mix, with their fuel, water, extractors and waste.
+- Compare more machines, overclocking and Somersloops for each recipe.
+
+### Views
+
+- A production graph that traces what feeds any part and where it goes.
+- Belts and pipes sized to each line, manifolds and load balancers, and the pumps a pipe needs to lift.
+- A factory floor that groups machines into factories with their inputs and outputs.
+- A build list to check off while playing, with the materials still needed.
+- Resource and flow tables, and advice on alternates, by-products and Power Storage.
+- Shipping by truck, train, drone and tractor, and Exploration Sink coupons for Alien DNA Capsules.
+
+### Your data
+
+- Plans and progress stay in the browser. Share a plan as a link, or export it as a file or an image.
+- No account, ads or trackers.
