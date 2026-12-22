@@ -1,6 +1,16 @@
+<p align="center">
+  <a href="https://ficsitops.app"><img src="branding/readme-banner.png" alt="FicsitOps: Less calculating. More building." width="100%"></a>
+</p>
+
+<p align="center">
+  <a href="https://ficsitops.app"><img src="https://img.shields.io/badge/live-ficsitops.app-ff9e38?style=flat-square" alt="Live at ficsitops.app"></a>
+  <a href="https://github.com/ficsitops/ficsitops/actions/workflows/web.yml"><img src="https://github.com/ficsitops/ficsitops/actions/workflows/web.yml/badge.svg" alt="Checks"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Strict%201.0.0-293744?style=flat-square" alt="License: PolyForm Strict 1.0.0"></a>
+</p>
+
 # FicsitOps
 
-An unofficial production planner for Satisfactory. Pick what to make and how fast, and FicsitOps works out the machines, clocks, belts, power and raw resources, then keeps a build list you can check off while playing. Live at [ficsitops.app](https://ficsitops.app).
+An unofficial production planner for Satisfactory. Pick what to make and how fast, and FicsitOps works out the machines, clocks, belts, power and raw resources, then keeps a build list you can check off while playing.
 
 ## Run locally
 
