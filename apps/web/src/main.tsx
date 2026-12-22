@@ -1,12 +1,10 @@
 import {
-  Cable,
   Crosshair,
   Factory,
   Flag,
   FolderOpen,
   Gauge,
   Gem,
-  Lightbulb,
   ListChecks,
   Mountain,
   MousePointerClick,
@@ -15,35 +13,26 @@ import {
   Pickaxe,
   PiggyBank,
   Recycle,
-  Rows3,
   Target,
   Trash2,
   TriangleAlert,
-  Workflow,
   X,
   Zap,
 } from 'lucide-react';
 import { StrictMode, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { Operation } from '../../../packages/solver/src/load-dataset';
 import { maxRate } from '../../../packages/solver/src/max-rate';
 import type { FactoryRequest, FactoryResult } from '../../../packages/solver/src/plan-factory';
-import PlannerWorker from '../../../packages/solver/src/planner-worker?worker';
-import { createPlanner } from '../../../packages/solver/src/planner';
 import type { MachineRow, MachineSettings } from '../../../packages/solver/src/schedule-machines';
 import { EmptyPlan, Wordmark } from './brand';
 import { buildProgress, remainingMaterials, unplacedCounts, withBuilt } from './build-progress';
 import {
   allowedBoosts,
-  defaultDraft,
   draftRequest,
   labelFor,
-  namesSchema,
   newRow,
   plannableRecipes,
   readFiles,
-  type Loaded,
-  type Names,
   type PlanDraft,
   type RateRow,
 } from './game-data';
@@ -55,7 +44,7 @@ import { amount, number } from './format';
 import { GraphView } from './graph-view';
 import { GitHubIcon, ItemIcon, MachineIcon } from './icons';
 import { MachineCard } from './machine-card';
-import { planGraph, recipeNode, traceNode, type NodeKind, type PlanNode } from './plan-graph';
+import { planGraph, recipeNode, traceNode, type PlanNode } from './plan-graph';
 import { RateList } from './rate-list';
 import { SharePanel } from './share-panel';
 import { ExportPanel } from './export-panel';
@@ -68,13 +57,13 @@ import type { SaveSummary } from './save-file';
 import { BeltsView } from './belts-view';
 import { FloorView } from './floor-view';
 import { BeltSplitPanel } from './belt-split-panel';
-import { keptFactories, suggestFactories, type FactoryGroup, type KeptFactory } from './factory-groups';
+import { keptFactories, suggestFactories, type FactoryGroup } from './factory-groups';
 import { RecipeChooser } from './recipe-chooser';
 import { groupRecipes } from './recipe-groups';
 import { PlansMenu, planTitle } from './plans-menu';
-import { fromPlanFile, planFileSchema, toPlanFile, type PlanFile } from './saved-plan';
-import { fromShareHash, hasSharedPlan, toShareHash } from './share-link';
-import { readSaved, removePlan, save, type Saved } from './store';
+import { planFileSchema, toPlanFile } from './saved-plan';
+import { hasSharedPlan, toShareHash } from './share-link';
+import { removePlan, save } from './store';
 import { StartFrom } from './start-from';
 import { buildStages } from './stages';
 import { BuildTable } from './build-table';
@@ -97,180 +86,24 @@ import { ShipPanel } from './ship-panel';
 import { EXPLORATION_SINK } from './exploration-sink';
 import { GoalPresets } from './goal-presets';
 import { PhasePresets } from './phase-presets';
-import sampleText from './sample/dataset.json?raw';
-import { fetchSiteData, isSiteData, siteDataId } from './site-data';
+import { BuildProgress } from './build-progress-view';
+import { MachineControls } from './machine-controls';
+import { FlowTable, ResourcesTable } from './plan-tables';
+import { imageViews, kindLabel, noFactories, viewIcons, views } from './plan-views';
+import {
+  download,
+  emptyDraft,
+  sampleDraft,
+  message,
+  newId,
+  openPlan,
+  planner,
+  startup,
+  type Recovery,
+  type Shown,
+  type Workspace,
+} from './startup';
 import './styles.css';
-
-type Workspace = { loaded: Loaded; names: Names | null; sample: boolean; id: string };
-type Shown = { loaded: Loaded; requestKey: string; result: FactoryResult };
-
-const planner = createPlanner(new PlannerWorker());
-const startup = openLast().then(openShared);
-
-type Recovery = { reason: string; plan: unknown };
-type Startup = {
-  workspace: Workspace;
-  draft: PlanDraft;
-  planId: string;
-  problem: string | null;
-  recovery: Recovery | null;
-};
-
-async function openLast(): Promise<Startup> {
-  let recovery: Recovery | null = null;
-  let problem: string | null = null;
-  const nothing: Saved = { game: undefined, plan: undefined, gameId: undefined, planId: undefined };
-  const {
-    game,
-    plan,
-    gameId,
-    planId: storedId,
-  } = await readSaved().catch((error: unknown) => {
-    recovery = { reason: `Saved work could not be read. ${message(error)}`, plan: undefined };
-    return nothing;
-  });
-  const saved = typeof game === 'object' && game !== null && 'dataset' in game ? game : undefined;
-  const outdated = siteDataId !== null && isSiteData(gameId) && gameId !== siteDataId;
-  let loaded = saved && (await planner.load(saved.dataset));
-  let names = saved && 'names' in saved ? (namesSchema.safeParse(saved.names).data ?? null) : null;
-  let id = typeof gameId === 'string' ? gameId : newId();
-  if (!outdated && (saved ? !loaded?.ok : game != null))
-    recovery = { reason: 'The saved game data does not work with this version of the app.', plan };
-  let leaveSample = false;
-  if (siteDataId !== null && (!loaded?.ok || outdated)) {
-    try {
-      const site = await fetchSiteData();
-      const result = await planner.load(site.dataset);
-      if (!result.ok) throw new Error(result.diagnostics[0].message);
-      leaveSample = game === null;
-      loaded = result;
-      names = site.names.datasetId === result.dataset.datasetId ? site.names : null;
-      id = siteDataId;
-    } catch (error) {
-      problem = `The game data on this site could not be loaded. ${message(error)}`;
-      if (saved) loaded = await planner.load(saved.dataset);
-    }
-  }
-  const sample = !loaded?.ok;
-  if (!loaded?.ok) {
-    loaded = await planner.load(JSON.parse(sampleText));
-    if (recovery || game != null) id = newId();
-  }
-  if (!loaded.ok) throw new Error('The sample data could not be read.');
-  const workspace = { loaded, names: sample ? null : names, sample, id };
-  const planId = typeof storedId === 'string' && !leaveSample ? storedId : newId();
-  const file = plan === undefined || recovery || leaveSample ? null : planFileSchema.safeParse(plan);
-  const opened = file?.success ? fromPlanFile(loaded, file.data) : null;
-  if (opened?.ok) {
-    return {
-      workspace,
-      planId,
-      draft: opened.draft,
-      recovery,
-      problem:
-        problem ??
-        (opened.sameData
-          ? null
-          : 'The game data changed after this plan was saved. It was solved again, so check the results.'),
-    };
-  }
-  if (file) recovery = { reason: 'The saved plan could not be opened with the saved game data.', plan };
-  return {
-    workspace,
-    planId,
-    recovery,
-    problem,
-    draft: sample ? sampleDraft(loaded) : emptyDraft(loaded),
-  };
-}
-async function openShared(last: Startup): Promise<Startup> {
-  const { hash } = location;
-  if (!hasSharedPlan(hash)) return last;
-  history.replaceState(null, '', location.pathname + location.search);
-  const { workspace } = last;
-  const file = await fromShareHash(workspace.loaded, hash);
-  if (!file)
-    return {
-      ...last,
-      problem: 'The shared link is damaged or from a newer version of the app, so your last plan is open instead.',
-    };
-  try {
-    const { draft, note } = openPlan(workspace, file);
-    return {
-      ...last,
-      draft,
-      planId: last.recovery ? last.planId : newId(),
-      problem: ['This is a shared plan. Your own plans are still in the plan menu.', note].filter(Boolean).join(' '),
-    };
-  } catch (error) {
-    return { ...last, problem: message(error) };
-  }
-}
-function openPlan(
-  { loaded, names }: Pick<Workspace, 'loaded' | 'names'>,
-  file: PlanFile,
-): { draft: PlanDraft; note: string | null } {
-  const result = fromPlanFile(loaded, file);
-  if (!result.ok) {
-    const [first, ...rest] = result.missing.map((id) => labelFor(names, id));
-    throw new Error(
-      `The plan needs game data for ${file.gameVersion}. Missing here: ${first}${rest.length ? ` and ${rest.length} more` : ''}. Nothing was changed.`,
-    );
-  }
-  return {
-    draft: result.draft,
-    note: result.sameData
-      ? null
-      : `This plan was made with other game data (${file.gameVersion}). It was solved again, so check the results.`,
-  };
-}
-const sampleDraft = (loaded: Loaded): PlanDraft => ({
-  ...defaultDraft(loaded),
-  targets: [newRow('Desc_SynthPlate_C', '60'), newRow('Desc_SynthMash_C', '10')],
-  supplies: [newRow('Desc_SynthPlate_C', '5')],
-});
-const newId = () => `${Date.now()}-${Math.random()}`;
-function download(content: unknown) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([`${JSON.stringify(content, null, 2)}\n`], { type: 'application/json' }));
-  link.download = 'ficsitops-plan.json';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-}
-const emptyDraft = (loaded: Loaded): PlanDraft => ({ ...defaultDraft(loaded), targets: [newRow('', '10')] });
-const kindLabel: Record<NodeKind, string> = {
-  resource: 'Resource',
-  supply: 'Supply',
-  recipe: 'Recipe',
-  target: 'Target',
-  surplus: 'Needs an outlet',
-  power: 'Power plant',
-};
-const noFactories: readonly KeptFactory[] = [];
-const views = {
-  graph: 'Graph',
-  belts: 'Belts',
-  floor: 'Factory floor',
-  build: 'Build list',
-  resources: 'Resources',
-  flows: 'Flow table',
-  advice: 'Advice',
-} as const;
-const imageViews = [
-  { key: 'graph', selector: '.graph' },
-  { key: 'floor', selector: '.floor' },
-  { key: 'belts', selector: '.belts-view' },
-] as const;
-const viewIcons = {
-  graph: Workflow,
-  belts: Cable,
-  floor: Factory,
-  build: ListChecks,
-  resources: Mountain,
-  flows: Rows3,
-  advice: Lightbulb,
-};
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 function App() {
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
@@ -1382,56 +1215,13 @@ function App() {
                     />
                   )}
                   {view === 'build' && progress && materials && (
-                    <>
-                      <div className="build-head">
-                        <h3>Factory construction</h3>
-                        <strong>{Math.floor((progress.builtMachines / progress.machines) * 100)}%</strong>
-                        {progress.builtMachines > 0 && (
-                          <button
-                            className="quiet"
-                            onClick={() => {
-                              if (confirm('Clear everything marked as built in this plan?')) edit({ built: {} });
-                            }}
-                          >
-                            Reset
-                          </button>
-                        )}
-                      </div>
-                      <progress
-                        className="build-bar"
-                        aria-label="Machines built"
-                        max={progress.machines}
-                        value={progress.builtMachines}
-                      />
-                      <dl className="totals" aria-label="Build progress">
-                        <div>
-                          <dt>Recipes finished</dt>
-                          <dd>
-                            {number(progress.finishedRows)} of {number(progress.rows)}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Machines built</dt>
-                          <dd>
-                            {number(progress.builtMachines)} of {number(progress.machines)}
-                          </dd>
-                        </div>
-                      </dl>
-                      {unplaced.length > 0 && (
-                        <div className="notice">
-                          <p>
-                            This plan was saved without the building for these counts, so they are not used. Enter them
-                            again to count them:
-                          </p>
-                          <ul>
-                            {unplaced.map(([recipeId, count]) => (
-                              <li key={recipeId}>
-                                {label(recipeId)}: {number(count)}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
+                    <BuildProgress
+                      progress={progress}
+                      materials={materials}
+                      unplaced={unplaced}
+                      label={label}
+                      onReset={() => edit({ built: {} })}
+                    >
                       <BuildTable
                         stages={stages.map(({ stage, title, nodes }) => ({
                           stage,
@@ -1456,31 +1246,7 @@ function App() {
                         onSelect={(row) => select(recipeNode(row))}
                         onBuilt={setBuilt}
                       />
-                      <section className="materials" aria-labelledby="materials-heading">
-                        <h3 id="materials-heading">Materials for the machines left to build</h3>
-                        {materials.items.length > 0 ? (
-                          <ul>
-                            {materials.items
-                              .map((item) => ({ ...item, name: label(item.itemId) }))
-                              .sort((a, b) => a.name.localeCompare(b.name))
-                              .map(({ itemId, name, amount: count }) => (
-                                <li key={itemId}>
-                                  {name}
-                                  <span>{number(count)}</span>
-                                </li>
-                              ))}
-                          </ul>
-                        ) : (
-                          materials.unknown.length === 0 && <p>Everything is built.</p>
-                        )}
-                        {materials.unknown.length > 0 && (
-                          <p>
-                            Not included, because the cost is not certain: {materials.unknown.map(label).join(', ')}.
-                          </p>
-                        )}
-                        <p>Belts, pipes, power lines, miners and generators are not included.</p>
-                      </section>
-                    </>
+                    </BuildProgress>
                   )}
                   {view === 'floor' && carriers && (
                     <FloorView
@@ -1523,49 +1289,14 @@ function App() {
                     />
                   )}
                   {view === 'resources' && (
-                    <div className="table-scroll" role="region" aria-label="Resources" tabIndex={0}>
-                      <table>
-                        <caption className="visually-hidden">Raw resources and supplies the plan uses</caption>
-                        <thead>
-                          <tr>
-                            <th scope="col">Resource</th>
-                            <th scope="col">Needed</th>
-                            <th scope="col">Belt or pipe</th>
-                            <th scope="col">Goes to</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {graph.nodes
-                            .filter(({ kind }) => kind === 'resource' || kind === 'supply')
-                            .map((node) => {
-                              const flows = graph.flows.filter(({ from }) => from === node.id);
-                              const total = flows.reduce((sum, { perMinute }) => sum + perMinute, 0);
-                              return (
-                                <tr key={node.id} data-traced={trace?.nodes.has(node.id)}>
-                                  <th scope="row">
-                                    <button className="link" onClick={() => select(node.id)}>
-                                      {nodeName(node.id)}
-                                    </button>
-                                  </th>
-                                  <td>{rate(node.entityId, total)}</td>
-                                  <td>{carriedBy(node.entityId, total)}</td>
-                                  <td>
-                                    <ul className="allocation">
-                                      {flows.map((flow) => (
-                                        <li key={flow.id}>
-                                          <span>{nodeName(flow.to)}</span>
-                                          <span>{rate(flow.itemId, flow.perMinute)}</span>
-                                          <i style={{ inlineSize: `${(flow.perMinute / total) * 100}%` }} />
-                                        </li>
-                                      ))}
-                                    </ul>
-                                  </td>
-                                </tr>
-                              );
-                            })}
-                        </tbody>
-                      </table>
-                    </div>
+                    <ResourcesTable
+                      graph={graph}
+                      trace={trace}
+                      nodeName={nodeName}
+                      rate={rate}
+                      carriedBy={carriedBy}
+                      select={select}
+                    />
                   )}
                   {view === 'advice' && (
                     <AdvicePanel
@@ -1597,35 +1328,14 @@ function App() {
                     </AdvicePanel>
                   )}
                   {view === 'flows' && (
-                    <div className="table-scroll" role="region" aria-label="Flow table" tabIndex={0}>
-                      <table className="flow-table">
-                        <caption className="visually-hidden">Material flows in the plan</caption>
-                        <thead>
-                          <tr>
-                            <th scope="col">From</th>
-                            <th scope="col">To</th>
-                            <th scope="col">Item</th>
-                            <th scope="col">Rate</th>
-                            <th scope="col">Belt or pipe</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {graph.flows.map((flow) => (
-                            <tr key={flow.id} data-traced={trace?.flows.has(flow.id)}>
-                              <th scope="row">{nodeName(flow.from)}</th>
-                              <td>{nodeName(flow.to)}</td>
-                              <td>{label(flow.itemId)}</td>
-                              <td>{rate(flow.itemId, flow.perMinute)}</td>
-                              <td>{carriedBy(flow.itemId, flow.perMinute)}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                      <p className="hint">
-                        Each row is sized as if it had its own belt or pipe at full speed. Flows that share one need
-                        more.
-                      </p>
-                    </div>
+                    <FlowTable
+                      graph={graph}
+                      trace={trace}
+                      nodeName={nodeName}
+                      label={label}
+                      rate={rate}
+                      carriedBy={carriedBy}
+                    />
                   )}
                 </div>
               )}
@@ -1821,72 +1531,6 @@ function App() {
         </button>
       </footer>
     </>
-  );
-}
-
-function MachineControls({
-  operation,
-  settings,
-  inherited,
-  onChange,
-}: {
-  operation: Operation;
-  settings: MachineSettings;
-  inherited: MachineSettings;
-  onChange: (settings: MachineSettings) => void;
-}) {
-  const set = (part: MachineSettings) =>
-    onChange(Object.fromEntries(Object.entries({ ...settings, ...part }).filter(([, value]) => value !== undefined)));
-  const { clock: limits, amplification } = operation;
-  const steps =
-    limits.kind === 'adjustable'
-      ? Array.from({ length: limits.maxShards + 1 }, (_, shards) =>
-          Math.min(limits.ratio.max, limits.withoutShardsMax + shards * limits.incrementPerShard),
-        )
-      : [];
-  const chosen = settings.maxClockRatio;
-  return (
-    <div className="machine-controls">
-      {limits.kind === 'adjustable' && (
-        <label>
-          Highest clock
-          <select
-            value={settings.maxClockRatio ?? ''}
-            onChange={(event) =>
-              set({ maxClockRatio: event.target.value === '' ? undefined : Number(event.target.value) })
-            }
-          >
-            <option value="">Plan setting ({number((inherited.maxClockRatio ?? 1) * 100)}%)</option>
-            {chosen !== undefined && !steps.includes(chosen) && <option value={chosen}>{number(chosen * 100)}%</option>}
-            {steps.map((ratio, shards) => {
-              return (
-                <option key={shards} value={ratio}>
-                  {number(ratio * 100)}% ({shards} {shards === 1 ? 'shard' : 'shards'})
-                </option>
-              );
-            })}
-          </select>
-        </label>
-      )}
-      {amplification.kind === 'output' && (
-        <label>
-          Somersloops per machine
-          <select
-            value={settings.somersloops ?? ''}
-            onChange={(event) =>
-              set({ somersloops: event.target.value === '' ? undefined : Number(event.target.value) })
-            }
-          >
-            <option value="">Plan setting ({inherited.somersloops ?? 0})</option>
-            {Array.from({ length: amplification.slots + 1 }, (_, count) => (
-              <option key={count} value={count}>
-                {count}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-    </div>
   );
 }
 
