@@ -62,8 +62,11 @@ jobs:
             echo "::error::The token cannot see the $DOMAIN zone."
             exit 1
           fi
+          zone=$(echo "$zones" | jq -r '.result[0].id')
+          echo "::add-mask::$id"
+          echo "::add-mask::$zone"
           echo "CLOUDFLARE_ACCOUNT_ID=$id" >> "$GITHUB_ENV"
-          echo "ZONE_ID=$(echo "$zones" | jq -r '.result[0].id')" >> "$GITHUB_ENV"
+          echo "ZONE_ID=$zone" >> "$GITHUB_ENV"
       - name: Create the Pages project
         run: |
           status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT")
