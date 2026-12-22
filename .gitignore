@@ -1,0 +1,13 @@
+/.local/
+/CommunityResources/
+/Docs.json
+/docs/references/
+
+__pycache__/
+*.py[cod]
+
+node_modules/
+dist/
+playwright-report/
+test-results/
+/game-data/

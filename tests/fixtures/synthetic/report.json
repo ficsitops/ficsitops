@@ -1,0 +1,602 @@
+{
+  "assumptions": [
+    {
+      "path": "segmentCosts",
+      "record": "Build_SynthBelt_C",
+      "source": "AFGBuildable::GetCostMultiplierForLength",
+      "value": "A run bills the nearest whole number of segments, at least 1"
+    },
+    {
+      "path": "clock",
+      "record": "Build_SynthBooster_C",
+      "source": "AFGBuildablePowerBooster::BeginPlay: output does not use the clock",
+      "value": "fixed"
+    },
+    {
+      "path": "modes",
+      "record": "Build_SynthBooster_C",
+      "source": "AFGBuildablePowerBooster::GetBoostPercentage",
+      "value": "Desc_SynthBoostFuel_C adds to the base boost, giving 0.4"
+    },
+    {
+      "path": "clock.maxShards",
+      "record": "Build_SynthBurner_C",
+      "source": "AFGBuildableSubsystem constructor: mDefaultPotentialShardSlots",
+      "value": 3
+    },
+    {
+      "path": "dispatch",
+      "record": "Build_SynthBurner_C",
+      "source": "mIsFullBlast in the export",
+      "value": "nameplate"
+    },
+    {
+      "path": "amplification.slots",
+      "record": "Build_SynthCollider_C",
+      "source": "BP_BuildableSubsystem: mDefaultProductionShardSlotSize",
+      "value": 1
+    },
+    {
+      "path": "clock.maxShards",
+      "record": "Build_SynthCollider_C",
+      "source": "AFGBuildableSubsystem constructor: mDefaultPotentialShardSlots",
+      "value": 3
+    },
+    {
+      "path": "segmentCosts",
+      "record": "Build_SynthLift_C",
+      "source": "AFGBuildable::GetCostMultiplierForLength",
+      "value": "A run bills the nearest whole number of segments, at least 1"
+    },
+    {
+      "path": "clock.maxShards",
+      "record": "Build_SynthMiner_C",
+      "source": "AFGBuildableSubsystem constructor: mDefaultPotentialShardSlots",
+      "value": 3
+    },
+    {
+      "path": "purityMultiplier",
+      "record": "Build_SynthMiner_C",
+      "source": "Config/DefaultGame.ini: FGResourceSettings mPurityMultiplier",
+      "value": {
+        "impure": 0.5,
+        "normal": 1,
+        "pure": 2
+      }
+    },
+    {
+      "path": "clock.maxShards",
+      "record": "Build_SynthMixer_C",
+      "source": "AFGBuildableSubsystem constructor: mDefaultPotentialShardSlots",
+      "value": 3
+    },
+    {
+      "path": "clock.maxShards",
+      "record": "Build_SynthPacker_C",
+      "source": "AFGBuildableSubsystem constructor: mDefaultPotentialShardSlots",
+      "value": 3
+    },
+    {
+      "path": "segmentCosts",
+      "record": "Build_SynthPipe_C",
+      "source": "AFGBuildable::GetCostMultiplierForLength",
+      "value": "A run bills the nearest whole number of segments, at least 1"
+    },
+    {
+      "path": "amplification.slots",
+      "record": "Build_SynthPress_C",
+      "source": "BP_BuildableSubsystem: mDefaultProductionShardSlotSize",
+      "value": 1
+    },
+    {
+      "path": "clock.maxShards",
+      "record": "Build_SynthPress_C",
+      "source": "AFGBuildableSubsystem constructor: mDefaultPotentialShardSlots",
+      "value": 3
+    },
+    {
+      "path": "clock.maxShards",
+      "record": "Build_SynthPressurizer_C",
+      "source": "AFGBuildableSubsystem constructor: mDefaultPotentialShardSlots",
+      "value": 3
+    },
+    {
+      "path": "clock.maxShards",
+      "record": "Build_SynthPump_C",
+      "source": "AFGBuildableSubsystem constructor: mDefaultPotentialShardSlots",
+      "value": 3
+    },
+    {
+      "path": "clock.maxShards",
+      "record": "Build_SynthReactor_C",
+      "source": "AFGBuildableSubsystem constructor: mDefaultPotentialShardSlots",
+      "value": 3
+    },
+    {
+      "path": "dispatch",
+      "record": "Build_SynthReactor_C",
+      "source": "mIsFullBlast in the export",
+      "value": "nameplate"
+    },
+    {
+      "path": "purityMultiplier",
+      "record": "Build_SynthSatellite_C",
+      "source": "Config/DefaultGame.ini: FGResourceSettings mPurityMultiplier",
+      "value": {
+        "impure": 0.5,
+        "normal": 1,
+        "pure": 2
+      }
+    },
+    {
+      "path": "baseRangesMw",
+      "record": "Build_SynthVent_C",
+      "source": "Resource/Curves/*GeyserPowerOutputCurve",
+      "value": {
+        "impure": {
+          "max": 60,
+          "min": 20
+        },
+        "normal": {
+          "max": 120,
+          "min": 40
+        },
+        "pure": {
+          "max": 240,
+          "min": 80
+        }
+      }
+    },
+    {
+      "path": "availability",
+      "record": "Recipe_SynthPlate_C",
+      "source": "Headers.zip FGGameState.h: the game gives starting recipes when the first player joins",
+      "value": "always"
+    }
+  ],
+  "counts": {
+    "buildings": 15,
+    "extraction": 3,
+    "generators": 4,
+    "items": 10,
+    "recipes": 13,
+    "schematics": 13,
+    "transport": 3
+  },
+  "coverage": [
+    "buildings.manufacturers",
+    "construction",
+    "extraction",
+    "generators",
+    "items",
+    "recipes.automated",
+    "schematics",
+    "transport"
+  ],
+  "datasetId": "sha256:cd87aada9989114a51bb69dcc0a8628b3f1f0f9a1f802fe2857e7967dfe76e76",
+  "diagnosticCounts": {
+    "excluded:item.form": 1,
+    "excluded:item.unknownGroup": 1,
+    "excluded:recipe.cycle": 1,
+    "excluded:recipe.unsupportedStation": 1,
+    "excluded:reference.item": 2,
+    "excluded:schematic.kind": 1,
+    "retained:availability.unknown": 16,
+    "retained:building.clock": 1,
+    "retained:building.descriptor": 9,
+    "retained:building.powerProfile": 1,
+    "retained:construction.missing": 10,
+    "retained:item.sinkUnknown": 2,
+    "retained:recipe.noInputs": 1,
+    "retained:recipe.stalePower": 1,
+    "retained:recipe.station": 1,
+    "retained:schematic.conditionalGrant": 1,
+    "retained:schematic.researchTree": 3,
+    "retained:schematic.tierGate": 1,
+    "retained:schematic.unresolvedCost": 2
+  },
+  "diagnostics": [
+    {
+      "action": "retained",
+      "code": "availability.unknown",
+      "message": "No complete set of unlock routes",
+      "path": "availability",
+      "record": "Build_SynthBelt_C"
+    },
+    {
+      "action": "retained",
+      "code": "availability.unknown",
+      "message": "No complete set of unlock routes",
+      "path": "availability",
+      "record": "Build_SynthBooster_C"
+    },
+    {
+      "action": "retained",
+      "code": "availability.unknown",
+      "message": "No complete set of unlock routes",
+      "path": "availability",
+      "record": "Build_SynthBurner_C"
+    },
+    {
+      "action": "retained",
+      "code": "availability.unknown",
+      "message": "No complete set of unlock routes",
+      "path": "availability",
+      "record": "Build_SynthCollider_C"
+    },
+    {
+      "action": "retained",
+      "code": "availability.unknown",
+      "message": "No complete set of unlock routes",
+      "path": "availability",
+      "record": "Build_SynthLift_C"
+    },
+    {
+      "action": "retained",
+      "code": "availability.unknown",
+      "message": "No complete set of unlock routes",
+      "path": "availability",
+      "record": "Build_SynthMiner_C"
+    },
+    {
+      "action": "retained",
+      "code": "availability.unknown",
+      "message": "No complete set of unlock routes",
+      "path": "availability",
+      "record": "Build_SynthPacker_C"
+    },
+    {
+      "action": "retained",
+      "code": "availability.unknown",
+      "message": "No complete set of unlock routes",
+      "path": "availability",
+      "record": "Build_SynthPipe_C"
+    },
+    {
+      "action": "retained",
+      "code": "availability.unknown",
+      "message": "No complete set of unlock routes",
+      "path": "availability",
+      "record": "Build_SynthPress_C"
+    },
+    {
+      "action": "retained",
+      "code": "availability.unknown",
+      "message": "No complete set of unlock routes",
+      "path": "availability",
+      "record": "Build_SynthPressurizer_C"
+    },
+    {
+      "action": "retained",
+      "code": "availability.unknown",
+      "message": "No complete set of unlock routes",
+      "path": "availability",
+      "record": "Build_SynthPump_C"
+    },
+    {
+      "action": "retained",
+      "code": "availability.unknown",
+      "message": "No complete set of unlock routes",
+      "path": "availability",
+      "record": "Build_SynthReactor_C"
+    },
+    {
+      "action": "retained",
+      "code": "availability.unknown",
+      "message": "No complete set of unlock routes",
+      "path": "availability",
+      "record": "Build_SynthSatellite_C"
+    },
+    {
+      "action": "retained",
+      "code": "availability.unknown",
+      "message": "No complete set of unlock routes",
+      "path": "availability",
+      "record": "Build_SynthVent_C"
+    },
+    {
+      "action": "retained",
+      "code": "availability.unknown",
+      "message": "No complete set of unlock routes",
+      "path": "availability",
+      "record": "Recipe_SynthSeasonal_C"
+    },
+    {
+      "action": "retained",
+      "code": "availability.unknown",
+      "message": "No complete set of unlock routes",
+      "path": "availability",
+      "record": "Recipe_SynthStalePower_C"
+    },
+    {
+      "action": "retained",
+      "code": "building.clock",
+      "message": "Set by the well controller, see clockOwner",
+      "path": "clock",
+      "record": "Build_SynthSatellite_C"
+    },
+    {
+      "action": "retained",
+      "code": "building.descriptor",
+      "message": "No matching descriptor",
+      "path": "descriptorId",
+      "record": "Build_SynthBooster_C"
+    },
+    {
+      "action": "retained",
+      "code": "building.descriptor",
+      "message": "No matching descriptor",
+      "path": "descriptorId",
+      "record": "Build_SynthBurner_C"
+    },
+    {
+      "action": "retained",
+      "code": "building.descriptor",
+      "message": "No matching descriptor",
+      "path": "descriptorId",
+      "record": "Build_SynthCollider_C"
+    },
+    {
+      "action": "retained",
+      "code": "building.descriptor",
+      "message": "No matching descriptor",
+      "path": "descriptorId",
+      "record": "Build_SynthPacker_C"
+    },
+    {
+      "action": "retained",
+      "code": "building.descriptor",
+      "message": "No matching descriptor",
+      "path": "descriptorId",
+      "record": "Build_SynthPressurizer_C"
+    },
+    {
+      "action": "retained",
+      "code": "building.descriptor",
+      "message": "No matching descriptor",
+      "path": "descriptorId",
+      "record": "Build_SynthPump_C"
+    },
+    {
+      "action": "retained",
+      "code": "building.descriptor",
+      "message": "No matching descriptor",
+      "path": "descriptorId",
+      "record": "Build_SynthReactor_C"
+    },
+    {
+      "action": "retained",
+      "code": "building.descriptor",
+      "message": "No matching descriptor",
+      "path": "descriptorId",
+      "record": "Build_SynthSatellite_C"
+    },
+    {
+      "action": "retained",
+      "code": "building.descriptor",
+      "message": "No matching descriptor",
+      "path": "descriptorId",
+      "record": "Build_SynthVent_C"
+    },
+    {
+      "action": "retained",
+      "code": "building.powerProfile",
+      "message": "Unreviewed power profile",
+      "path": "activePower",
+      "record": "Build_SynthCollider_C"
+    },
+    {
+      "action": "retained",
+      "code": "construction.missing",
+      "message": "No usable build cost",
+      "path": "construction",
+      "record": "Build_SynthBooster_C"
+    },
+    {
+      "action": "retained",
+      "code": "construction.missing",
+      "message": "No usable build cost",
+      "path": "construction",
+      "record": "Build_SynthBurner_C"
+    },
+    {
+      "action": "retained",
+      "code": "construction.missing",
+      "message": "No usable build cost",
+      "path": "construction",
+      "record": "Build_SynthCollider_C"
+    },
+    {
+      "action": "retained",
+      "code": "construction.missing",
+      "message": "No usable build cost",
+      "path": "construction",
+      "record": "Build_SynthMiner_C"
+    },
+    {
+      "action": "retained",
+      "code": "construction.missing",
+      "message": "No usable build cost",
+      "path": "construction",
+      "record": "Build_SynthPacker_C"
+    },
+    {
+      "action": "retained",
+      "code": "construction.missing",
+      "message": "No usable build cost",
+      "path": "construction",
+      "record": "Build_SynthPressurizer_C"
+    },
+    {
+      "action": "retained",
+      "code": "construction.missing",
+      "message": "No usable build cost",
+      "path": "construction",
+      "record": "Build_SynthPump_C"
+    },
+    {
+      "action": "retained",
+      "code": "construction.missing",
+      "message": "No usable build cost",
+      "path": "construction",
+      "record": "Build_SynthReactor_C"
+    },
+    {
+      "action": "retained",
+      "code": "construction.missing",
+      "message": "No usable build cost",
+      "path": "construction",
+      "record": "Build_SynthSatellite_C"
+    },
+    {
+      "action": "retained",
+      "code": "construction.missing",
+      "message": "No usable build cost",
+      "path": "construction",
+      "record": "Build_SynthVent_C"
+    },
+    {
+      "action": "excluded",
+      "code": "item.form",
+      "message": "Unsupported form RF_INVALID",
+      "path": "mForm",
+      "record": "Desc_SynthBroken_C"
+    },
+    {
+      "action": "retained",
+      "code": "item.sinkUnknown",
+      "message": "Zero or absent sink points",
+      "path": "sink",
+      "record": "Desc_SynthSlag_C"
+    },
+    {
+      "action": "retained",
+      "code": "item.sinkUnknown",
+      "message": "Zero or absent sink points",
+      "path": "sink",
+      "record": "Desc_SynthToken_C"
+    },
+    {
+      "action": "excluded",
+      "code": "item.unknownGroup",
+      "message": "Unreviewed group FGMysteryDescriptor",
+      "path": "NativeClass",
+      "record": "Desc_SynthMystery_C"
+    },
+    {
+      "action": "excluded",
+      "code": "recipe.cycle",
+      "message": "Expected a positive duration",
+      "path": "mManufactoringDuration",
+      "record": "Recipe_SynthNoDuration_C"
+    },
+    {
+      "action": "retained",
+      "code": "recipe.noInputs",
+      "message": "Recipe consumes no items",
+      "path": "inputs",
+      "record": "Recipe_SynthSource_C"
+    },
+    {
+      "action": "retained",
+      "code": "recipe.stalePower",
+      "message": "Variable power ignored on a fixed-power station",
+      "path": "variablePower",
+      "record": "Recipe_SynthStalePower_C"
+    },
+    {
+      "action": "retained",
+      "code": "recipe.station",
+      "message": "Unsupported Build_SynthUnreleased_C",
+      "path": "stations",
+      "record": "Recipe_SynthUnknownStation_C"
+    },
+    {
+      "action": "excluded",
+      "code": "recipe.unsupportedStation",
+      "message": "No supported station",
+      "path": "mProducedIn",
+      "record": "Recipe_SynthUnknownStation_C"
+    },
+    {
+      "action": "excluded",
+      "code": "reference.item",
+      "message": "Desc_SynthAbsent_C is not a supported item",
+      "path": "mIngredients[0]",
+      "record": "Recipe_SynthMiner_C"
+    },
+    {
+      "action": "excluded",
+      "code": "reference.item",
+      "message": "Desc_SynthAbsent_C is not a supported item",
+      "path": "mIngredients[0]",
+      "record": "Recipe_SynthMissingItem_C"
+    },
+    {
+      "action": "retained",
+      "code": "schematic.conditionalGrant",
+      "message": "Omitted from grantsSchematics: the grant also requires these prerequisites",
+      "path": "prerequisites",
+      "record": "Schematic_SynthCosmetic_C"
+    },
+    {
+      "action": "excluded",
+      "code": "schematic.kind",
+      "message": "Unsupported type EST_Unheard",
+      "path": "mType",
+      "record": "Schematic_SynthNovel_C"
+    },
+    {
+      "action": "retained",
+      "code": "schematic.researchTree",
+      "message": "Condition is not expressible from the export",
+      "path": "prerequisites",
+      "record": "Schematic_SynthLostCost_C"
+    },
+    {
+      "action": "retained",
+      "code": "schematic.researchTree",
+      "message": "Condition is not expressible from the export",
+      "path": "prerequisites",
+      "record": "Schematic_SynthOverclock_C"
+    },
+    {
+      "action": "retained",
+      "code": "schematic.researchTree",
+      "message": "Condition is not expressible from the export",
+      "path": "prerequisites",
+      "record": "Schematic_SynthResearch_C"
+    },
+    {
+      "action": "retained",
+      "code": "schematic.tierGate",
+      "message": "Condition is not expressible from the export",
+      "path": "prerequisites",
+      "record": "Schematic_SynthMilestone_C"
+    },
+    {
+      "action": "retained",
+      "code": "schematic.unresolvedCost",
+      "message": "Desc_SynthAbsent_C is not a known item",
+      "path": "mCost[1]",
+      "record": "Schematic_SynthLostCost_C"
+    },
+    {
+      "action": "retained",
+      "code": "schematic.unresolvedCost",
+      "message": "Desc_SynthAbsent_C is not a known item",
+      "path": "mCost[0]",
+      "record": "Schematic_SynthShop_C"
+    }
+  ],
+  "game": {
+    "changelist": 1,
+    "storefrontBuild": null,
+    "version": "0.0.0-synthetic"
+  },
+  "recipeGrantsOutOfScope": 1,
+  "recipesOutOfScope": {
+    "buildGun": 8,
+    "noStation": 1
+  }
+}

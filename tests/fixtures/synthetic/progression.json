@@ -1,0 +1,300 @@
+[
+  {
+    "buildings": {
+      "Build_SynthBelt_C": "unknown",
+      "Build_SynthBooster_C": "unknown",
+      "Build_SynthBurner_C": "unknown",
+      "Build_SynthCollider_C": "unknown",
+      "Build_SynthLift_C": "unknown",
+      "Build_SynthMiner_C": "unknown",
+      "Build_SynthMixer_C": "locked",
+      "Build_SynthPacker_C": "unknown",
+      "Build_SynthPipe_C": "unknown",
+      "Build_SynthPress_C": "unknown",
+      "Build_SynthPressurizer_C": "unknown",
+      "Build_SynthPump_C": "unknown",
+      "Build_SynthReactor_C": "unknown",
+      "Build_SynthSatellite_C": "unknown",
+      "Build_SynthVent_C": "unknown"
+    },
+    "completed": [
+      "Schematic_StartingRecipes_C"
+    ],
+    "completedWithGrants": [
+      "Schematic_StartingRecipes_C"
+    ],
+    "name": "new game",
+    "recipes": {
+      "Recipe_SynthAltCast_C": "locked",
+      "Recipe_SynthAltFollow_C": "locked",
+      "Recipe_SynthAltPress_C": "locked",
+      "Recipe_SynthAltRoll_C": "locked",
+      "Recipe_SynthAltSlag_C": "locked",
+      "Recipe_SynthAltVapor_C": "locked",
+      "Recipe_SynthMash_C": "locked",
+      "Recipe_SynthPlate_C": "unlocked",
+      "Recipe_SynthReclaim_C": "locked",
+      "Recipe_SynthSeasonal_C": "unknown",
+      "Recipe_SynthSource_C": "locked",
+      "Recipe_SynthStalePower_C": "unknown",
+      "Recipe_SynthVapor_C": "locked"
+    },
+    "schematics": {
+      "Schematic_StartingRecipes_C": "completed",
+      "Schematic_SynthAltBoth_C": "blocked",
+      "Schematic_SynthAltEither_C": "blocked",
+      "Schematic_SynthAltFollow_C": "blocked",
+      "Schematic_SynthAltSolo_C": "blocked",
+      "Schematic_SynthAltTwin_C": "blocked",
+      "Schematic_SynthBonus_C": "blocked",
+      "Schematic_SynthCosmetic_C": "blocked",
+      "Schematic_SynthLostCost_C": "unknown",
+      "Schematic_SynthMilestone_C": "unknown",
+      "Schematic_SynthOverclock_C": "unknown",
+      "Schematic_SynthResearch_C": "unknown",
+      "Schematic_SynthShop_C": "eligible"
+    }
+  },
+  {
+    "buildings": {
+      "Build_SynthBelt_C": "unknown",
+      "Build_SynthBooster_C": "unknown",
+      "Build_SynthBurner_C": "unknown",
+      "Build_SynthCollider_C": "unknown",
+      "Build_SynthLift_C": "unknown",
+      "Build_SynthMiner_C": "unknown",
+      "Build_SynthMixer_C": "unlocked",
+      "Build_SynthPacker_C": "unknown",
+      "Build_SynthPipe_C": "unknown",
+      "Build_SynthPress_C": "unknown",
+      "Build_SynthPressurizer_C": "unknown",
+      "Build_SynthPump_C": "unknown",
+      "Build_SynthReactor_C": "unknown",
+      "Build_SynthSatellite_C": "unknown",
+      "Build_SynthVent_C": "unknown"
+    },
+    "completed": [
+      "Schematic_StartingRecipes_C",
+      "Schematic_SynthMilestone_C"
+    ],
+    "completedWithGrants": [
+      "Schematic_StartingRecipes_C",
+      "Schematic_SynthBonus_C",
+      "Schematic_SynthMilestone_C"
+    ],
+    "name": "milestone done, no alternate selected",
+    "recipes": {
+      "Recipe_SynthAltCast_C": "locked",
+      "Recipe_SynthAltFollow_C": "locked",
+      "Recipe_SynthAltPress_C": "locked",
+      "Recipe_SynthAltRoll_C": "locked",
+      "Recipe_SynthAltSlag_C": "locked",
+      "Recipe_SynthAltVapor_C": "locked",
+      "Recipe_SynthMash_C": "unlocked",
+      "Recipe_SynthPlate_C": "unlocked",
+      "Recipe_SynthReclaim_C": "unlocked",
+      "Recipe_SynthSeasonal_C": "unknown",
+      "Recipe_SynthSource_C": "locked",
+      "Recipe_SynthStalePower_C": "unknown",
+      "Recipe_SynthVapor_C": "locked"
+    },
+    "schematics": {
+      "Schematic_StartingRecipes_C": "completed",
+      "Schematic_SynthAltBoth_C": "blocked",
+      "Schematic_SynthAltEither_C": "eligible",
+      "Schematic_SynthAltFollow_C": "blocked",
+      "Schematic_SynthAltSolo_C": "eligible",
+      "Schematic_SynthAltTwin_C": "eligible",
+      "Schematic_SynthBonus_C": "completed",
+      "Schematic_SynthCosmetic_C": "blocked",
+      "Schematic_SynthLostCost_C": "unknown",
+      "Schematic_SynthMilestone_C": "completed",
+      "Schematic_SynthOverclock_C": "unknown",
+      "Schematic_SynthResearch_C": "unknown",
+      "Schematic_SynthShop_C": "eligible"
+    }
+  },
+  {
+    "buildings": {
+      "Build_SynthBelt_C": "unknown",
+      "Build_SynthBooster_C": "unknown",
+      "Build_SynthBurner_C": "unknown",
+      "Build_SynthCollider_C": "unknown",
+      "Build_SynthLift_C": "unknown",
+      "Build_SynthMiner_C": "unknown",
+      "Build_SynthMixer_C": "unlocked",
+      "Build_SynthPacker_C": "unknown",
+      "Build_SynthPipe_C": "unknown",
+      "Build_SynthPress_C": "unknown",
+      "Build_SynthPressurizer_C": "unknown",
+      "Build_SynthPump_C": "unknown",
+      "Build_SynthReactor_C": "unknown",
+      "Build_SynthSatellite_C": "unknown",
+      "Build_SynthVent_C": "unknown"
+    },
+    "completed": [
+      "Schematic_StartingRecipes_C",
+      "Schematic_SynthMilestone_C",
+      "Schematic_SynthAltTwin_C"
+    ],
+    "completedWithGrants": [
+      "Schematic_StartingRecipes_C",
+      "Schematic_SynthAltTwin_C",
+      "Schematic_SynthBonus_C",
+      "Schematic_SynthMilestone_C"
+    ],
+    "name": "milestone done, twin alternate selected",
+    "recipes": {
+      "Recipe_SynthAltCast_C": "unlocked",
+      "Recipe_SynthAltFollow_C": "locked",
+      "Recipe_SynthAltPress_C": "locked",
+      "Recipe_SynthAltRoll_C": "unlocked",
+      "Recipe_SynthAltSlag_C": "locked",
+      "Recipe_SynthAltVapor_C": "locked",
+      "Recipe_SynthMash_C": "unlocked",
+      "Recipe_SynthPlate_C": "unlocked",
+      "Recipe_SynthReclaim_C": "unlocked",
+      "Recipe_SynthSeasonal_C": "unknown",
+      "Recipe_SynthSource_C": "locked",
+      "Recipe_SynthStalePower_C": "unknown",
+      "Recipe_SynthVapor_C": "locked"
+    },
+    "schematics": {
+      "Schematic_StartingRecipes_C": "completed",
+      "Schematic_SynthAltBoth_C": "blocked",
+      "Schematic_SynthAltEither_C": "eligible",
+      "Schematic_SynthAltFollow_C": "blocked",
+      "Schematic_SynthAltSolo_C": "eligible",
+      "Schematic_SynthAltTwin_C": "completed",
+      "Schematic_SynthBonus_C": "completed",
+      "Schematic_SynthCosmetic_C": "blocked",
+      "Schematic_SynthLostCost_C": "unknown",
+      "Schematic_SynthMilestone_C": "completed",
+      "Schematic_SynthOverclock_C": "unknown",
+      "Schematic_SynthResearch_C": "unknown",
+      "Schematic_SynthShop_C": "eligible"
+    }
+  },
+  {
+    "buildings": {
+      "Build_SynthBelt_C": "unknown",
+      "Build_SynthBooster_C": "unknown",
+      "Build_SynthBurner_C": "unknown",
+      "Build_SynthCollider_C": "unknown",
+      "Build_SynthLift_C": "unknown",
+      "Build_SynthMiner_C": "unknown",
+      "Build_SynthMixer_C": "unlocked",
+      "Build_SynthPacker_C": "unknown",
+      "Build_SynthPipe_C": "unknown",
+      "Build_SynthPress_C": "unknown",
+      "Build_SynthPressurizer_C": "unknown",
+      "Build_SynthPump_C": "unknown",
+      "Build_SynthReactor_C": "unknown",
+      "Build_SynthSatellite_C": "unknown",
+      "Build_SynthVent_C": "unknown"
+    },
+    "completed": [
+      "Schematic_StartingRecipes_C",
+      "Schematic_SynthMilestone_C",
+      "Schematic_SynthResearch_C"
+    ],
+    "completedWithGrants": [
+      "Schematic_StartingRecipes_C",
+      "Schematic_SynthBonus_C",
+      "Schematic_SynthMilestone_C",
+      "Schematic_SynthResearch_C"
+    ],
+    "name": "milestone and research done",
+    "recipes": {
+      "Recipe_SynthAltCast_C": "locked",
+      "Recipe_SynthAltFollow_C": "locked",
+      "Recipe_SynthAltPress_C": "locked",
+      "Recipe_SynthAltRoll_C": "locked",
+      "Recipe_SynthAltSlag_C": "locked",
+      "Recipe_SynthAltVapor_C": "locked",
+      "Recipe_SynthMash_C": "unlocked",
+      "Recipe_SynthPlate_C": "unlocked",
+      "Recipe_SynthReclaim_C": "unlocked",
+      "Recipe_SynthSeasonal_C": "unknown",
+      "Recipe_SynthSource_C": "locked",
+      "Recipe_SynthStalePower_C": "unknown",
+      "Recipe_SynthVapor_C": "unlocked"
+    },
+    "schematics": {
+      "Schematic_StartingRecipes_C": "completed",
+      "Schematic_SynthAltBoth_C": "eligible",
+      "Schematic_SynthAltEither_C": "eligible",
+      "Schematic_SynthAltFollow_C": "blocked",
+      "Schematic_SynthAltSolo_C": "eligible",
+      "Schematic_SynthAltTwin_C": "eligible",
+      "Schematic_SynthBonus_C": "completed",
+      "Schematic_SynthCosmetic_C": "eligible",
+      "Schematic_SynthLostCost_C": "unknown",
+      "Schematic_SynthMilestone_C": "completed",
+      "Schematic_SynthOverclock_C": "unknown",
+      "Schematic_SynthResearch_C": "completed",
+      "Schematic_SynthShop_C": "eligible"
+    }
+  },
+  {
+    "buildings": {
+      "Build_SynthBelt_C": "unknown",
+      "Build_SynthBooster_C": "unknown",
+      "Build_SynthBurner_C": "unknown",
+      "Build_SynthCollider_C": "unknown",
+      "Build_SynthLift_C": "unknown",
+      "Build_SynthMiner_C": "unknown",
+      "Build_SynthMixer_C": "locked",
+      "Build_SynthPacker_C": "unknown",
+      "Build_SynthPipe_C": "unknown",
+      "Build_SynthPress_C": "unknown",
+      "Build_SynthPressurizer_C": "unknown",
+      "Build_SynthPump_C": "unknown",
+      "Build_SynthReactor_C": "unknown",
+      "Build_SynthSatellite_C": "unknown",
+      "Build_SynthVent_C": "unknown"
+    },
+    "completed": [
+      "Schematic_StartingRecipes_C",
+      "Schematic_SynthResearch_C",
+      "Schematic_SynthAltEither_C"
+    ],
+    "completedWithGrants": [
+      "Schematic_StartingRecipes_C",
+      "Schematic_SynthAltEither_C",
+      "Schematic_SynthAltFollow_C",
+      "Schematic_SynthResearch_C"
+    ],
+    "name": "research done, chained alternate selected",
+    "recipes": {
+      "Recipe_SynthAltCast_C": "locked",
+      "Recipe_SynthAltFollow_C": "unlocked",
+      "Recipe_SynthAltPress_C": "locked",
+      "Recipe_SynthAltRoll_C": "locked",
+      "Recipe_SynthAltSlag_C": "unlocked",
+      "Recipe_SynthAltVapor_C": "locked",
+      "Recipe_SynthMash_C": "locked",
+      "Recipe_SynthPlate_C": "unlocked",
+      "Recipe_SynthReclaim_C": "locked",
+      "Recipe_SynthSeasonal_C": "unknown",
+      "Recipe_SynthSource_C": "locked",
+      "Recipe_SynthStalePower_C": "unknown",
+      "Recipe_SynthVapor_C": "unlocked"
+    },
+    "schematics": {
+      "Schematic_StartingRecipes_C": "completed",
+      "Schematic_SynthAltBoth_C": "blocked",
+      "Schematic_SynthAltEither_C": "completed",
+      "Schematic_SynthAltFollow_C": "completed",
+      "Schematic_SynthAltSolo_C": "blocked",
+      "Schematic_SynthAltTwin_C": "blocked",
+      "Schematic_SynthBonus_C": "blocked",
+      "Schematic_SynthCosmetic_C": "blocked",
+      "Schematic_SynthLostCost_C": "unknown",
+      "Schematic_SynthMilestone_C": "unknown",
+      "Schematic_SynthOverclock_C": "unknown",
+      "Schematic_SynthResearch_C": "completed",
+      "Schematic_SynthShop_C": "eligible"
+    }
+  }
+]

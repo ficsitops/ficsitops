@@ -1,0 +1,10 @@
+{
+  "name": "FicsitOps",
+  "short_name": "FicsitOps",
+  "description": "Unofficial production planner for Satisfactory.",
+  "start_url": "/planner/",
+  "display": "standalone",
+  "background_color": "#15191e",
+  "theme_color": "#15191e",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

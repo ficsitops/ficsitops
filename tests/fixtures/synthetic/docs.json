@@ -1,0 +1,980 @@
+[
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGResourceDescriptor'",
+    "Classes": [
+      {
+        "ClassName": "Desc_SynthOre_C",
+        "mForm": "RF_SOLID",
+        "mEnergyValue": "0.000000",
+        "mResourceSinkPoints": "7"
+      },
+      {
+        "ClassName": "Desc_SynthBrine_C",
+        "mForm": "RF_LIQUID",
+        "mEnergyValue": "0.000000",
+        "mResourceSinkPoints": "3"
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGItemDescriptor'",
+    "Classes": [
+      {
+        "ClassName": "Desc_SynthPlate_C",
+        "mForm": "RF_SOLID",
+        "mEnergyValue": "0.000000",
+        "mResourceSinkPoints": "7"
+      },
+      {
+        "ClassName": "Desc_SynthSlag_C",
+        "mForm": "RF_SOLID",
+        "mEnergyValue": "0.000000",
+        "mResourceSinkPoints": "0"
+      },
+      {
+        "ClassName": "Desc_SynthToken_C",
+        "mForm": "RF_SOLID",
+        "mEnergyValue": "0.000000"
+      },
+      {
+        "ClassName": "Desc_SynthMash_C",
+        "mForm": "RF_LIQUID",
+        "mEnergyValue": "0.500000",
+        "mResourceSinkPoints": "7"
+      },
+      {
+        "ClassName": "Desc_SynthVapor_C",
+        "mForm": "RF_GAS",
+        "mEnergyValue": "2.000000",
+        "mResourceSinkPoints": "7"
+      },
+      {
+        "ClassName": "Desc_SynthBroken_C",
+        "mForm": "RF_INVALID",
+        "mEnergyValue": "0.000000",
+        "mResourceSinkPoints": "7"
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGMysteryDescriptor'",
+    "Classes": [
+      {
+        "ClassName": "Desc_SynthMystery_C",
+        "mForm": "RF_SOLID",
+        "mEnergyValue": "0.000000",
+        "mResourceSinkPoints": "7"
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGBuildingDescriptor'",
+    "Classes": [
+      {
+        "ClassName": "Desc_SynthPress_C",
+        "mForm": "RF_INVALID",
+        "mEnergyValue": "0.000000",
+        "mResourceSinkPoints": "7"
+      },
+      {
+        "ClassName": "Desc_SynthMixer_C",
+        "mForm": "RF_INVALID",
+        "mEnergyValue": "0.000000",
+        "mResourceSinkPoints": "7"
+      },
+      {
+        "ClassName": "Desc_SynthMiner_C",
+        "mForm": "RF_INVALID",
+        "mEnergyValue": "0.000000",
+        "mResourceSinkPoints": "7"
+      },
+      {
+        "ClassName": "Desc_SynthBelt_C",
+        "mForm": "RF_INVALID",
+        "mEnergyValue": "0.000000",
+        "mResourceSinkPoints": "7"
+      },
+      {
+        "ClassName": "Desc_SynthLift_C",
+        "mForm": "RF_INVALID",
+        "mEnergyValue": "0.000000",
+        "mResourceSinkPoints": "7"
+      },
+      {
+        "ClassName": "Desc_SynthPipe_C",
+        "mForm": "RF_INVALID",
+        "mEnergyValue": "0.000000",
+        "mResourceSinkPoints": "7"
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGPowerShardDescriptor'",
+    "Classes": [
+      {
+        "ClassName": "Desc_SynthShard_C",
+        "mForm": "RF_SOLID",
+        "mEnergyValue": "0.000000",
+        "mResourceSinkPoints": "7",
+        "mPowerShardType": "PST_Overclock",
+        "mExtraPotential": "0.500000"
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGBuildableManufacturer'",
+    "Classes": [
+      {
+        "ClassName": "Build_SynthPress_C",
+        "mManufacturingSpeed": "1.000000",
+        "mPowerConsumption": "5.000000",
+        "mPowerConsumptionExponent": "1.250000",
+        "mProductionBoostPowerConsumptionExponent": "2.000000",
+        "mCanChangePotential": "True",
+        "mCanChangeProductionBoost": "True",
+        "mMinPotential": "0.010000",
+        "mMaxPotential": "1.000000",
+        "mPotentialShardSlots": "0",
+        "mProductionShardSlotSize": "0",
+        "mProductionShardBoostMultiplier": "1.000000",
+        "mOverridePotentialShardSlots": "False",
+        "mOverrideProductionShardSlotSize": "False"
+      },
+      {
+        "ClassName": "Build_SynthMixer_C",
+        "mManufacturingSpeed": "1.000000",
+        "mPowerConsumption": "20.000000",
+        "mPowerConsumptionExponent": "1.250000",
+        "mProductionBoostPowerConsumptionExponent": "2.000000",
+        "mCanChangePotential": "True",
+        "mCanChangeProductionBoost": "True",
+        "mMinPotential": "0.010000",
+        "mMaxPotential": "1.000000",
+        "mPotentialShardSlots": "0",
+        "mProductionShardSlotSize": "2",
+        "mProductionShardBoostMultiplier": "0.500000",
+        "mOverridePotentialShardSlots": "False",
+        "mOverrideProductionShardSlotSize": "True"
+      },
+      {
+        "ClassName": "Build_SynthPacker_C",
+        "mManufacturingSpeed": "1.000000",
+        "mPowerConsumption": "8.000000",
+        "mPowerConsumptionExponent": "1.250000",
+        "mProductionBoostPowerConsumptionExponent": "2.000000",
+        "mCanChangePotential": "True",
+        "mCanChangeProductionBoost": "False",
+        "mMinPotential": "0.010000",
+        "mMaxPotential": "1.000000",
+        "mPotentialShardSlots": "0",
+        "mProductionShardSlotSize": "0",
+        "mProductionShardBoostMultiplier": "1.000000",
+        "mOverridePotentialShardSlots": "False",
+        "mOverrideProductionShardSlotSize": "False"
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGBuildableManufacturerVariablePower'",
+    "Classes": [
+      {
+        "ClassName": "Build_SynthCollider_C",
+        "mManufacturingSpeed": "1.000000",
+        "mPowerConsumption": "0.000000",
+        "mPowerConsumptionExponent": "1.250000",
+        "mProductionBoostPowerConsumptionExponent": "2.000000",
+        "mCanChangePotential": "True",
+        "mCanChangeProductionBoost": "True",
+        "mMinPotential": "0.010000",
+        "mMaxPotential": "1.000000",
+        "mPotentialShardSlots": "0",
+        "mProductionShardSlotSize": "0",
+        "mProductionShardBoostMultiplier": "1.000000",
+        "mOverridePotentialShardSlots": "False",
+        "mOverrideProductionShardSlotSize": "False"
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGSchematic'",
+    "Classes": [
+      {
+        "ClassName": "Schematic_StartingRecipes_C",
+        "mType": "EST_Custom",
+        "mTechTier": "0",
+        "mCost": "",
+        "mUnlocks": [
+          {
+            "Class": "BP_UnlockRecipe_C",
+            "mRecipes": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Recipe_SynthPlate.Recipe_SynthPlate_C'\")"
+          }
+        ],
+        "mSchematicDependencies": [],
+        "mDependenciesBlocksSchematicAccess": "False",
+        "mRelevantEvents": ""
+      },
+      {
+        "ClassName": "Schematic_SynthMilestone_C",
+        "mType": "EST_Milestone",
+        "mTechTier": "1",
+        "mCost": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=25))",
+        "mUnlocks": [
+          {
+            "Class": "BP_UnlockRecipe_C",
+            "mRecipes": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Recipe_SynthMash.Recipe_SynthMash_C'\",\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Recipe_SynthMixer.Recipe_SynthMixer_C'\")"
+          },
+          {
+            "Class": "BP_UnlockSchematic_C",
+            "mSchematics": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Schematic_SynthBonus.Schematic_SynthBonus_C'\",\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Schematic_SynthCosmetic.Schematic_SynthCosmetic_C'\")"
+          }
+        ],
+        "mSchematicDependencies": [],
+        "mDependenciesBlocksSchematicAccess": "False",
+        "mRelevantEvents": ""
+      },
+      {
+        "ClassName": "Schematic_SynthCosmetic_C",
+        "mType": "EST_Custom",
+        "mTechTier": "0",
+        "mCost": "",
+        "mUnlocks": [],
+        "mSchematicDependencies": [
+          {
+            "Class": "BP_SchematicPurchasedDependency_C",
+            "mSchematics": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Schematic_SynthMilestone.Schematic_SynthMilestone_C'\",\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Schematic_SynthResearch.Schematic_SynthResearch_C'\")",
+            "mRequireAllSchematicsToBePurchased": "True"
+          }
+        ],
+        "mDependenciesBlocksSchematicAccess": "True",
+        "mRelevantEvents": ""
+      },
+      {
+        "ClassName": "Schematic_SynthBonus_C",
+        "mType": "EST_Custom",
+        "mTechTier": "0",
+        "mCost": "",
+        "mUnlocks": [
+          {
+            "Class": "BP_UnlockRecipe_C",
+            "mRecipes": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Recipe_SynthReclaim.Recipe_SynthReclaim_C'\")"
+          }
+        ],
+        "mSchematicDependencies": [],
+        "mDependenciesBlocksSchematicAccess": "False",
+        "mRelevantEvents": ""
+      },
+      {
+        "ClassName": "Schematic_SynthResearch_C",
+        "mType": "EST_MAM",
+        "mTechTier": "0",
+        "mCost": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=25))",
+        "mUnlocks": [
+          {
+            "Class": "BP_UnlockRecipe_C",
+            "mRecipes": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Recipe_SynthVapor.Recipe_SynthVapor_C'\")"
+          }
+        ],
+        "mSchematicDependencies": [],
+        "mDependenciesBlocksSchematicAccess": "False",
+        "mRelevantEvents": ""
+      },
+      {
+        "ClassName": "Schematic_SynthOverclock_C",
+        "mType": "EST_MAM",
+        "mTechTier": "0",
+        "mCost": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=25))",
+        "mUnlocks": [
+          {
+            "Class": "BP_UnlockBuildOverclock_C"
+          }
+        ],
+        "mSchematicDependencies": [],
+        "mDependenciesBlocksSchematicAccess": "False",
+        "mRelevantEvents": ""
+      },
+      {
+        "ClassName": "Schematic_SynthAltTwin_C",
+        "mType": "EST_Alternate",
+        "mTechTier": "0",
+        "mCost": "",
+        "mUnlocks": [
+          {
+            "Class": "BP_UnlockRecipe_C",
+            "mRecipes": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Recipe_SynthAltCast.Recipe_SynthAltCast_C'\",\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Recipe_SynthAltRoll.Recipe_SynthAltRoll_C'\")"
+          }
+        ],
+        "mSchematicDependencies": [
+          {
+            "Class": "BP_SchematicPurchasedDependency_C",
+            "mSchematics": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Schematic_SynthMilestone.Schematic_SynthMilestone_C'\")",
+            "mRequireAllSchematicsToBePurchased": "True"
+          }
+        ],
+        "mDependenciesBlocksSchematicAccess": "False",
+        "mRelevantEvents": ""
+      },
+      {
+        "ClassName": "Schematic_SynthAltSolo_C",
+        "mType": "EST_Alternate",
+        "mTechTier": "0",
+        "mCost": "",
+        "mUnlocks": [
+          {
+            "Class": "BP_UnlockRecipe_C",
+            "mRecipes": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Recipe_SynthAltPress.Recipe_SynthAltPress_C'\")"
+          }
+        ],
+        "mSchematicDependencies": [
+          {
+            "Class": "BP_SchematicPurchasedDependency_C",
+            "mSchematics": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Schematic_SynthMilestone.Schematic_SynthMilestone_C'\")",
+            "mRequireAllSchematicsToBePurchased": "True"
+          }
+        ],
+        "mDependenciesBlocksSchematicAccess": "False",
+        "mRelevantEvents": ""
+      },
+      {
+        "ClassName": "Schematic_SynthAltBoth_C",
+        "mType": "EST_Alternate",
+        "mTechTier": "0",
+        "mCost": "",
+        "mUnlocks": [
+          {
+            "Class": "BP_UnlockRecipe_C",
+            "mRecipes": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Recipe_SynthAltVapor.Recipe_SynthAltVapor_C'\")"
+          }
+        ],
+        "mSchematicDependencies": [
+          {
+            "Class": "BP_SchematicPurchasedDependency_C",
+            "mSchematics": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Schematic_SynthMilestone.Schematic_SynthMilestone_C'\",\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Schematic_SynthResearch.Schematic_SynthResearch_C'\")",
+            "mRequireAllSchematicsToBePurchased": "True"
+          }
+        ],
+        "mDependenciesBlocksSchematicAccess": "False",
+        "mRelevantEvents": ""
+      },
+      {
+        "ClassName": "Schematic_SynthAltEither_C",
+        "mType": "EST_Alternate",
+        "mTechTier": "0",
+        "mCost": "",
+        "mUnlocks": [
+          {
+            "Class": "BP_UnlockRecipe_C",
+            "mRecipes": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Recipe_SynthAltSlag.Recipe_SynthAltSlag_C'\")"
+          },
+          {
+            "Class": "BP_UnlockSchematic_C",
+            "mSchematics": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Schematic_SynthAltFollow.Schematic_SynthAltFollow_C'\")"
+          }
+        ],
+        "mSchematicDependencies": [
+          {
+            "Class": "BP_SchematicPurchasedDependency_C",
+            "mSchematics": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Schematic_SynthMilestone.Schematic_SynthMilestone_C'\",\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Schematic_SynthResearch.Schematic_SynthResearch_C'\")",
+            "mRequireAllSchematicsToBePurchased": "False"
+          }
+        ],
+        "mDependenciesBlocksSchematicAccess": "False",
+        "mRelevantEvents": ""
+      },
+      {
+        "ClassName": "Schematic_SynthAltFollow_C",
+        "mType": "EST_Custom",
+        "mTechTier": "0",
+        "mCost": "",
+        "mUnlocks": [
+          {
+            "Class": "BP_UnlockRecipe_C",
+            "mRecipes": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Recipe_SynthAltFollow.Recipe_SynthAltFollow_C'\")"
+          }
+        ],
+        "mSchematicDependencies": [],
+        "mDependenciesBlocksSchematicAccess": "False",
+        "mRelevantEvents": ""
+      },
+      {
+        "ClassName": "Schematic_SynthLostCost_C",
+        "mType": "EST_MAM",
+        "mTechTier": "0",
+        "mCost": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=25),(ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthAbsent.Desc_SynthAbsent_C'\",Amount=1))",
+        "mUnlocks": [
+          {
+            "Class": "BP_UnlockRecipe_C",
+            "mRecipes": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Recipe_SynthSource.Recipe_SynthSource_C'\")"
+          }
+        ],
+        "mSchematicDependencies": [],
+        "mDependenciesBlocksSchematicAccess": "False",
+        "mRelevantEvents": ""
+      },
+      {
+        "ClassName": "Schematic_SynthShop_C",
+        "mType": "EST_ResourceSink",
+        "mTechTier": "0",
+        "mCost": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthAbsent.Desc_SynthAbsent_C'\"))",
+        "mUnlocks": [],
+        "mSchematicDependencies": [],
+        "mDependenciesBlocksSchematicAccess": "False",
+        "mRelevantEvents": ""
+      },
+      {
+        "ClassName": "Schematic_SynthNovel_C",
+        "mType": "EST_Unheard",
+        "mTechTier": "0",
+        "mCost": "",
+        "mUnlocks": [
+          {
+            "Class": "BP_UnlockRecipe_C",
+            "mRecipes": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Recipe_SynthStalePower.Recipe_SynthStalePower_C'\")"
+          }
+        ],
+        "mSchematicDependencies": [],
+        "mDependenciesBlocksSchematicAccess": "False",
+        "mRelevantEvents": ""
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGBuildableResourceExtractor'",
+    "Classes": [
+      {
+        "ClassName": "Build_SynthMiner_C",
+        "mManufacturingSpeed": "1.000000",
+        "mPowerConsumption": "6.000000",
+        "mPowerConsumptionExponent": "1.250000",
+        "mProductionBoostPowerConsumptionExponent": "2.000000",
+        "mCanChangePotential": "True",
+        "mCanChangeProductionBoost": "False",
+        "mMinPotential": "0.010000",
+        "mMaxPotential": "1.000000",
+        "mPotentialShardSlots": "0",
+        "mProductionShardSlotSize": "0",
+        "mProductionShardBoostMultiplier": "1.000000",
+        "mOverridePotentialShardSlots": "False",
+        "mOverrideProductionShardSlotSize": "False",
+        "mAllowedResourceForms": "(RF_SOLID)",
+        "mAllowedResources": "",
+        "mItemsPerCycle": "2",
+        "mExtractCycleTime": "3.000000"
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGBuildableWaterPump'",
+    "Classes": [
+      {
+        "ClassName": "Build_SynthPump_C",
+        "mManufacturingSpeed": "1.000000",
+        "mPowerConsumption": "9.000000",
+        "mPowerConsumptionExponent": "1.250000",
+        "mProductionBoostPowerConsumptionExponent": "2.000000",
+        "mCanChangePotential": "True",
+        "mCanChangeProductionBoost": "False",
+        "mMinPotential": "0.010000",
+        "mMaxPotential": "1.000000",
+        "mPotentialShardSlots": "0",
+        "mProductionShardSlotSize": "0",
+        "mProductionShardBoostMultiplier": "1.000000",
+        "mOverridePotentialShardSlots": "False",
+        "mOverrideProductionShardSlotSize": "False",
+        "mAllowedResourceForms": "(RF_LIQUID)",
+        "mAllowedResources": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthBrine.Desc_SynthBrine_C'\")",
+        "mItemsPerCycle": "1500",
+        "mExtractCycleTime": "1.000000"
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGBuildableFrackingActivator'",
+    "Classes": [
+      {
+        "ClassName": "Build_SynthPressurizer_C",
+        "mManufacturingSpeed": "1.000000",
+        "mPowerConsumption": "70.000000",
+        "mPowerConsumptionExponent": "1.250000",
+        "mProductionBoostPowerConsumptionExponent": "2.000000",
+        "mCanChangePotential": "True",
+        "mCanChangeProductionBoost": "False",
+        "mMinPotential": "0.010000",
+        "mMaxPotential": "1.000000",
+        "mPotentialShardSlots": "0",
+        "mProductionShardSlotSize": "0",
+        "mProductionShardBoostMultiplier": "1.000000",
+        "mOverridePotentialShardSlots": "False",
+        "mOverrideProductionShardSlotSize": "False"
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGBuildableFrackingExtractor'",
+    "Classes": [
+      {
+        "ClassName": "Build_SynthSatellite_C",
+        "mManufacturingSpeed": "1.000000",
+        "mPowerConsumption": "0.000000",
+        "mPowerConsumptionExponent": "1.250000",
+        "mProductionBoostPowerConsumptionExponent": "2.000000",
+        "mCanChangePotential": "True",
+        "mCanChangeProductionBoost": "False",
+        "mMinPotential": "0.010000",
+        "mMaxPotential": "1.000000",
+        "mPotentialShardSlots": "0",
+        "mProductionShardSlotSize": "0",
+        "mProductionShardBoostMultiplier": "1.000000",
+        "mOverridePotentialShardSlots": "False",
+        "mOverrideProductionShardSlotSize": "False",
+        "mAllowedResourceForms": "(RF_LIQUID,RF_GAS)",
+        "mAllowedResources": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthBrine.Desc_SynthBrine_C'\")",
+        "mItemsPerCycle": "500",
+        "mExtractCycleTime": "1.000000"
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGBuildableGeneratorFuel'",
+    "Classes": [
+      {
+        "ClassName": "Build_SynthBurner_C",
+        "mManufacturingSpeed": "1.000000",
+        "mPowerConsumption": "0.000000",
+        "mPowerConsumptionExponent": "1.250000",
+        "mProductionBoostPowerConsumptionExponent": "2.000000",
+        "mCanChangePotential": "True",
+        "mCanChangeProductionBoost": "False",
+        "mMinPotential": "0.010000",
+        "mMaxPotential": "1.000000",
+        "mPotentialShardSlots": "0",
+        "mProductionShardSlotSize": "0",
+        "mProductionShardBoostMultiplier": "1.000000",
+        "mOverridePotentialShardSlots": "False",
+        "mOverrideProductionShardSlotSize": "False",
+        "mPowerProduction": "40.000000",
+        "mSupplementalToPowerRatio": "0.000000",
+        "mFuel": [
+          {
+            "mFuelClass": "Desc_SynthMash_C",
+            "mSupplementalResourceClass": "",
+            "mByproduct": "",
+            "mByproductAmount": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGBuildableGeneratorNuclear'",
+    "Classes": [
+      {
+        "ClassName": "Build_SynthReactor_C",
+        "mManufacturingSpeed": "1.000000",
+        "mPowerConsumption": "0.000000",
+        "mPowerConsumptionExponent": "1.250000",
+        "mProductionBoostPowerConsumptionExponent": "2.000000",
+        "mCanChangePotential": "True",
+        "mCanChangeProductionBoost": "False",
+        "mMinPotential": "0.010000",
+        "mMaxPotential": "1.000000",
+        "mPotentialShardSlots": "0",
+        "mProductionShardSlotSize": "0",
+        "mProductionShardBoostMultiplier": "1.000000",
+        "mOverridePotentialShardSlots": "False",
+        "mOverrideProductionShardSlotSize": "False",
+        "mPowerProduction": "120.000000",
+        "mSupplementalToPowerRatio": "5.000000",
+        "mFuel": [
+          {
+            "mFuelClass": "Desc_SynthRod_C",
+            "mSupplementalResourceClass": "Desc_SynthBrine_C",
+            "mByproduct": "Desc_SynthSlag_C",
+            "mByproductAmount": "4"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGBuildableGeneratorGeoThermal'",
+    "Classes": [
+      {
+        "ClassName": "Build_SynthVent_C",
+        "mManufacturingSpeed": "1.000000",
+        "mPowerConsumption": "0.000000",
+        "mPowerConsumptionExponent": "1.250000",
+        "mProductionBoostPowerConsumptionExponent": "2.000000",
+        "mCanChangePotential": "False",
+        "mCanChangeProductionBoost": "False",
+        "mMinPotential": "0.010000",
+        "mMaxPotential": "1.000000",
+        "mPotentialShardSlots": "0",
+        "mProductionShardSlotSize": "0",
+        "mProductionShardBoostMultiplier": "1.000000",
+        "mOverridePotentialShardSlots": "False",
+        "mOverrideProductionShardSlotSize": "False",
+        "mVariablePowerProductionConstant": "0.000000",
+        "mVariablePowerProductionFactor": "80.000000"
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGBuildablePowerBooster'",
+    "Classes": [
+      {
+        "ClassName": "Build_SynthBooster_C",
+        "mManufacturingSpeed": "1.000000",
+        "mPowerConsumption": "0.000000",
+        "mPowerConsumptionExponent": "1.250000",
+        "mProductionBoostPowerConsumptionExponent": "2.000000",
+        "mCanChangePotential": "True",
+        "mCanChangeProductionBoost": "False",
+        "mMinPotential": "0.010000",
+        "mMaxPotential": "1.000000",
+        "mPotentialShardSlots": "0",
+        "mProductionShardSlotSize": "0",
+        "mProductionShardBoostMultiplier": "1.000000",
+        "mOverridePotentialShardSlots": "False",
+        "mOverrideProductionShardSlotSize": "False",
+        "mBasePowerProduction": "50.000000",
+        "mBaseBoostPercentage": "0.100000",
+        "mDefaultFuelClasses": "(\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthBoostFuel.Desc_SynthBoostFuel_C'\")"
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGBuildableConveyorBelt'",
+    "Classes": [
+      {
+        "ClassName": "Build_SynthBelt_C",
+        "mSpeed": "70.000000",
+        "mMeshLength": "300.000000"
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGBuildableConveyorLift'",
+    "Classes": [
+      {
+        "ClassName": "Build_SynthLift_C",
+        "mSpeed": "70.000000",
+        "mMeshHeight": "150.000000"
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGBuildablePipeline'",
+    "Classes": [
+      {
+        "ClassName": "Build_SynthPipe_C",
+        "mFlowLimit": "1.500000",
+        "mMeshLength": "300.000000"
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGItemDescriptorNuclearFuel'",
+    "Classes": [
+      {
+        "ClassName": "Desc_SynthRod_C",
+        "mForm": "RF_SOLID",
+        "mEnergyValue": "800.000000",
+        "mResourceSinkPoints": "7",
+        "mAmountOfWaste": "4"
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGItemDescriptorPowerBoosterFuel'",
+    "Classes": [
+      {
+        "ClassName": "Desc_SynthBoostFuel_C",
+        "mForm": "RF_SOLID",
+        "mEnergyValue": "0.000000",
+        "mResourceSinkPoints": "7",
+        "mBoostPercentage": "0.300000",
+        "mBoostDuration": "15.000000"
+      }
+    ]
+  },
+  {
+    "NativeClass": "/Script/CoreUObject.Class'/Script/FactoryGame.FGRecipe'",
+    "Classes": [
+      {
+        "ClassName": "Recipe_SynthPlate_C",
+        "mDisplayName": "Synthetic SynthPlate",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthOre.Desc_SynthOre_C'\",Amount=3))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=2))",
+        "mManufactoringDuration": "6.000000",
+        "mProducedIn": "(\"/Game/Synth/Build_SynthPress.Build_SynthPress_C\",\"/Game/Synth/BP_WorkBenchComponent.BP_WorkBenchComponent_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthMash_C",
+        "mDisplayName": "Synthetic SynthMash",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthOre.Desc_SynthOre_C'\",Amount=4),(ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthBrine.Desc_SynthBrine_C'\",Amount=6000))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthMash.Desc_SynthMash_C'\",Amount=5000),(ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthSlag.Desc_SynthSlag_C'\",Amount=1))",
+        "mManufactoringDuration": "4.000000",
+        "mProducedIn": "(\"/Game/Synth/Build_SynthMixer.Build_SynthMixer_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthReclaim_C",
+        "mDisplayName": "Synthetic SynthReclaim",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthMash.Desc_SynthMash_C'\",Amount=2500))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=3),(ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthBrine.Desc_SynthBrine_C'\",Amount=1500))",
+        "mManufactoringDuration": "2.000000",
+        "mProducedIn": "(\"/Game/Synth/Build_SynthMixer.Build_SynthMixer_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthVapor_C",
+        "mDisplayName": "Synthetic SynthVapor",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=1))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthVapor.Desc_SynthVapor_C'\",Amount=1500))",
+        "mManufactoringDuration": "2.500000",
+        "mProducedIn": "(\"/Game/Synth/Build_SynthCollider.Build_SynthCollider_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "100.000000",
+        "mVariablePowerConsumptionFactor": "300.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthSource_C",
+        "mDisplayName": "Synthetic SynthSource",
+        "mIngredients": "",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthVapor.Desc_SynthVapor_C'\",Amount=500))",
+        "mManufactoringDuration": "1.000000",
+        "mProducedIn": "(\"/Game/Synth/Build_SynthCollider.Build_SynthCollider_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthSeasonal_C",
+        "mDisplayName": "Synthetic SynthSeasonal",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthOre.Desc_SynthOre_C'\",Amount=1))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthToken.Desc_SynthToken_C'\",Amount=1))",
+        "mManufactoringDuration": "12.000000",
+        "mProducedIn": "(\"/Game/Synth/Build_SynthPress.Build_SynthPress_C\")",
+        "mRelevantEvents": "(EV_Christmas)",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthStalePower_C",
+        "mDisplayName": "Synthetic SynthStalePower",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthOre.Desc_SynthOre_C'\",Amount=1))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthSlag.Desc_SynthSlag_C'\",Amount=1))",
+        "mManufactoringDuration": "3.000000",
+        "mProducedIn": "(\"/Game/Synth/Build_SynthPress.Build_SynthPress_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "50.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthUnknownStation_C",
+        "mDisplayName": "Synthetic SynthUnknownStation",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthOre.Desc_SynthOre_C'\",Amount=1))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=1))",
+        "mManufactoringDuration": "3.000000",
+        "mProducedIn": "(\"/Game/Synth/Build_SynthUnreleased.Build_SynthUnreleased_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthMissingItem_C",
+        "mDisplayName": "Synthetic SynthMissingItem",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthAbsent.Desc_SynthAbsent_C'\",Amount=1))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=1))",
+        "mManufactoringDuration": "3.000000",
+        "mProducedIn": "(\"/Game/Synth/Build_SynthPress.Build_SynthPress_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthNoDuration_C",
+        "mDisplayName": "Synthetic SynthNoDuration",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthOre.Desc_SynthOre_C'\",Amount=1))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=1))",
+        "mManufactoringDuration": "0.000000",
+        "mProducedIn": "(\"/Game/Synth/Build_SynthPress.Build_SynthPress_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthAltCast_C",
+        "mDisplayName": "Synthetic SynthAltCast",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthOre.Desc_SynthOre_C'\",Amount=2))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=3))",
+        "mManufactoringDuration": "4.000000",
+        "mProducedIn": "(\"/Game/Synth/Build_SynthPress.Build_SynthPress_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthAltRoll_C",
+        "mDisplayName": "Synthetic SynthAltRoll",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthOre.Desc_SynthOre_C'\",Amount=2))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=4))",
+        "mManufactoringDuration": "4.000000",
+        "mProducedIn": "(\"/Game/Synth/Build_SynthPress.Build_SynthPress_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthAltPress_C",
+        "mDisplayName": "Synthetic SynthAltPress",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthOre.Desc_SynthOre_C'\",Amount=2))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=5))",
+        "mManufactoringDuration": "4.000000",
+        "mProducedIn": "(\"/Game/Synth/Build_SynthPress.Build_SynthPress_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthAltVapor_C",
+        "mDisplayName": "Synthetic SynthAltVapor",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthOre.Desc_SynthOre_C'\",Amount=2))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthVapor.Desc_SynthVapor_C'\",Amount=1000))",
+        "mManufactoringDuration": "4.000000",
+        "mProducedIn": "(\"/Game/Synth/Build_SynthPress.Build_SynthPress_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthAltSlag_C",
+        "mDisplayName": "Synthetic SynthAltSlag",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthOre.Desc_SynthOre_C'\",Amount=2))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthSlag.Desc_SynthSlag_C'\",Amount=2))",
+        "mManufactoringDuration": "4.000000",
+        "mProducedIn": "(\"/Game/Synth/Build_SynthPress.Build_SynthPress_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthAltFollow_C",
+        "mDisplayName": "Synthetic SynthAltFollow",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthOre.Desc_SynthOre_C'\",Amount=2))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthSlag.Desc_SynthSlag_C'\",Amount=3))",
+        "mManufactoringDuration": "4.000000",
+        "mProducedIn": "(\"/Game/Synth/Build_SynthPress.Build_SynthPress_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthMixer_C",
+        "mDisplayName": "Synthetic SynthMixer",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=9))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthMixer.Desc_SynthMixer_C'\",Amount=1))",
+        "mManufactoringDuration": "1.000000",
+        "mProducedIn": "(\"/Game/Synth/BP_BuildGun.BP_BuildGun_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthPress_C",
+        "mDisplayName": "Synthetic SynthPress",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=9))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPress.Desc_SynthPress_C'\",Amount=1))",
+        "mManufactoringDuration": "1.000000",
+        "mProducedIn": "(\"/Game/Synth/BP_BuildGun.BP_BuildGun_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthPressSpare_C",
+        "mDisplayName": "Synthetic SynthPressSpare",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=4),(ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthMash.Desc_SynthMash_C'\",Amount=2500))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPress.Desc_SynthPress_C'\",Amount=2))",
+        "mManufactoringDuration": "1.000000",
+        "mProducedIn": "(\"/Game/Synth/BP_BuildGun.BP_BuildGun_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthMiner_C",
+        "mDisplayName": "Synthetic SynthMiner",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthAbsent.Desc_SynthAbsent_C'\",Amount=1))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthMiner.Desc_SynthMiner_C'\",Amount=1))",
+        "mManufactoringDuration": "1.000000",
+        "mProducedIn": "(\"/Game/Synth/BP_BuildGun.BP_BuildGun_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthBelt_C",
+        "mDisplayName": "Synthetic SynthBelt",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=1))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthBelt.Desc_SynthBelt_C'\",Amount=1))",
+        "mManufactoringDuration": "1.000000",
+        "mProducedIn": "(\"/Game/Synth/BP_BuildGun.BP_BuildGun_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthBeltSpare_C",
+        "mDisplayName": "Synthetic SynthBeltSpare",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthSlag.Desc_SynthSlag_C'\",Amount=5))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthBelt.Desc_SynthBelt_C'\",Amount=1))",
+        "mManufactoringDuration": "1.000000",
+        "mProducedIn": "(\"/Game/Synth/BP_BuildGun.BP_BuildGun_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthLift_C",
+        "mDisplayName": "Synthetic SynthLift",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=2))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthLift.Desc_SynthLift_C'\",Amount=1))",
+        "mManufactoringDuration": "1.000000",
+        "mProducedIn": "(\"/Game/Synth/BP_BuildGun.BP_BuildGun_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthPipe_C",
+        "mDisplayName": "Synthetic SynthPipe",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=3))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPipe.Desc_SynthPipe_C'\",Amount=1))",
+        "mManufactoringDuration": "1.000000",
+        "mProducedIn": "(\"/Game/Synth/BP_BuildGun.BP_BuildGun_C\")",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      },
+      {
+        "ClassName": "Recipe_SynthRetired_C",
+        "mDisplayName": "Synthetic SynthRetired",
+        "mIngredients": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPlate.Desc_SynthPlate_C'\",Amount=9))",
+        "mProduct": "((ItemClass=\"/Script/Engine.BlueprintGeneratedClass'/Game/Synth/Desc_SynthPress.Desc_SynthPress_C'\",Amount=1))",
+        "mManufactoringDuration": "1.000000",
+        "mProducedIn": "",
+        "mRelevantEvents": "",
+        "mVariablePowerConsumptionConstant": "0.000000",
+        "mVariablePowerConsumptionFactor": "1.000000"
+      }
+    ]
+  }
+]

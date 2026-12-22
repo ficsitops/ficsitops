@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#15191e" />
+    <title>FicsitOps — Satisfactory Calculator &amp; Factory Planner</title>
+    <meta name="description" content="Free Satisfactory production calculator and factory planner for 1.2. Pick any item or Space Elevator phase and get every machine, clock, belt, pipe and megawatt, with a build checklist. No account, no ads." />
+    <link rel="canonical" href="https://ficsitops.app/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FicsitOps" />
+    <meta property="og:url" content="https://ficsitops.app/" />
+    <meta property="og:title" content="FicsitOps — Satisfactory Calculator &amp; Factory Planner" />
+    <meta property="og:description" content="Pick what to make. Get every machine, belt and megawatt, and a checklist to build from. Free, no account, no ads." />
+    <meta property="og:image" content="https://ficsitops.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A FicsitOps production graph from iron ore to Reinforced Iron Plates" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FicsitOps — Satisfactory Calculator &amp; Factory Planner" />
+    <meta name="twitter:description" content="Pick what to make. Get every machine, belt and megawatt, and a checklist to build from." />
+    <meta name="twitter:image" content="https://ficsitops.app/og-image.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "@id": "https://ficsitops.app/#app",
+            "name": "FicsitOps",
+            "url": "https://ficsitops.app/planner/",
+            "description": "A free production calculator and factory planner for the game Satisfactory: machines, clocks, belts, pipes, power and a build checklist from any goal.",
+            "applicationCategory": "GameApplication",
+            "operatingSystem": "Any modern web browser",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "featureList": [
+              "Production calculator for every item and alternate recipe",
+              "Space Elevator phase, milestone and research goals",
+              "Belt and pipe sizing, manifold and load balancer layouts",
+              "Overclocking, Power Shards and Somersloops",
+              "Factories that power themselves, with mixed generators",
+              "Resource node limits and save-file unlocks",
+              "Build checklist with progress"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://ficsitops.app/#site",
+            "name": "FicsitOps",
+            "url": "https://ficsitops.app/"
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://ficsitops.app/#faq",
+            "mainEntity": [
+              { "@type": "Question", "name": "Is FicsitOps free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Every feature is free, with no ads and no account. It runs in your browser." } },
+              { "@type": "Question", "name": "Which version of Satisfactory does it use?", "acceptedAnswer": { "@type": "Answer", "text": "Satisfactory 1.2, with recipes, buildings and numbers read from the game's own files, including the game mode's part cost and power settings." } },
+              { "@type": "Question", "name": "Does it read my save file?", "acceptedAnswer": { "@type": "Answer", "text": "It can read your unlocks and alternates from a save, so plans only use what you have. The file is read on your device and never uploaded." } },
+              { "@type": "Question", "name": "Can a plan power itself?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Pick a generator and the plan adds its fuel, water, extractors and miners. You can mix generators, such as a few nuclear plants with coal for the rest." } },
+              { "@type": "Question", "name": "Is FicsitOps official?", "acceptedAnswer": { "@type": "Answer", "text": "No. It is an unofficial community project, not affiliated with or endorsed by Coffee Stain Studios." } }
+            ]
+          }
+        ]
+      }
+    </script>
+    <link rel="stylesheet" href="/src/landing.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-ore" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.895 2.553a1 1 0 0 0-1.777-.021l-.061.135-6 17A1 1 0 0 0 3 21h18a1 1 0 0 0 .942-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z"></path></symbol>
+      <symbol id="i-smelt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"></path></symbol>
+      <symbol id="i-construct" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"></path><path d="m18 15 4-4"></path><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"></path></symbol>
+      <symbol id="i-assemble" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1"></path><path d="M19 3a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1"></path><path d="m7 15 3 3"></path><path d="m7 21 3-3H5a2 2 0 0 1-2-2v-2"></path><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="3" width="7" height="7" rx="1"></rect></symbol>
+      <symbol id="i-goal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></symbol>
+      <symbol id="i-trace" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="8" x="3" y="3" rx="2"></rect><path d="M7 11v4a2 2 0 0 0 2 2h4"></path><rect width="8" height="8" x="13" y="13" rx="2"></rect></symbol>
+      <symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"></path><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"></path><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"></path></symbol>
+      <symbol id="i-belt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z"></path><path d="M17 21v-2"></path><path d="M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10"></path><path d="M21 21v-2"></path><path d="M3 5V3"></path><path d="M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z"></path><path d="M7 5V3"></path></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></symbol>
+      <symbol id="i-gem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3 8 9l4 13 4-13-2.5-6"></path><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"></path><path d="M2 9h20"></path></symbol>
+      <symbol id="i-device" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16h.01"></path><path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path><path d="M21.946 12.013H2.054"></path><path d="M6 16h.01"></path></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"></path></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"></path></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></symbol>
+    </svg>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="FicsitOps home"><svg class="mark" width="34" height="31" viewBox="12 18 104 92" aria-hidden="true"><path d="M47 36H64V64H81M47 92H64V64" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" /><path d="M15 24H47V48H15ZM15 80H47V104H15ZM81 52H113V76H81Z" fill="currentColor" /></svg><span>FICSIT<b>OPS</b></span></a>
+      <nav aria-label="Main">
+        <a href="#support">Support</a>
+        <button type="button" class="icon-button" disabled aria-label="GitHub, coming soon" title="GitHub: coming soon"><svg width="22" height="22" aria-hidden="true"><use href="#i-github" /></svg></button>
+        <a class="button primary" href="/planner/">Open planner</a>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="hero">
+        <h1>Less calculating.<br /><b>More building.</b></h1>
+        <p>A free Satisfactory calculator and factory planner. Say what your factory should make, and FicsitOps works out every machine, clock, belt and megawatt, then gives you a list to build from.</p>
+        <a class="button primary big" href="/planner/">Open the planner <svg width="20" height="20" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+        <p class="fine">Free, no account, runs in your browser.</p>
+        <div class="factory" role="region" aria-label="Example factory" tabindex="0">
+          <svg viewBox="0 0 1220 320" role="img" aria-label="120 iron ore a minute feeds 14 machines that make 10 Reinforced Iron Plates a minute">
+          <path class="line" d="M182 160C206 160 198 160 222 160" /><path class="pulse" d="M182 160C206 160 198 160 222 160" />
+          <path class="line" d="M388 160C412 160 404 65 428 65" /><path class="pulse" d="M388 160C412 160 404 65 428 65" />
+          <path class="line" d="M388 160C412 160 404 255 428 255" /><path class="pulse" d="M388 160C412 160 404 255 428 255" />
+          <path class="line" d="M594 255C618 255 610 255 634 255" /><path class="pulse" d="M594 255C618 255 610 255 634 255" />
+          <path class="line" d="M594 65C717 65 717 160 840 160" /><path class="pulse" d="M594 65C717 65 717 160 840 160" />
+          <path class="line" d="M800 255C824 255 816 160 840 160" /><path class="pulse" d="M800 255C824 255 816 160 840 160" />
+          <path class="line" d="M1006 160C1030 160 1022 160 1046 160" /><path class="pulse" d="M1006 160C1030 160 1022 160 1046 160" />
+          <g data-kind="resource" transform="translate(16 125)"><rect width="166" height="70" rx="13" /><use href="#i-ore" x="13" y="24" width="22" height="22" /><text x="46" y="31">Iron Ore</text><text class="detail" x="46" y="51">120 /min</text></g>
+          <g data-kind="recipe" transform="translate(222 125)"><rect width="166" height="70" rx="13" /><use href="#i-smelt" x="13" y="24" width="22" height="22" /><text x="46" y="31">Iron Ingot</text><text class="detail" x="46" y="51">4 × Smelter</text></g>
+          <g data-kind="recipe" transform="translate(428 30)"><rect width="166" height="70" rx="13" /><use href="#i-construct" x="13" y="24" width="22" height="22" /><text x="46" y="31">Iron Plate</text><text class="detail" x="46" y="51">3 × Constructor</text></g>
+          <g data-kind="recipe" transform="translate(428 220)"><rect width="166" height="70" rx="13" /><use href="#i-construct" x="13" y="24" width="22" height="22" /><text x="46" y="31">Iron Rod</text><text class="detail" x="46" y="51">2 × Constructor</text></g>
+          <g data-kind="recipe" transform="translate(634 220)"><rect width="166" height="70" rx="13" /><use href="#i-construct" x="13" y="24" width="22" height="22" /><text x="46" y="31">Screws</text><text class="detail" x="46" y="51">3 × Constructor</text></g>
+          <g data-kind="recipe" transform="translate(840 125)"><rect width="166" height="70" rx="13" /><use href="#i-assemble" x="13" y="24" width="22" height="22" /><text x="46" y="31">Reinforced Plate</text><text class="detail" x="46" y="51">2 × Assembler</text></g>
+          <g data-kind="target" transform="translate(1046 125)"><rect width="166" height="70" rx="13" /><use href="#i-goal" x="13" y="24" width="22" height="22" /><text x="46" y="31">Your goal</text><text class="detail" x="46" y="51">10 /min</text></g>
+          </svg>
+        </div>
+        <dl class="facts">
+          <div><dt>Machines</dt><dd>14</dd></div>
+          <div><dt>Power</dt><dd>78 MW</dd></div>
+          <div><dt>Iron Ore</dt><dd>120 /min</dd></div>
+          <div><dt>Every clock at</dt><dd>100%</dd></div>
+        </dl>
+      </section>
+
+      <section class="split" id="build">
+        <div>
+          <h2>A plan you can actually build from</h2>
+          <p>That factory up there becomes a checklist. Tick off lines as you place them, log off, and pick up where you stopped. The planner also totals the parts you still need for the machines that are left.</p>
+          <p>Try it. These are the same 14 machines.</p>
+        </div>
+        <form class="checklist" aria-label="Example build list">
+          <div class="checklist-head"><h3>Reinforced Iron Plate</h3><output id="built">7 of 14 machines</output></div>
+          <progress id="progress" aria-label="Machines built" max="14" value="7"></progress>
+          <ul>
+            <li><label><input type="checkbox" value="4" checked /><span>Iron Ingot</span><small>4 × Smelter</small></label></li>
+            <li><label><input type="checkbox" value="3" checked /><span>Iron Plate</span><small>3 × Constructor</small></label></li>
+            <li><label><input type="checkbox" value="2" /><span>Iron Rod</span><small>2 × Constructor</small></label></li>
+            <li><label><input type="checkbox" value="3" /><span>Screws</span><small>3 × Constructor</small></label></li>
+            <li><label><input type="checkbox" value="2" /><span>Reinforced Iron Plate</span><small>2 × Assembler</small></label></li>
+          </ul>
+        </form>
+      </section>
+
+      <section aria-labelledby="features">
+        <h2 id="features">Made for the whole climb, from first smelter to final phase</h2>
+        <ul class="features">
+          <li class="wide"><svg width="26" height="26" aria-hidden="true"><use href="#i-rocket" /></svg><h3>Start from a game goal</h3><p>Pick a Space Elevator phase, a milestone, some research or a set of buildings, say how many hours you want to spend, and the targets fill themselves in. Or type any item and a rate.</p></li>
+          <li><svg width="26" height="26" aria-hidden="true"><use href="#i-trace" /></svg><h3>A graph you can read</h3><p>Raw resources first, finished products last. Select any part to see what feeds it and where it goes, even in a plan with hundreds of machines.</p></li>
+          <li><svg width="26" height="26" aria-hidden="true"><use href="#i-belt" /></svg><h3>Belts, pipes and splits</h3><p>Every line sized to its belt or pipe and how full it runs. Each recipe drawn as a manifold or a load balancer, with how long a manifold takes to fill.</p></li>
+          <li><svg width="26" height="26" aria-hidden="true"><use href="#i-lock" /></svg><h3>Only what you have unlocked</h3><p>Mark your tier, research and Hard Drive alternates, or read them from your save. Plans stick to them.</p></li>
+          <li><svg width="26" height="26" aria-hidden="true"><use href="#i-gem" /></svg><h3>Shards and Somersloops</h3><p>Compare more machines, overclocking and Somersloops for each recipe, and see what each saves in machines, power and raw resources.</p></li>
+          <li><svg width="26" height="26" aria-hidden="true"><use href="#i-bolt" /></svg><h3>Factories that power themselves</h3><p>Pick coal, fuel, nuclear or a mix. The plan adds the fuel, the water, the extractors and miners, and tells you what to do with the waste.</p></li>
+          <li><svg width="26" height="26" aria-hidden="true"><use href="#i-ore" /></svg><h3>What the map can give</h3><p>Cap each raw resource at what the world's nodes, or the ones you have tapped, can supply with your miners.</p></li>
+          <li><svg width="26" height="26" aria-hidden="true"><use href="#i-construct" /></svg><h3>Advice that does the maths</h3><p>Which alternate would save the most, where by-products can go, and which unused alternates to switch off.</p></li>
+          <li><svg width="26" height="26" aria-hidden="true"><use href="#i-assemble" /></svg><h3>Factory floor</h3><p>Rows of machines grouped into factories, with what comes in and goes out of each.</p></li>
+          <li class="wide"><svg width="26" height="26" aria-hidden="true"><use href="#i-device" /></svg><h3>Your factory stays yours</h3><p>No account. Plans and build progress save in your browser. Share a plan as a link, or export it to a file whenever you want.</p></li>
+        </ul>
+      </section>
+
+      <section class="why" aria-labelledby="why">
+        <h2 id="why">Why not a spreadsheet?</h2>
+        <p class="lead">Spreadsheets get you ratios. A factory needs more than ratios: which belt, how many splitters, what to overclock, where the water comes from, and what to build next.</p>
+        <div class="table-wrap" role="region" aria-label="Spreadsheet compared with FicsitOps" tabindex="0">
+          <table>
+            <thead><tr><th scope="col"></th><th scope="col">By hand or in a spreadsheet</th><th scope="col">FicsitOps</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Recipes and alternates</th><td>Typed in, and out of date after a patch</td><td>Read from the game's own files, all alternates included</td></tr>
+              <tr><th scope="row">Choosing recipes</th><td>Guess and check</td><td>Solved for the least raw resources, power or machines</td></tr>
+              <tr><th scope="row">By-products</th><td>Easy to forget</td><td>Every one accounted for, with where it can go</td></tr>
+              <tr><th scope="row">Clocks</th><td>Rounded up by hand</td><td>"33 at 100% and 1 at 60%", or one shared clock</td></tr>
+              <tr><th scope="row">Belts and pipes</th><td>Checked line by line</td><td>Sized for each line, with manifold or balancer layouts</td></tr>
+              <tr><th scope="row">Power</th><td>A separate sheet</td><td>Generators, fuel and water planned with the factory</td></tr>
+              <tr><th scope="row">While you build</th><td>Alt-tab and scroll</td><td>A checklist that remembers where you stopped</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="split clocks" id="clocks">
+        <form class="checklist" aria-label="Overclocking calculator">
+          <div class="checklist-head"><h3>What if you overclock?</h3><output id="clock-value">150%</output></div>
+          <input id="clock" type="range" min="1" max="250" value="150" aria-label="Clock speed in percent" />
+          <div class="clock-inputs">
+            <label>Machines at 100%<input id="clock-machines" type="number" min="1" max="9999" step="any" value="12" /></label>
+            <label>MW for each<input id="clock-power" type="number" min="0" max="99999" step="any" value="15" /></label>
+          </div>
+          <dl class="facts">
+            <div><dt>Machines</dt><dd id="clock-count">8</dd></div>
+            <div><dt>Power Shards</dt><dd id="clock-shards">8</dd></div>
+            <div><dt>Power</dt><dd id="clock-total">205.1 MW</dd></div>
+          </dl>
+        </form>
+        <div>
+          <h2>Fewer machines, or a smaller power bill?</h2>
+          <p>Overclocking saves space and costs power. Move the slider to see the trade for one production line.</p>
+          <p>In the planner, you can try this on every recipe before you spend a single Power Shard.</p>
+        </div>
+      </section>
+
+      <section class="next" aria-labelledby="next">
+        <h2 id="next">Still on the drawing board</h2>
+        <ul>
+          <li><h3>Lay it out</h3><p>Arrange the machines on foundations before you build.</p><span>Coming later</span></li>
+          <li><h3>The world map</h3><p>See the nodes a plan taps, and how far each one is.</p><span>Coming later</span></li>
+          <li><h3>Trains and drones</h3><p>How many wagons, trips and drones a supply line needs.</p><span>Coming later</span></li>
+          <li><h3>Machines already built</h3><p>Start from the factories in your save, not just your unlocks.</p><span>Coming later</span></li>
+        </ul>
+      </section>
+
+      <section class="faq" aria-labelledby="faq">
+        <h2 id="faq">Questions</h2>
+        <details><summary>Is FicsitOps free?</summary><p>Yes. Every feature is free, with no ads and no account. It runs in your browser.</p></details>
+        <details><summary>Which version of Satisfactory does it use?</summary><p>Satisfactory 1.2. Recipes, buildings and numbers are read from the game's own files, and you can set the game mode's part cost and power use.</p></details>
+        <details><summary>Does it read my save file?</summary><p>It can read your unlocks and alternates from a save, so plans only use what you have. The file is read on your device and never uploaded.</p></details>
+        <details><summary>Can a plan power itself?</summary><p>Yes. Pick a generator and the plan adds its fuel, water, extractors and miners. You can mix generators, such as a few nuclear plants with coal for the rest.</p></details>
+        <details><summary>Manifold or load balancer?</summary><p>Both are drawn for every recipe. A manifold is simpler but takes time to fill; FicsitOps works out how long, and suggests a balancer when the wait is long.</p></details>
+        <details><summary>Is FicsitOps official?</summary><p>No. It is an unofficial community project, not affiliated with or endorsed by Coffee Stain Studios.</p></details>
+      </section>
+
+      <section class="support" id="support">
+        <svg class="crate" width="150" height="130" viewBox="-2 -2 88 76" aria-hidden="true">
+          <path d="M5 12L42 0L79 12V58L42 72L5 58Z" fill="#293744" stroke="#ff9e38" stroke-width="2" />
+          <path d="M42 26V72M5 12L42 26L79 12" stroke="#ff9e38" stroke-width="1.5" fill="none" />
+          <path d="M20 29L30 33V47L20 43ZM54 33L65 29V43L54 47Z" fill="#ff9e38" />
+        </svg>
+        <div>
+          <h2>Keep the factory running</h2>
+          <p>FicsitOps is free and has no ads. Every feature is open to everyone. If it saves you an evening of spreadsheets, you will be able to chip in.</p>
+          <div class="donate"><button type="button" class="button primary big" disabled><svg width="20" height="20" aria-hidden="true"><use href="#i-heart" /></svg> Donate</button><span>Coming soon. Give any amount, once.</span></div>
+        </div>
+      </section>
+
+      <section class="closing">
+        <svg class="mark" width="120" height="108" viewBox="12 18 104 92" aria-hidden="true"><path d="M47 36H64V64H81M47 92H64V64" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" /><path class="mark-pulse" d="M47 36H64V64H81M47 92H64V64H81" fill="none" stroke-width="3" stroke-linejoin="round" /><path d="M15 24H47V48H15ZM15 80H47V104H15ZM81 52H113V76H81Z" fill="currentColor" /></svg>
+        <h2>What are you building next?</h2>
+        <a class="button primary big" href="/planner/">Open the planner <svg width="20" height="20" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+      </section>
+    </main>
+    <footer>
+      <p>FicsitOps is an unofficial community project. It is not affiliated with or endorsed by Coffee Stain Studios, the makers of Satisfactory. Game data and names come from Satisfactory's files and belong to Coffee Stain Studios.</p>
+      <nav aria-label="Footer"><button type="button" disabled title="Coming soon"><svg width="16" height="16" aria-hidden="true"><use href="#i-github" /></svg> GitHub</button><button type="button" disabled title="Coming soon">Report a problem</button><button type="button" disabled title="Coming soon">Release notes</button><a href="/planner/">Planner</a><a href="#support">Support</a><a href="/licenses.txt">Licences</a></nav>
+    </footer>
+    <script type="module" src="/src/landing.ts"></script>
+  </body>
+</html>
