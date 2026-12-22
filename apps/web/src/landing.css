@@ -470,10 +470,6 @@ main > .support {
 button:disabled {
   cursor: not-allowed;
 }
-.donate button {
-  opacity: 0.75;
-  box-shadow: none;
-}
 .icon-button,
 footer button {
   display: inline-flex;
