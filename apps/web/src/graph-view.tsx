@@ -10,6 +10,8 @@ import {
 } from 'react';
 import { ONE_FACTORY, type FactoryGroup, type GroupFlow } from './factory-groups';
 import type { Form } from './icons';
+import { BADGE_HEIGHT, BADGE_WIDTH, badgeWidth, LinkBadge, type Badge } from './link-badge';
+import { curvePath, linkCurves, placeBadges, type Box, type Direction } from './link-layout';
 import { machineKey } from './machines';
 import { columnTitles } from './stages';
 import { traceNode, type PlanGraph, type PlanNode } from './plan-graph';
@@ -17,17 +19,17 @@ import { traceNode, type PlanGraph, type PlanNode } from './plan-graph';
 const SPREAD = 4;
 const nodeWidth = 216;
 const nodeHeight = 76;
-const columnWidth = 264;
 const rowHeight = 94;
 const margin = 32;
 const heading = 34;
-const layerHeight = nodeHeight + 52;
+const gaps = { plain: { across: 48, down: 52 }, badges: { across: BADGE_WIDTH + 16, down: 68 } };
 const sideGap = 24;
 const formLabel: Record<Form, string> = { solid: 'Belt', liquid: 'Liquid pipe', gas: 'Gas pipe' };
 
 const LABELLED = 60;
+const STUB_LABEL = 84;
+const stubLift = (index: number, of: number) => (of > 2 && index % 2 ? 12 : 0);
 
-type Direction = 'across' | 'down';
 const DIRECTION_KEY = 'ficsitops.graphDirection';
 function storedDirection(): Direction | null {
   try {
@@ -50,6 +52,7 @@ export function GraphView({
   kept,
   itemName,
   rate,
+  carrier,
   onKeep,
   onSuggest,
   onRename,
@@ -58,7 +61,7 @@ export function GraphView({
   graph: PlanGraph;
   trace: ReturnType<typeof traceNode> | null;
   selection: string | null;
-  describe: (node: PlanNode) => { label: string; detail: string; kind: string };
+  describe: (node: PlanNode) => { label: string; detail: string; kind: string; note?: string };
   icon: (node: PlanNode) => ReactNode;
   formOf: (itemId: string) => Form;
   machineName: (buildingId: string) => string;
@@ -69,6 +72,7 @@ export function GraphView({
   onRename: (factoryId: string, name: string) => void;
   itemName: (itemId: string) => string;
   rate: (flow: GroupFlow) => string;
+  carrier: (flow: GroupFlow) => { tier: number; lines: number } | null;
   onSelect: (id: string) => void;
 }) {
   const [showFactories, setShowFactories] = useState(false);
@@ -101,6 +105,10 @@ export function GraphView({
       else localStorage.removeItem(DIRECTION_KEY);
     } catch {}
   }
+  const allBadges = graph.flows.length <= LABELLED;
+  const gap = allBadges ? gaps.badges : gaps.plain;
+  const columnWidth = nodeWidth + gap.across;
+  const layerHeight = nodeHeight + gap.down;
   const across = {
     width: margin * 2 + (graph.layers - 1) * columnWidth + nodeWidth,
     height: heading + margin * 2 + (graph.rows - 1) * rowHeight + nodeHeight,
@@ -171,6 +179,45 @@ export function GraphView({
         ? { x: margin + node.row * (nodeWidth + sideGap), y: margin + heading + node.layer * layerHeight }
         : { x: margin + node.layer * columnWidth, y: heading + margin + node.row * rowHeight },
     ]),
+  );
+  const boxes = new Map(
+    [...at].map(([id, spot]): [string, Box] => [id, { ...spot, width: nodeWidth, height: nodeHeight }]),
+  );
+  const isDirect = ({ from, to }: { from: string; to: string }) => focus !== null && (from === focus || to === focus);
+  const curves = linkCurves(graph.flows, boxes, flow, (id) => !stubs.has(id));
+  const badges = new Map(
+    graph.flows
+      .filter((link) => isDirect(link) || (allBadges && !stubs.has(link.id)))
+      .sort((a, b) => Number(stubs.has(a.id)) - Number(stubs.has(b.id)))
+      .map((link): [string, Badge] => {
+        const { tier = null, lines = 1 } = carrier(link) ?? {};
+        return [link.id, { itemId: link.itemId, rate: `${rate(link)}/min`, tier, lines }];
+      }),
+  );
+  const stubLabels = graph.flows
+    .filter((link) => stubs.has(link.id) && !isDirect(link))
+    .map(({ id, to }): Box => {
+      const { x, y } = at.get(to)!;
+      const { index, of } = stubs.get(id)!;
+      if (flow === 'across')
+        return {
+          x: x - STUB_LABEL - 25,
+          y: y + (nodeHeight * (index + 1)) / (of + 1) - 7,
+          width: STUB_LABEL,
+          height: 12,
+        };
+      const middle = x + (nodeWidth * (index + 1)) / (of + 1);
+      return { x: middle - STUB_LABEL / 2, y: y - 31 - stubLift(index, of), width: STUB_LABEL, height: 12 };
+    });
+  const spots = placeBadges(
+    [...badges].map(([id, badge]) => ({
+      id,
+      width: badgeWidth(badge),
+      height: BADGE_HEIGHT,
+      keep: isDirect(graph.flows.find((link) => link.id === id)!),
+    })),
+    curves,
+    [...boxes.values(), ...stubLabels],
   );
   const revealing = useRef<string | null>(null);
   function reveal(id: string) {
@@ -373,10 +420,9 @@ export function GraphView({
             <svg className="connections" width={width} height={height} aria-hidden="true">
               {graph.flows.map((link) => {
                 const { id, from, to, itemId } = link;
-                const start = at.get(from)!;
                 const end = at.get(to)!;
                 const traced = visibleTrace?.flows.has(id);
-                const direct = focus !== null && (from === focus || to === focus);
+                const direct = isDirect(link);
                 const stub = stubs.get(id);
                 if (stub && !direct) {
                   const { index, of } = stub;
@@ -385,7 +431,7 @@ export function GraphView({
                   const dim = visibleTrace ? Boolean(traced) : undefined;
                   if (flow === 'down') {
                     const x = end.x + (nodeWidth * (index + 1)) / (of + 1);
-                    const lift = of > 2 && index % 2 ? 12 : 0;
+                    const lift = stubLift(index, of);
                     return (
                       <g key={id} className="link-stub">
                         <title>{`${name} from ${describe(nodeById.get(from)!).label}`}</title>
@@ -411,50 +457,16 @@ export function GraphView({
                     </g>
                   );
                 }
-                let d: string;
-                let points: [number, number][];
-                if (flow === 'down') {
-                  const x1 = start.x + nodeWidth / 2,
-                    y1 = start.y + nodeHeight,
-                    x2 = end.x + nodeWidth / 2;
-                  const bend = Math.max(30, Math.abs(end.y - y1) / 2);
-                  d = `M ${x1} ${y1} C ${x1} ${y1 + bend} ${x2} ${end.y - bend} ${x2} ${end.y}`;
-                  points = [
-                    [x1, y1],
-                    [x1, y1 + bend],
-                    [x2, end.y - bend],
-                    [x2, end.y],
-                  ];
-                } else {
-                  const x1 = start.x + nodeWidth,
-                    y1 = start.y + nodeHeight / 2,
-                    y2 = end.y + nodeHeight / 2;
-                  const bend = Math.max(40, Math.abs(end.x - x1) / 2);
-                  d = `M ${x1} ${y1} C ${x1 + bend} ${y1} ${end.x - bend} ${y2} ${end.x} ${y2}`;
-                  points = [
-                    [x1, y1],
-                    [x1 + bend, y1],
-                    [end.x - bend, y2],
-                    [end.x, y2],
-                  ];
-                }
-                const labelled = direct || (!visibleTrace && graph.flows.length <= LABELLED);
-                const t = 0.75;
-                const [mx, my] = [0, 1].map(
-                  (axis) =>
-                    (1 - t) ** 3 * points[0][axis] +
-                    3 * (1 - t) ** 2 * t * points[1][axis] +
-                    3 * (1 - t) * t ** 2 * points[2][axis] +
-                    t ** 3 * points[3][axis],
-                );
+                const spot = spots.get(id);
                 return (
                   <g key={id}>
-                    <path d={d} data-form={formOf(itemId)} data-traced={traced} data-direct={direct || undefined} />
-                    {labelled && (
-                      <text x={mx} y={my + 3} className="link-rate" textAnchor="middle">
-                        {rate(link)}/min
-                      </text>
-                    )}
+                    <path
+                      d={curvePath(curves.get(id)!)}
+                      data-form={formOf(itemId)}
+                      data-traced={traced}
+                      data-direct={direct || undefined}
+                    />
+                    {spot && (direct || !visibleTrace) && <LinkBadge badge={badges.get(id)!} spot={spot} />}
                   </g>
                 );
               })}
@@ -478,12 +490,13 @@ export function GraphView({
               </span>
             ))}
             {graph.nodes.map((node) => {
-              const { label, detail, kind } = describe(node);
+              const { label, detail, kind, note } = describe(node);
               const { x, y } = at.get(node.id)!;
               return (
                 <button
                   key={node.id}
                   className="graph-node"
+                  aria-label={[kind, label, detail, note].filter(Boolean).join(' ')}
                   data-kind={node.kind}
                   data-machine={node.buildingId && machineKey(node.buildingId)}
                   title={label}
@@ -519,7 +532,7 @@ export function GraphView({
                   style={{ left: x, top: y, width: nodeWidth, height: nodeHeight }}
                 >
                   <span className="node-icon">{icon(node)}</span>
-                  <span className="kind">{kind}</span>
+                  <span className="kind">{note ?? kind}</span>
                   <strong>{label}</strong>
                   <small>{detail}</small>
                 </button>
