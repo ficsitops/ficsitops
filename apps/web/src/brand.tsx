@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 export function Mark({ size = 32, flowing = false }: { size?: number; flowing?: boolean }) {
   return (
     <svg className="mark" width={size} height={size * 0.9} viewBox="12 18 104 92" aria-hidden="true">
@@ -27,14 +29,15 @@ export function Wordmark() {
   );
 }
 
-export function EmptyPlan() {
+export function EmptyPlan({ children }: { children: ReactNode }) {
   return (
     <div className="empty-plan">
-      <Mark size={148} flowing />
+      <Mark size={64} flowing />
       <p className="tagline">
         Less calculating. <b>More building.</b>
       </p>
-      <p>Add a target with a rate above zero to start.</p>
+      <p>Pick something to make, or add a target with a rate above zero.</p>
+      {children}
     </div>
   );
 }

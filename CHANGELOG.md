@@ -10,6 +10,9 @@ FicsitOps follows [semantic versioning](https://semver.org/). Each release lists
 - Pictures of items and buildings in the planner.
 - A page for every item with its recipes, rates, uses and what a full line takes, ready to open in the planner.
 - Calculate any item straight from the front page.
+- Start a plan by picking a product from a grid of pictures.
+- Links in the graph show the item, its rate and the belt or pipe tier, and raw resources show how many extractors they need.
+- Undo and redo for every change to a plan.
 - Water Extractors in a power plan follow the clock you set.
 
 ## 1.0.0 - 2026-12-22

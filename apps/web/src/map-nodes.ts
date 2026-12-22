@@ -162,3 +162,6 @@ export function extractorEstimates(
   }
   return [...best.values(), ...[...wells.values()].filter(({ itemId }) => !best.has(itemId))];
 }
+
+export const extractorsFor = ({ perExtractor }: Pick<ExtractorEstimate, 'perExtractor'>, perMinute: number) =>
+  Math.ceil(perMinute / perExtractor - 1e-9);

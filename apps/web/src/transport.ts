@@ -51,3 +51,5 @@ export function overloadedMachines(
     );
   });
 }
+
+export const tierNumber = (buildingId: string) => Number(/mk\.?(\d)/i.exec(buildingId)?.[1] ?? 1);

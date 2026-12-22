@@ -1,6 +1,6 @@
 import { clockPercent, number } from './format';
 import { GameImage } from './game-image';
-import type { ExtractorEstimate } from './map-nodes';
+import { extractorsFor, type ExtractorEstimate } from './map-nodes';
 import type { PlanGraph } from './plan-graph';
 import type { traceNode } from './plan-graph';
 
@@ -18,7 +18,7 @@ function Extractors({
   powerUse: number;
   label: (id: string) => string;
 }) {
-  const count = Math.ceil(perMinute / row.perExtractor - 1e-9);
+  const count = extractorsFor(row, perMinute);
   return (
     <>
       {number(count)} × {label(row.buildingId)}

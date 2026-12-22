@@ -495,7 +495,7 @@ test('keeps the plan and game data after a reload, and moves plans through files
   await page.getByRole('button', { name: 'Plan file (.json)' }).click();
   const exported = await readFile(await (await download).path(), 'utf8');
   await page.getByRole('button', { name: 'Clear plan' }).click();
-  await expect(page.getByText('Add a target with a rate above zero')).toBeVisible();
+  await expect(page.getByText('add a target with a rate above zero')).toBeVisible();
   await openFile(page, 'plan.json', exported);
   await expect(targetRate(page)).toHaveValue('37.5');
   await expect(page.getByRole('alert')).toBeHidden();
@@ -1172,4 +1172,22 @@ test('fits a narrow screen and passes the accessibility checks in every view', a
       view,
     ).toEqual([]);
   }
+});
+
+test('a cleared plan can be undone or started again from a picture', async ({ page }) => {
+  await page.goto('/planner/');
+  const target = page.getByRole('combobox', { name: 'Target 1 item' });
+  const rate = targetRate(page);
+  await expect(target).toHaveValue('Synth Plate');
+  await rate.fill('45');
+  await page.getByRole('button', { name: 'Clear plan' }).click();
+  await expect(target).toHaveValue('');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(rate).toHaveValue('45');
+  await page.getByRole('button', { name: 'Redo' }).click();
+  await page.getByRole('region', { name: 'Common parts' }).getByRole('button', { name: 'Synth Plate' }).click();
+  await expect(target).toHaveValue('Synth Plate');
+  await expect(graph(page).getByRole('button', { name: /^Target Synth Plate/ })).toContainText('10 /min');
+  await expect(graph(page).getByRole('button', { name: /× Synth Miner/ })).toBeVisible();
+  await expect(graph(page).locator('.link-tier').first()).toHaveText('Mk.1');
 });

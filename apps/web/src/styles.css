@@ -661,14 +661,60 @@ dd {
 .empty-plan {
   flex: 1;
   display: grid;
-  place-content: center;
+  grid-template-columns: minmax(0, 52rem);
+  align-content: start;
+  justify-content: center;
   justify-items: center;
-  gap: 0.9rem;
+  gap: 0.6rem;
   min-height: 24rem;
-  padding: 2rem;
+  padding: 1.5rem;
   text-align: center;
   color: var(--muted);
   background: radial-gradient(circle at 50% 42%, #ff9e381f, transparent 20rem), var(--grid);
+}
+
+.product-group {
+  width: 100%;
+  margin-top: 0.6rem;
+  text-align: start;
+}
+.product-group h3 {
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+.product-group ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.2rem, 1fr));
+  gap: 0.6rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.product-group button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  height: 100%;
+  min-height: 3rem;
+  padding: 0.7rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 0.8rem/1.25 var(--text);
+  cursor: pointer;
+}
+.product-group button:hover {
+  border-color: var(--accent);
+}
+.history {
+  display: flex;
+  gap: 0.3rem;
+}
+.history button:disabled {
+  opacity: 0.4;
 }
 
 .graph-view {
@@ -781,6 +827,36 @@ dd {
   stroke-width: 3px;
   stroke-linejoin: round;
   pointer-events: none;
+}
+.link-badge rect {
+  fill: #11161b;
+  stroke: var(--border-strong);
+  stroke-opacity: 0.6;
+}
+.link-badge {
+  pointer-events: none;
+}
+.connections .link-badge text {
+  font: 550 9.5px var(--numeric);
+  stroke: none;
+}
+.link-tier {
+  fill: #c3ccd5;
+}
+.link-tier[data-tier='2'] {
+  fill: #7fc58c;
+}
+.link-tier[data-tier='3'] {
+  fill: #62b8e0;
+}
+.link-tier[data-tier='4'] {
+  fill: #b5a5f5;
+}
+.link-tier[data-tier='5'] {
+  fill: #e9c45c;
+}
+.link-tier[data-tier='6'] {
+  fill: #f08fc6;
 }
 .connections path[data-form='gas'] {
   stroke: var(--gas);

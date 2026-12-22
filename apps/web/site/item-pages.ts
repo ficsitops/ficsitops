@@ -2,6 +2,7 @@ import { scheduleMachines } from '../../../packages/solver/src/schedule-machines
 import type { Operation } from '../../../packages/solver/src/load-dataset.ts';
 import { amount, megawatts, number } from '../src/format.ts';
 import { purities } from '../src/logistics.ts';
+import { popularItemIds } from '../src/popular-items.ts';
 import { ratePerMinute, type Catalog, type CatalogItem } from './catalog.ts';
 import { html, jsonLd, type Html } from './html.ts';
 
@@ -9,27 +10,6 @@ export const SITE = 'https://ficsitops.app';
 export type Picture = (id: string, size: number) => Html | null;
 export type Page = { path: string; title: string; description: string; body: Html; data: Html };
 type View = { catalog: Catalog; picture: Picture };
-
-const popular = [
-  'Desc_IronPlate_C',
-  'Desc_IronPlateReinforced_C',
-  'Desc_ModularFrame_C',
-  'Desc_Rotor_C',
-  'Desc_Motor_C',
-  'Desc_SpaceElevatorPart_1_C',
-  'Desc_SteelPlate_C',
-  'Desc_SteelPlateReinforced_C',
-  'Desc_Plastic_C',
-  'Desc_Rubber_C',
-  'Desc_LiquidTurboFuel_C',
-  'Desc_Computer_C',
-  'Desc_ModularFrameHeavy_C',
-  'Desc_AluminumPlate_C',
-  'Desc_ComputerSuper_C',
-  'Desc_MotorLightweight_C',
-  'Desc_NuclearFuelRod_C',
-  'Desc_CrystalShard_C',
-];
 
 export const plannerLink = (itemId: string, perMinute: number) =>
   `/planner/?make=${encodeURIComponent(itemId)}&rate=${perMinute}`;
@@ -41,7 +21,7 @@ const tile = (item: CatalogItem, picture: Picture) =>
   </li>`;
 
 export function popularItems({ catalog, picture }: View): Html {
-  const chosen = popular.flatMap((id) => catalog.byId.get(id) ?? []);
+  const chosen = popularItemIds.flatMap((id) => catalog.byId.get(id) ?? []);
   const shown = chosen.length ? chosen : catalog.items.filter(({ resource }) => !resource);
   return html`<ul class="item-grid">
       ${shown.map((item) => tile(item, picture))}

@@ -5,8 +5,10 @@ import {
   Gem,
   MousePointerClick,
   Orbit,
+  Redo2,
   Recycle,
   Trash2,
+  Undo2,
   TriangleAlert,
   X,
   Zap,
@@ -17,6 +19,8 @@ import { maxRate } from '../../../packages/solver/src/max-rate';
 import type { FactoryRequest, FactoryResult } from '../../../packages/solver/src/plan-factory';
 import type { MachineRow, MachineSettings } from '../../../packages/solver/src/schedule-machines';
 import { EmptyPlan, Wordmark } from './brand';
+import { ProductGrid } from './product-grid';
+import { useDraft } from './use-draft';
 import { buildProgress, remainingMaterials, unplacedCounts, withBuilt } from './build-progress';
 import { allowedBoosts, draftRequest, labelFor, newRow, readFiles, type PlanDraft, type RateRow } from './game-data';
 import { AdvicePanel } from './advice-panel';
@@ -43,7 +47,7 @@ import { removePlan, save } from './store';
 import { buildStages } from './stages';
 import { BuildTable } from './build-table';
 import { machineKey } from './machines';
-import { availableCarriers, linesFor, overloadedMachines } from './transport';
+import { availableCarriers, linesFor, overloadedMachines, tierNumber } from './transport';
 import { transition } from './motion';
 import { typedRate } from './goal-rates';
 import { ResizeHandle, usePanelWidths } from './panel-resize';
@@ -58,7 +62,7 @@ import { BuildProgress } from './build-progress-view';
 import { MachineControls } from './machine-controls';
 import { NodeFlows, itemTotals, throughput } from './node-flows';
 import { defaultLogistics } from './logistics';
-import { extractorEstimates } from './map-nodes';
+import { extractorEstimates, extractorsFor } from './map-nodes';
 import { FlowTable, ResourcesTable } from './plan-tables';
 import { imageViews, kindLabel, noFactories, viewIcons, views } from './plan-views';
 import {
@@ -79,7 +83,7 @@ import './styles.css';
 
 function App() {
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
-  const [draft, setDraft] = useState<PlanDraft | null>(null);
+  const { draft, openDraft, edit, undo, redo, canUndo, canRedo } = useDraft();
   const [planId, setPlanId] = useState('');
   const [shown, setShown] = useState<Shown | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -98,7 +102,7 @@ function App() {
       .then((opened) => {
         if (!current) return;
         setWorkspace(opened.workspace);
-        setDraft(opened.draft);
+        openDraft(opened.draft);
         setPlanId(opened.planId);
         setProblem(opened.problem);
         setRecovery(opened.recovery);
@@ -114,7 +118,7 @@ function App() {
       current = false;
       removeEventListener('hashchange', follow);
     };
-  }, []);
+  }, [openDraft]);
 
   useEffect(() => {
     if (!workspace || !draft || recovery) return;
@@ -160,7 +164,7 @@ function App() {
     opening.current = opening.current.then(() => openFiles(files));
   }
   function show(draft: PlanDraft, id: string) {
-    setDraft(draft);
+    openDraft(draft);
     setPlanId(id);
     setSelection(null);
   }
@@ -172,9 +176,7 @@ function App() {
     if (most.status === 'found') {
       const rate = most.perMinute < 0.01 ? Number(most.perMinute.toPrecision(2)) : typedRate(most.perMinute, 'down');
       const why = `The most that ${stock.map((row) => `${row.rate} ${label(row.itemId)}`).join(' and ')} a minute can make.`;
-      setDraft((previous) =>
-        previous === draft ? { ...start, targets: [newRow(itemId, String(rate), why)] } : previous,
-      );
+      edit({ limits: stock, targets: [newRow(itemId, String(rate), why)] }, draft);
       setSelection(null);
     }
     return most;
@@ -413,8 +415,11 @@ function App() {
     if (!line) return completed ? 'None unlocked' : 'Unknown';
     return line.lines === 1 ? label(line.buildingId) : `${number(line.lines)} × ${label(line.buildingId)}`;
   }
+  function carrierTier(itemId: string, perMinute: number) {
+    const line = linesFor(carriers![shown!.loaded.dataset.items[itemId].unit], perMinute);
+    return line && { tier: tierNumber(line.buildingId), lines: line.lines };
+  }
   const select = (id: string) => setSelection((previous) => (previous === id ? null : id));
-  const edit = (part: Partial<PlanDraft>) => setDraft((previous) => previous && { ...previous, ...part });
   function applyOutlet({ itemId: leftover, recipeId, makes }: Outlet) {
     const listed = makes && draft!.targets.find(({ itemId }) => itemId === makes.itemId);
     const targets = !makes
@@ -445,7 +450,13 @@ function App() {
     );
     if (kind === 'power')
       return { label: label(entityId), kind: kindLabel.power, detail: `${number(generatorsOf(entityId))} generators` };
-    return { label: label(entityId), kind: kindLabel[kind], detail: rate(entityId, total) };
+    const extractor = kind === 'resource' ? extractors.get(entityId) : undefined;
+    return {
+      label: label(entityId),
+      kind: kindLabel[kind],
+      detail: rate(entityId, total),
+      ...(extractor && { note: `${number(extractorsFor(extractor, total))} × ${label(extractor.buildingId)}` }),
+    };
   }
   const formOf = (itemId: string) => shown!.loaded.dataset.items[itemId].form;
   const generatorsOf = (buildingId: string) =>
@@ -570,6 +581,14 @@ function App() {
                 onPlanFile={() => download(toPlanFile(workspace.loaded, draft))}
                 onImages={saveImages}
               />
+              <div className="history" role="group" aria-label="Changes">
+                <button className="button" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={undo}>
+                  <Undo2 size={16} aria-hidden="true" />
+                </button>
+                <button className="button" aria-label="Redo" title="Redo (Ctrl+Y)" disabled={!canRedo} onClick={redo}>
+                  <Redo2 size={16} aria-hidden="true" />
+                </button>
+              </div>
               <button
                 className="button"
                 onClick={() => {
@@ -666,7 +685,9 @@ function App() {
                 (parsed.problems.size ? (
                   <p className="hint">Fix the highlighted rates to update the plan.</p>
                 ) : (
-                  <EmptyPlan />
+                  <EmptyPlan>
+                    <ProductGrid made={choices.made} onPick={(itemId) => edit({ targets: [newRow(itemId, '10')] })} />
+                  </EmptyPlan>
                 ))}
               {answered && shown.result.status !== 'optimal' && (
                 <div className="notice" role="status">
@@ -885,6 +906,7 @@ function App() {
                       kept={kept.length > 0}
                       itemName={label}
                       rate={({ perMinute }) => amount(perMinute)}
+                      carrier={({ itemId, perMinute }) => carrierTier(itemId, perMinute)}
                       onKeep={() => keepFactories(factories)}
                       onSuggest={() => edit({ factories: [] })}
                       onRename={(id, name) =>
