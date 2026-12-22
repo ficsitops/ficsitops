@@ -83,6 +83,17 @@ The first command writes `dataset.json`, `names.json` and `report.json` to `.loc
 
 The bundle covers items, automated recipes, manufacturing buildings, extraction, generators, schematics, construction costs and transport capacity. The report lists every excluded record, every retained record that needs attention, and every assumption with its source. `tests/fixtures/synthetic` holds an invented export with its expected bundle, report and player progression states. Regenerate them with `python tools/extract-game-data/build_synthetic.py`.
 
+## After a game update
+
+1. Update Satisfactory in Steam, then build the new data: `python tools/extract-game-data/normalize.py --install '<install>'`. It writes `.local/game-data`.
+2. Validate it: `python tools/extract-game-data/dataset.py .local/game-data/dataset.json`.
+3. Read `.local/game-data/report.json` for new exclusions, unknown classes and assumptions.
+4. List what changed against the data the site ships: `python tools/extract-game-data/compare.py <current>/dataset.json .local/game-data/dataset.json`. Check each changed recipe, building and rate in the game before going on.
+5. Run the commands below with `FICSITOPS_DOCS` set, and `npm run test:unit` with `FICSITOPS_INSTALLED_DATASET` set to the new `dataset.json`. Update the pinned `DATASET_ID` in `tests/fixtures/test_installed_normalized.py`, and any rule in [game mechanics](GAME_MECHANICS.md) the update changed.
+6. Open the planner with `npm run dev`, which uses `.local/game-data`, and build a few plans you know.
+7. Copy `dataset.json` and `names.json` into the private data repository and push them.
+8. Add the new game version to `CHANGELOG.md` in a pull request. After it merges, run the Deploy workflow, because a push to the data repository does not start one.
+
 ## Export conventions
 
 - **Fluids:** amounts are in litres and pipe flow in cubic metres a second. The normalizer converts both to m³ and m³ a minute.
