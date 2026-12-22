@@ -66,6 +66,21 @@ test('groups recipes by product, standard recipe first', () => {
   );
 });
 
+test('files a recipe under what it is named after', () => {
+  const plastic = op(
+    'Plastic',
+    [['oil', 3]],
+    [
+      ['Residue', 1],
+      ['Plastic', 2],
+    ],
+  );
+  assert.deepEqual(
+    groupRecipes([plastic], new Set(), (id) => id).map(({ itemId }) => itemId),
+    ['Plastic'],
+  );
+});
+
 test('gives rates for one machine at 100%', () => {
   const adhered = groups[1].recipes[1];
   assert.deepEqual(adhered.inputs, [

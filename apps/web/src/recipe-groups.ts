@@ -1,4 +1,5 @@
 import type { Operation } from '../../../packages/solver/src/load-dataset';
+import { mainOutput } from './main-output.ts';
 
 export type RecipeLine = { itemId: string; perMinute: number };
 export type RecipeEntry = {
@@ -18,7 +19,7 @@ export function groupRecipes(
 ): RecipeGroup[] {
   const groups = new Map<string, RecipeEntry[]>();
   for (const operation of operations) {
-    const main = operation.outputs[0]?.itemId;
+    const main = mainOutput(operation, label);
     if (!main) continue;
     const line = ({ itemId, amount }: { itemId: string; amount: number }) => ({
       itemId,

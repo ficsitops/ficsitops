@@ -42,7 +42,7 @@ export function BuildProgress({
       />
       <dl className="totals" aria-label="Build progress">
         <div>
-          <dt>Recipes finished</dt>
+          <dt>Lines finished</dt>
           <dd>
             {number(progress.finishedRows)} of {number(progress.rows)}
           </dd>
@@ -93,7 +93,7 @@ export function BuildProgress({
         {materials.unknown.length > 0 && (
           <p>Not included, because the cost is not certain: {materials.unknown.map(label).join(', ')}.</p>
         )}
-        <p>Belts, pipes, power lines, miners and generators are not included.</p>
+        <p>Belts, pipes, power lines, generators and the extractors on resource wells are not included.</p>
       </section>
     </>
   );

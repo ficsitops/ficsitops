@@ -1,86 +1,20 @@
-import { number } from './format';
 import type { Loaded, PlanDraft } from './game-data';
 import { GameImage } from './game-image';
 import {
   extractionSetting,
   minerTiers,
-  purities,
   transportTiers,
   unlockState,
   withResource,
   withSetting,
   type ExtractionSetting,
   type Logistics,
-  type Purity,
-  type Tier,
 } from './logistics';
 import { useShowMore } from './show-more';
 import { ClockInput } from './speed-panel';
+import { PurityButtons, TierButtons } from './tier-buttons';
 
 const MAX_CLOCK = 2.5;
-const purityNames: Readonly<Record<Purity, string>> = { impure: 'Impure', normal: 'Normal', pure: 'Pure' };
-
-function TierSelect({
-  name,
-  value,
-  tiers,
-  unit,
-  automatic,
-  unlocked,
-  label,
-  onChange,
-}: {
-  name: string;
-  value: string | null | undefined;
-  tiers: readonly Tier[];
-  unit: string;
-  automatic: string;
-  unlocked: (id: string) => boolean;
-  label: (id: string) => string;
-  onChange: (id: string | null) => void;
-}) {
-  return (
-    <select
-      aria-label={name}
-      value={tiers.some(({ buildingId }) => buildingId === value) ? value! : ''}
-      onChange={(event) => onChange(event.target.value || null)}
-    >
-      <option value="">{automatic}</option>
-      {tiers.map(({ buildingId, perMinute }) => (
-        <option key={buildingId} value={buildingId} disabled={!unlocked(buildingId) && buildingId !== value}>
-          {label(buildingId)} ({number(perMinute)} {unit}){unlocked(buildingId) ? '' : ', not unlocked'}
-        </option>
-      ))}
-    </select>
-  );
-}
-
-function PuritySelect({
-  name,
-  value,
-  automatic,
-  onChange,
-}: {
-  name: string;
-  value: Purity | undefined;
-  automatic?: string;
-  onChange: (purity: Purity | undefined) => void;
-}) {
-  return (
-    <select
-      aria-label={name}
-      value={value ?? (automatic ? '' : 'normal')}
-      onChange={(event) => onChange(purities.find((purity) => purity === event.target.value))}
-    >
-      {automatic && <option value="">{automatic}</option>}
-      {purities.map((purity) => (
-        <option key={purity} value={purity}>
-          {purityNames[purity]}
-        </option>
-      ))}
-    </select>
-  );
-}
 
 export function LogisticsPanel({
   loaded,
@@ -123,14 +57,13 @@ export function LogisticsPanel({
           ['pipe', 'Fastest pipe', 'm³/min'],
         ] as const
       ).map(([kind, name, unit]) => (
-        <div key={kind} className="speed-row">
+        <div key={kind} className="tier-row">
           <span>{name}</span>
-          <TierSelect
+          <TierButtons
             name={name}
             value={logistics[kind]}
             tiers={transportTiers(loaded, kind)}
             unit={unit}
-            automatic="Best unlocked"
             unlocked={unlocked}
             label={label}
             onChange={(id) => onChange({ ...logistics, [kind]: id })}
@@ -152,22 +85,21 @@ export function LogisticsPanel({
       </p>
 
       <h3>Every miner and extractor</h3>
-      <div className="speed-row">
+      <div className="tier-row">
         <span>Fastest miner</span>
-        <TierSelect
+        <TierButtons
           name="Fastest miner"
           value={logistics.all.miner}
           tiers={minerTiers(loaded)}
           unit="/min"
-          automatic="Best unlocked"
           unlocked={unlocked}
           label={label}
           onChange={(id) => setAll({ miner: id ?? undefined })}
         />
       </div>
-      <div className="speed-row">
+      <div className="tier-row">
         <span>Node purity</span>
-        <PuritySelect
+        <PurityButtons
           name="Node purity"
           value={logistics.all.purity}
           onChange={(purity) => setAll({ purity: purity === 'normal' ? undefined : purity })}
@@ -215,24 +147,24 @@ export function LogisticsPanel({
                 </th>
                 {miners.length > 1 && (
                   <td className="wide-cell">
-                    <TierSelect
+                    <TierButtons
                       name={`${label(itemId)} miner`}
                       value={own.miner}
                       tiers={miners}
                       unit="/min"
-                      automatic={`Same (${broad.miner ? label(broad.miner) : 'best unlocked'})`}
+                      inherited={broad.miner ? label(broad.miner) : 'best unlocked'}
                       unlocked={unlocked}
                       label={label}
                       onChange={(id) => set({ miner: id ?? undefined })}
                     />
                   </td>
                 )}
-                <td>
+                <td className={hasPurity ? 'wide-cell' : undefined}>
                   {hasPurity ? (
-                    <PuritySelect
+                    <PurityButtons
                       name={`${label(itemId)} purity`}
                       value={own.purity}
-                      automatic={`Same (${purityNames[broad.purity ?? 'normal'].toLowerCase()})`}
+                      inherited={broad.purity ?? 'normal'}
                       onChange={(purity) => set({ purity })}
                     />
                   ) : (

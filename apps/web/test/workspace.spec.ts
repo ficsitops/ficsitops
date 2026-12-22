@@ -237,18 +237,20 @@ test('counts extractors with the chosen purity and clock, and keeps them in the 
   const ore = page.getByRole('region', { name: 'Resources' }).getByRole('row', { name: /^Synth Ore/ });
   await expect(ore).toContainText('normal nodes');
   const before = Number((await ore.getByRole('cell').nth(1).innerText()).split(' ')[0]);
-  await page.getByRole('combobox', { name: 'Node purity', exact: true }).selectOption('pure');
+  await page.getByRole('radiogroup', { name: 'Node purity', exact: true }).getByText('Pure', { exact: true }).click();
   await expect(ore).toContainText('pure nodes');
   expect(Number((await ore.getByRole('cell').nth(1).innerText()).split(' ')[0])).toBeLessThanOrEqual(before);
-  await page.getByRole('combobox', { name: 'Synth Ore purity' }).selectOption('impure');
+  await page.getByRole('radiogroup', { name: 'Synth Ore purity' }).getByText('Impure').click();
   await expect(ore).toContainText('impure nodes');
   await page.getByRole('spinbutton', { name: 'Synth Ore clock' }).fill('50');
   await expect(ore).toContainText('50%');
-  await page.getByRole('combobox', { name: 'Fastest belt' }).selectOption({ index: 1 });
+  await page.getByRole('radiogroup', { name: 'Fastest belt' }).locator('label').nth(1).click();
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(result.violations.map(({ id, nodes: found }) => [id, found[0].html])).toEqual([]);
   await page.reload();
-  await expect(page.getByRole('combobox', { name: 'Synth Ore purity' })).toHaveValue('impure');
+  await expect(
+    page.getByRole('radiogroup', { name: 'Synth Ore purity' }).getByRole('radio', { name: 'Impure' }),
+  ).toBeChecked();
   await expect(page.getByRole('spinbutton', { name: 'Synth Ore clock' })).toHaveValue('50');
 });
 
@@ -521,20 +523,23 @@ test('tracks what is built and keeps it after a reload', async ({ page }) => {
   await targetRate(page).fill('600');
   await page.getByRole('button', { name: 'Build list' }).click();
   const built = page.getByRole('spinbutton', { name: 'Synth Reclaim machines built' });
+  const lines = page.getByLabel('Build progress').locator('dd').first();
+  const allBuilt = /^(\d+) of \1$/;
   const row = page.getByRole('row').filter({ has: built });
   await expect(row).toContainText(/[2-9] × Synth Mixer/);
   await built.fill('1');
   await expect(page.getByText(/^1 of \d+$/)).toBeVisible();
-  await expect(page.getByText('0 of 2')).toBeVisible();
+  await expect(lines).toHaveText(/^0 of \d+$/);
   await page.reload();
   await page.getByRole('button', { name: 'Build list' }).click();
   await expect(built).toHaveValue('1');
-  await page.getByRole('checkbox', { name: 'Synth Reclaim finished' }).check();
-  await page.getByRole('checkbox', { name: 'Synth Mash finished' }).check();
-  await expect(page.getByText('2 of 2')).toBeVisible();
+  const list = page.getByRole('region', { name: 'Build list' });
+  await expect(list).toContainText('Mining and extraction');
+  for (const box of await list.getByRole('checkbox').all()) await box.check();
+  await expect(lines).toHaveText(allBuilt);
   await expect(page.getByText('Everything is built.')).toBeVisible();
   await targetRate(page).fill('6000');
-  await expect(page.getByText('0 of 2')).toBeVisible();
+  await expect(lines).not.toHaveText(allBuilt);
 });
 
 test('plans only with what is unlocked', async ({ page }) => {
@@ -1019,6 +1024,10 @@ test('opens long setup steps in a wider view', async ({ page }) => {
   const wide = page.getByRole('dialog', { name: /^Recipes/ });
   await expect(wide).toBeVisible();
   await expect(page.getByRole('group', { name: 'Recipes the plan may use' })).toHaveCount(1);
+  const recipesOn = wide.getByRole('checkbox', { checked: true });
+  const standard = await recipesOn.count();
+  await wide.getByRole('button', { name: 'Standard only' }).click();
+  await expect(recipesOn).toHaveCount(standard);
   await wide.getByRole('button', { name: 'Every alternate on' }).click();
   await expect(wide).toContainText(/\d+ alternates? on/);
   const chips = wide.getByRole('group', { name: 'Alternates on' }).getByRole('button', { name: /^Switch off / });

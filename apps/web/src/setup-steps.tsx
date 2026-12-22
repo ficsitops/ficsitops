@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import type { FactoryResult } from '../../../packages/solver/src/plan-factory';
 import type { MachineSettings } from '../../../packages/solver/src/schedule-machines';
-import { draftRequest, labelFor, plannableRecipes, type PlanDraft, type RateRow } from './game-data';
+import { defaultDraft, draftRequest, labelFor, plannableRecipes, type PlanDraft, type RateRow } from './game-data';
 import { number } from './format';
 import { RateList } from './rate-list';
 import { LogisticsPanel } from './logistics-panel';
@@ -48,6 +48,7 @@ export function planChoices(workspace: Workspace) {
     resources: list(Object.keys(dataset.items).filter((id) => dataset.items[id].resource)),
     recipes: list(recipes.map(({ recipeId }) => recipeId)),
     alternates: new Set(recipes.filter(({ variant }) => variant === 'alternate').map(({ recipeId }) => recipeId)),
+    standard: defaultDraft(workspace.loaded).recipeIds,
     groups: groupRecipes(
       recipes,
       new Set(recipes.filter(({ variant }) => variant === 'alternate').map(({ recipeId }) => recipeId)),
@@ -229,6 +230,7 @@ export function setupSteps({
           <RecipeChooser
             groups={choices.groups}
             chosen={draft.recipeIds}
+            standard={choices.standard}
             used={plan ? new Set(plan.operations.map(({ recipeId }) => recipeId)) : undefined}
             label={label}
             unitOf={unitOf}

@@ -10,6 +10,7 @@ type Group = { key: string; title: string; buildingId?: string; rows: readonly M
 
 export function BuildTable({
   stages,
+  mined,
   factories = [],
   exact,
   highest,
@@ -20,6 +21,7 @@ export function BuildTable({
   onBuilt,
 }: {
   stages: readonly { stage: number; title: string; rows: readonly MachineRow[] }[];
+  mined: readonly MachineRow[];
   factories?: readonly { key: string; title: string; rows: readonly MachineRow[] }[];
   exact: (row: MachineRow) => number;
   highest: (row: MachineRow) => number;
@@ -42,11 +44,15 @@ export function BuildTable({
     by === 'stage'
       ? stages.map(({ stage, title, rows }) => ({
           key: `stage ${stage}`,
-          title: `Stage ${stage} · ${title}`,
+          title: stage ? `Stage ${stage} · ${title}` : title,
           rows: keep(rows),
         }))
       : by === 'factory'
-        ? factories.map(({ key, title, rows }) => ({ key, title, rows: keep(rows) }))
+        ? [{ key: 'mined', title: 'Mining and extraction', rows: mined }, ...factories].map(({ key, title, rows }) => ({
+            key,
+            title,
+            rows: keep(rows),
+          }))
         : machines
             .filter(({ buildingId }) => !shown || buildingId === shown)
             .map(({ buildingId, rows, machines: count, exact: needed }) => ({

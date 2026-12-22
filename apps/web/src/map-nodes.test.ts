@@ -131,6 +131,7 @@ test(
         perExtractor: 800,
         mw: 150,
         clock: 1,
+        shards: 0,
         purity: null,
       },
     );
@@ -161,6 +162,7 @@ test(
     assert.equal(pure.buildingId, 'Build_MinerMk2_C');
     assert.equal(pure.perExtractor, 360);
     assert.ok(Math.abs(pure.mw - 15 * 1.5 ** 1.321929) < 1e-9);
+    assert.equal(pure.shards, 1);
     const water = row('Desc_Water_C', { purity: 'pure', clock: 2 });
     assert.equal(water.perExtractor, 240);
     assert.equal(water.purity, null);
