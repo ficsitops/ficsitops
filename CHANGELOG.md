@@ -8,6 +8,8 @@ FicsitOps follows [semantic versioning](https://semver.org/). Each release lists
 - Set node purity and extractor clock for every resource, or for each one on its own.
 - The Resources view counts the extractors each resource needs and the power they use.
 - Pictures of items and buildings in the planner.
+- A page for every item with its recipes, rates, uses and what a full line takes, ready to open in the planner.
+- Calculate any item straight from the front page.
 - Water Extractors in a power plan follow the clock you set.
 
 ## 1.0.0 - 2026-12-22

@@ -1141,6 +1141,7 @@ function App() {
           Unofficial Satisfactory community project. Game data, names and images come from Satisfactory's files and
           belong to Coffee Stain Studios. Plans stay on this device.
         </span>
+        <a href="/items/">Items and recipes</a>
         <a href="/#support">Support the project</a>
         <a className="github-link" href="https://github.com/ficsitops/ficsitops" rel="noopener">
           <GitHubIcon />

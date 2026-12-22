@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "playwright test",
-    "test:unit": "node --disable-warning=ExperimentalWarning --test \"packages/solver/test/*.test.ts\" \"apps/web/src/*.test.ts\"",
+    "test:unit": "node --disable-warning=ExperimentalWarning --test \"packages/solver/test/*.test.ts\" \"apps/web/src/*.test.ts\" \"apps/web/site/*.test.ts\"",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
