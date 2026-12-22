@@ -39,3 +39,7 @@ Tests run on an invented sample dataset. Set `FICSITOPS_SYNTHETIC_DATASET`, `FIC
 | `tools/extract-game-data` | Reads the game's `Docs` export into a dataset |
 | `docs` | Game mechanics, data contract, solver notes and plans |
 | `branding` | Logo and icon sources |
+
+## License
+
+Source-available under the [PolyForm Strict License 1.0.0](LICENSE): noncommercial use only, with no changes or copies outside this repository. Contributions come only as pull requests here; see [CONTRIBUTING.md](CONTRIBUTING.md). Game data in `game-data/` belongs to Coffee Stain Studios and is not covered by this license.
