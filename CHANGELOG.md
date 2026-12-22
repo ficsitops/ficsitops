@@ -14,6 +14,10 @@ FicsitOps follows [semantic versioning](https://semver.org/). Each release lists
 - Links in the graph show the item, its rate and the belt or pipe tier, and raw resources show how many extractors they need.
 - Undo and redo for every change to a plan.
 - Water Extractors in a power plan follow the clock you set.
+- Pick belt, pipe and miner tiers and node purity from buttons that show each rate.
+- Miners and other extractors count towards the machine, power and Power Shard totals, and appear in the build list with their materials.
+- Recipes with a by-product are listed under the product they are named after, so Plastic is under Plastic.
+- "Standard only" and "Every alternate on" no longer switch on Converter and seasonal recipes.
 
 ## 1.0.0 - 2026-12-22
 

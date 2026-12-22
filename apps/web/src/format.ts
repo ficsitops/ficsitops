@@ -4,6 +4,7 @@ export const number = (value: number, digits = 2) => value.toLocaleString(undefi
 export const amount = (value: number) =>
   value < 0.01 ? value.toLocaleString(undefined, { maximumSignificantDigits: 3 }) : number(value);
 export const clockPercent = (ratio: number, digits = 4) => `${number(Math.ceil(ratio * 1e6 - 1e-3) / 1e4, digits)}%`;
+export const withArticle = (name: string) => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
 export const megawatts = (power: MachineRow['power']) =>
   !power
     ? 'Unknown'

@@ -62,6 +62,8 @@ import { BuildProgress } from './build-progress-view';
 import { MachineControls } from './machine-controls';
 import { NodeFlows, itemTotals, throughput } from './node-flows';
 import { defaultLogistics } from './logistics';
+import { extractionRows, withExtraction } from './extraction';
+import { mainOutput } from './main-output';
 import { extractorEstimates, extractorsFor } from './map-nodes';
 import { FlowTable, ResourcesTable } from './plan-tables';
 import { imageViews, kindLabel, noFactories, viewIcons, views } from './plan-views';
@@ -399,10 +401,12 @@ function App() {
   }
 
   const leftovers = plan ? plan.surplus.filter(({ perMinute }) => perMinute >= 0.01) : [];
-  const progress = plan && draft && buildProgress(plan.machines, draft.built);
+  const mined = plan && draft ? extractionRows(plan.resources, extractors, draft.gameMode.power) : [];
+  const totals = plan && withExtraction(plan.totals, mined);
+  const toBuild = plan ? [...mined, ...plan.machines] : [];
+  const progress = plan && draft && buildProgress(toBuild, draft.built);
   const unplaced = draft ? unplacedCounts(draft.built) : [];
-  const materials =
-    plan && draft && workspace && remainingMaterials(plan.machines, draft.built, workspace.loaded.dataset);
+  const materials = plan && draft && workspace && remainingMaterials(toBuild, draft.built, workspace.loaded.dataset);
   function setBuilt(row: MachineRow, count: number) {
     edit({ built: withBuilt(draft!.built, row, Math.max(0, Math.floor(count) || 0)) });
   }
@@ -439,6 +443,10 @@ function App() {
     edit({ recipeIds: new Set([...draft!.recipeIds, recipeId]), targets });
   }
   const machineRow = (nodeId: string) => plan!.machines.find((row) => recipeNode(row) === nodeId)!;
+  const builtNode = (row: MachineRow) =>
+    mined.includes(row)
+      ? graph!.nodes.find(({ kind, entityId }) => kind === 'resource' && entityId === row.recipeId)!.id
+      : recipeNode(row);
   function describe({ kind, entityId, id }: PlanNode) {
     if (kind === 'recipe') {
       const { machines, buildingId } = machineRow(id);
@@ -481,7 +489,10 @@ function App() {
   const highestClock = (recipeId: string) => parsed?.request?.machines?.[recipeId]?.maxClockRatio ?? 1;
   function headline(node: PlanNode) {
     if (node.kind !== 'recipe') return describe(node).detail;
-    const { itemId } = shown!.loaded.operations.find((operation) => recipeNode(operation) === node.id)!.outputs[0];
+    const itemId = mainOutput(
+      shown!.loaded.operations.find((operation) => recipeNode(operation) === node.id)!,
+      label,
+    )!;
     return rate(
       itemId,
       graph!.flows.reduce(
@@ -558,7 +569,7 @@ function App() {
           )}
         </div>
         <div className="plan-actions">
-          <label className="button primary">
+          <label className="button">
             <FolderOpen size={16} aria-hidden="true" />
             Import plan
             <input
@@ -714,7 +725,7 @@ function App() {
                   )}
                 </div>
               )}
-              {parsed.request && plan && graph && (
+              {parsed.request && plan && totals && graph && (
                 <div className="result" aria-busy={updating}>
                   <dl className="totals">
                     <div>
@@ -722,7 +733,12 @@ function App() {
                         <Factory size={15} aria-hidden="true" />
                         Machines
                       </dt>
-                      <dd>{number(plan.totals.machines)}</dd>
+                      <dd>
+                        {number(totals.machines)}
+                        {totals.extractors > 0 && (
+                          <small className="cell-note">{number(totals.extractors)} for mining</small>
+                        )}
+                      </dd>
                     </div>
                     <div>
                       <dt>
@@ -730,10 +746,11 @@ function App() {
                         Power, all running
                       </dt>
                       <dd>
-                        {plan.totals.averageMw === null
-                          ? `up to ${number(plan.totals.maxMw, 1)}`
-                          : number(plan.totals.averageMw, 1)}{' '}
+                        {totals.averageMw === null ? `up to ${number(totals.maxMw, 1)}` : number(totals.averageMw, 1)}{' '}
                         MW
+                        {totals.extractionMw > 0 && (
+                          <small className="cell-note">{number(totals.extractionMw, 1)} MW for mining</small>
+                        )}
                       </dd>
                     </div>
                     {(
@@ -744,13 +761,13 @@ function App() {
                     ).map(([kind, name, Icon]) => {
                       const owned = draft.have[kind];
                       return (
-                        <div key={kind} data-over={owned !== null && plan.totals[kind] > owned ? '' : undefined}>
+                        <div key={kind} data-over={owned !== null && totals[kind] > owned ? '' : undefined}>
                           <dt>
                             <Icon size={15} aria-hidden="true" />
                             {name}
                           </dt>
                           <dd>
-                            {number(plan.totals[kind])}
+                            {number(totals[kind])}
                             {owned !== null && <small> of {number(owned)}</small>}
                           </dd>
                         </div>
@@ -758,17 +775,17 @@ function App() {
                     })}
                   </dl>
                   {(['shards', 'somersloops'] as const).some(
-                    (kind) => draft.have[kind] !== null && plan.totals[kind] > draft.have[kind]!,
+                    (kind) => draft.have[kind] !== null && totals[kind] > draft.have[kind]!,
                   ) && (
                     <p className="notice">
                       <Gem size={16} aria-hidden="true" />
                       <span>
                         This plan needs{' '}
                         {(['shards', 'somersloops'] as const)
-                          .filter((kind) => draft.have[kind] !== null && plan.totals[kind] > draft.have[kind]!)
+                          .filter((kind) => draft.have[kind] !== null && totals[kind] > draft.have[kind]!)
                           .map(
                             (kind) =>
-                              `${number(plan.totals[kind] - draft.have[kind]!)} more ${kind === 'shards' ? 'Power Shards' : 'Somersloops'}`,
+                              `${number(totals[kind] - draft.have[kind]!)} more ${kind === 'shards' ? 'Power Shards' : 'Somersloops'}`,
                           )
                           .join(' and ')}{' '}
                         than you have.
@@ -924,11 +941,15 @@ function App() {
                       onReset={() => edit({ built: {} })}
                     >
                       <BuildTable
-                        stages={stages.map(({ stage, title, nodes }) => ({
-                          stage,
-                          title,
-                          rows: nodes.map(({ id }) => machineRow(id)),
-                        }))}
+                        stages={[
+                          { stage: 0, title: 'Mining and extraction', rows: mined },
+                          ...stages.map(({ stage, title, nodes }) => ({
+                            stage,
+                            title,
+                            rows: nodes.map(({ id }) => machineRow(id)),
+                          })),
+                        ]}
+                        mined={mined}
                         factories={factories.map((group) => ({
                           key: group.id,
                           title: `${group.name ?? label(group.itemId)} · ${number(group.machines)} machines`,
@@ -937,14 +958,16 @@ function App() {
                             .map((id) => machineRow(id)),
                         }))}
                         exact={(row) =>
-                          plan.operations.find((operation) => recipeNode(operation) === recipeNode(row))!
-                            .machineEquivalents / highestClock(row.recipeId)
+                          mined.includes(row)
+                            ? row.utilization * row.machines
+                            : plan.operations.find((operation) => recipeNode(operation) === recipeNode(row))!
+                                .machineEquivalents / highestClock(row.recipeId)
                         }
-                        highest={(row) => highestClock(row.recipeId)}
+                        highest={(row) => (mined.includes(row) ? row.clockRatio : highestClock(row.recipeId))}
                         built={draft.built}
-                        traced={(row) => trace?.nodes.has(recipeNode(row))}
+                        traced={(row) => trace?.nodes.has(builtNode(row))}
                         label={label}
-                        onSelect={(row) => select(recipeNode(row))}
+                        onSelect={(row) => select(builtNode(row))}
                         onBuilt={setBuilt}
                       />
                     </BuildProgress>

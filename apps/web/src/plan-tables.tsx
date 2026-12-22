@@ -77,7 +77,7 @@ export function ResourcesTable({
                     <span className="pictured">
                       <GameImage id={node.entityId} size={28} />
                       <button className="link" onClick={() => select(node.id)}>
-                        {nodeName(node.id)}
+                        {node.kind === 'resource' ? label(node.entityId) : nodeName(node.id)}
                       </button>
                     </span>
                   </th>

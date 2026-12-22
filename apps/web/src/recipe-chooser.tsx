@@ -2,7 +2,7 @@ import { MachineIcon } from './icons';
 import { machineKey } from './machines';
 import { ArrowRight, X } from 'lucide-react';
 import { useDeferredValue, useId, useMemo, useState } from 'react';
-import { amount } from './format';
+import { amount, withArticle } from './format';
 import { useShowMore } from './show-more';
 import { findRecipes, type RecipeGroup, type RecipeLine } from './recipe-groups';
 
@@ -12,6 +12,7 @@ type Show = 'all' | 'on' | 'used';
 export function RecipeChooser({
   groups,
   chosen,
+  standard,
   used,
   label,
   unitOf,
@@ -19,6 +20,7 @@ export function RecipeChooser({
 }: {
   groups: readonly RecipeGroup[];
   chosen: ReadonlySet<string>;
+  standard: ReadonlySet<string>;
   used?: ReadonlySet<string>;
   label: (id: string) => string;
   unitOf: (itemId: string) => string;
@@ -102,18 +104,14 @@ export function RecipeChooser({
           className="quiet"
           onClick={() =>
             set(
-              all.map(({ id }) => id),
+              all.filter(({ alternate }) => alternate).map(({ id }) => id),
               true,
             )
           }
         >
           Every alternate on
         </button>
-        <button
-          type="button"
-          className="quiet"
-          onClick={() => onChange(new Set(all.filter(({ alternate }) => !alternate).map(({ id }) => id)))}
-        >
+        <button type="button" className="quiet" onClick={() => onChange(new Set(standard))}>
           Standard only
         </button>
       </div>
@@ -181,7 +179,7 @@ export function RecipeChooser({
                     {line(recipe.inputs)}
                     {recipe.inputs.length > 0 && <ArrowRight size={12} aria-label="makes" />}
                     {line(recipe.outputs)}
-                    <span className="visually-hidden">, in a {label(recipe.buildingId)}</span>
+                    <span className="visually-hidden">, in {withArticle(label(recipe.buildingId))}</span>
                   </span>
                 </label>
               ))}

@@ -66,8 +66,15 @@ function extractionRules(loaded: Loaded, completed: ReadonlySet<string> | null, 
     if (chosen === undefined) return usual === 'highest' ? clock.ratio.max : 1;
     return Math.min(clock.ratio.max, Math.max(clock.ratio.min, chosen));
   };
+  const shardsAt = (owner: string, ratio: number) => {
+    const clock = dataset.buildings[owner]?.clock;
+    return clock?.kind === 'adjustable'
+      ? Math.max(0, Math.ceil((ratio - clock.withoutShardsMax) / clock.incrementPerShard - 1e-9))
+      : 0;
+  };
   return {
     clockOf,
+    shardsAt,
     carry: (itemId: string) => carriers[dataset.items[itemId].unit].at(-1)?.perMinute ?? 0,
     usable: (source: Source) => {
       if (!unlocked(source.buildingId) || !unlocked(source.clockOwner ?? source.buildingId)) return false;
@@ -127,7 +134,7 @@ export function capByItem(caps: readonly NodeCap[]) {
   return total;
 }
 
-export type ExtractorEstimate = MiningEstimate & { clock: number; purity: Purity | null };
+export type ExtractorEstimate = MiningEstimate & { clock: number; shards: number; purity: Purity | null };
 
 export function extractorEstimates(
   loaded: Loaded,
@@ -135,7 +142,7 @@ export function extractorEstimates(
   logistics: Logistics = defaultLogistics,
 ): ExtractorEstimate[] {
   const { dataset } = loaded;
-  const { clockOf, carry, usable } = extractionRules(loaded, completed, logistics);
+  const { clockOf, shardsAt, carry, usable } = extractionRules(loaded, completed, logistics);
   const best = new Map<string, ExtractorEstimate>();
   const wells = new Map<string, ExtractorEstimate>();
   for (const source of loaded.extractionSources) {
@@ -145,6 +152,7 @@ export function extractorEstimates(
     if (power?.kind !== 'fixed' || !usable(source)) continue;
     const clock = clockOf(source, 'base');
     const mw = power.baseMw * clock ** power.clockExponent;
+    const shards = shardsAt(owner, clock);
     const perSource = (purity: Purity) =>
       Math.min(baseOutputPerMinute * clock * (purityMultiplier?.[purity] ?? 1), carry(itemId));
     if (placement === 'wellSatellite') {
@@ -152,13 +160,21 @@ export function extractorEstimates(
       if (!world?.wells || !source.clockOwner) continue;
       const total = purities.reduce((sum, purity) => sum + world.count[purity] * perSource(purity), 0);
       if (total > 0)
-        wells.set(itemId, { itemId, buildingId: owner, perExtractor: total / world.wells, mw, clock, purity: null });
+        wells.set(itemId, {
+          itemId,
+          buildingId: owner,
+          perExtractor: total / world.wells,
+          mw,
+          clock,
+          shards,
+          purity: null,
+        });
       continue;
     }
     const purity = purityMultiplier ? (extractionSetting(logistics, itemId).purity ?? 'normal') : null;
     const perExtractor = perSource(purity ?? 'normal');
     if (perExtractor > (best.get(itemId)?.perExtractor ?? 0))
-      best.set(itemId, { itemId, buildingId, perExtractor, mw, clock, purity });
+      best.set(itemId, { itemId, buildingId, perExtractor, mw, clock, shards, purity });
   }
   return [...best.values(), ...[...wells.values()].filter(({ itemId }) => !best.has(itemId))];
 }

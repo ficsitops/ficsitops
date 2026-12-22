@@ -10,6 +10,7 @@ import {
   type Loaded,
   type Names,
 } from '../src/game-data.ts';
+import { mainOutput } from '../src/main-output.ts';
 
 export type Plan = Extract<FactoryResult, { status: 'optimal' }>;
 export type CatalogItem = {
@@ -42,8 +43,16 @@ const standardFirst = (a: Operation, b: Operation) =>
 export const ratePerMinute = (operation: Operation, side: 'inputs' | 'outputs', itemId: string) =>
   (operation[side].find((row) => row.itemId === itemId)?.amount ?? 0) * operation.baseCyclesPerMinute;
 
-function solveExample(loaded: Loaded, solve: LinearSolver, itemId: string, recipes: readonly Operation[]) {
-  const main = recipes.find(({ variant, outputs }) => variant === 'standard' && outputs[0]?.itemId === itemId);
+function solveExample(
+  loaded: Loaded,
+  solve: LinearSolver,
+  itemId: string,
+  recipes: readonly Operation[],
+  label: (id: string) => string,
+) {
+  const main = recipes.find(
+    ({ recipeId, variant, outputs }) => variant === 'standard' && mainOutput({ recipeId, outputs }, label) === itemId,
+  );
   if (!main || loaded.dataset.items[itemId].resource) return null;
   const perMinute = Number(ratePerMinute(main, 'outputs', itemId).toFixed(4));
   const draft = { ...defaultDraft(loaded), targets: [newRow(itemId, String(perMinute))] };
@@ -55,6 +64,7 @@ function solveExample(loaded: Loaded, solve: LinearSolver, itemId: string, recip
 export function buildCatalog(loaded: Loaded, names: Names | null, solve: LinearSolver): Catalog {
   const label = (id: string) => labelFor(names, id);
   const operations = plannableRecipes(loaded);
+  const makes = (operation: Operation, itemId: string) => mainOutput(operation, label) === itemId;
   const slugs = new Set<string>();
   const items = Object.entries(loaded.dataset.items)
     .map(([id, { resource }]): CatalogItem => {
@@ -64,9 +74,9 @@ export function buildCatalog(loaded: Loaded, names: Names | null, solve: LinearS
         name: label(id),
         slug: slugOf(label(id)),
         resource,
-        recipes: recipes.sort(standardFirst),
+        recipes: recipes.sort((a, b) => standardFirst(a, b) || Number(makes(b, id)) - Number(makes(a, id))),
         usedIn: operations.filter(({ inputs }) => inputs.some(({ itemId }) => itemId === id)).sort(standardFirst),
-        example: solveExample(loaded, solve, id, recipes),
+        example: solveExample(loaded, solve, id, recipes, label),
       };
     })
     .filter(({ resource, recipes, slug }) => {

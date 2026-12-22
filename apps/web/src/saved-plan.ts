@@ -146,9 +146,10 @@ export function fromPlanFile(
     ...new Set([
       ...(file.completed ?? []).filter((id) => !Object.hasOwn(loaded.dataset.schematics, id)),
       ...items.filter((id) => !Object.hasOwn(loaded.dataset.items, id)),
-      ...[...file.recipeIds, ...Object.keys(file.machines), ...Object.keys(file.built).map(recipeOfKey)].filter(
-        (id) => !recipes.has(id),
-      ),
+      ...[...file.recipeIds, ...Object.keys(file.machines)].filter((id) => !recipes.has(id)),
+      ...Object.keys(file.built)
+        .map(recipeOfKey)
+        .filter((id) => !recipes.has(id) && !Object.hasOwn(loaded.dataset.items, id)),
     ]),
   ];
   if (missing.length) return { ok: false, missing };
