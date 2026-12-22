@@ -62,7 +62,7 @@ test('draws each recipe as a row of machines with its belts', async ({ page }) =
   await page.goto('/planner/');
   await expect(graph(page).getByRole('button', { name: /^Target Synth Plate/ })).toBeVisible();
   await expect(graph(page).locator('.link-rate').first()).toHaveText(/\/min$/);
-  await page.getByRole('button', { name: 'Belts' }).click();
+  await page.getByRole('button', { name: 'Belts', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Suggested' })).toHaveAttribute('aria-pressed', 'true');
   const drawings = page.getByRole('img', { name: /^\d+ machines\./ });
   await expect(drawings.first()).toBeVisible();
@@ -161,7 +161,7 @@ test('compares more machines, overclocking and Somersloops for each recipe, and 
 test('saves several views as pictures at once, and comes back to the open view', async ({ page }) => {
   await page.goto('/planner/');
   await expect(graph(page).getByRole('button', { name: /^Target Synth Plate/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Belts' }).click();
+  await page.getByRole('button', { name: 'Belts', exact: true }).click();
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   const panel = page.getByRole('dialog', { name: 'Export' });
   await panel.getByRole('checkbox', { name: 'Factory floor' }).check();
@@ -176,7 +176,7 @@ test('saves several views as pictures at once, and comes back to the open view',
   await expect.poll(() => pictures.length).toBe(2);
   expect(files.sort()).toEqual(['ficsitops-plan-factory-floor.png', 'ficsitops-plan-graph.png']);
   for (const picture of pictures) expect(picture.subarray(1, 4).toString()).toBe('PNG');
-  await expect(page.getByRole('button', { name: 'Belts' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Belts', exact: true })).toHaveAttribute('aria-pressed', 'true');
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(result.violations.map(({ id, nodes }) => [id, nodes[0].html])).toEqual([]);
 });
@@ -228,6 +228,28 @@ test('caps resources by the map’s nodes, and keeps the choice in the plan', as
   await expect(
     page.getByRole('group', { name: 'Resource nodes' }).getByRole('button', { name: 'The whole map' }),
   ).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('counts extractors with the chosen purity and clock, and keeps them in the plan', async ({ page }) => {
+  await page.goto('/planner/');
+  await expect(graph(page).getByRole('button', { name: /^Target Synth Plate/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Resources', exact: true }).click();
+  const ore = page.getByRole('region', { name: 'Resources' }).getByRole('row', { name: /^Synth Ore/ });
+  await expect(ore).toContainText('normal nodes');
+  const before = Number((await ore.getByRole('cell').nth(1).innerText()).split(' ')[0]);
+  await page.getByRole('combobox', { name: 'Node purity', exact: true }).selectOption('pure');
+  await expect(ore).toContainText('pure nodes');
+  expect(Number((await ore.getByRole('cell').nth(1).innerText()).split(' ')[0])).toBeLessThanOrEqual(before);
+  await page.getByRole('combobox', { name: 'Synth Ore purity' }).selectOption('impure');
+  await expect(ore).toContainText('impure nodes');
+  await page.getByRole('spinbutton', { name: 'Synth Ore clock' }).fill('50');
+  await expect(ore).toContainText('50%');
+  await page.getByRole('combobox', { name: 'Fastest belt' }).selectOption({ index: 1 });
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(result.violations.map(({ id, nodes: found }) => [id, found[0].html])).toEqual([]);
+  await page.reload();
+  await expect(page.getByRole('combobox', { name: 'Synth Ore purity' })).toHaveValue('impure');
+  await expect(page.getByRole('spinbutton', { name: 'Synth Ore clock' })).toHaveValue('50');
 });
 
 test('previews dependency paths and focuses a target without changing the plan', async ({ page }) => {
@@ -570,6 +592,7 @@ test('recovers from an imported unlock filter when there are no choices', async 
     built: {},
     completed: [],
     factories: [],
+    logistics: { belt: null, pipe: null, sameTier: false, all: {}, resources: {} },
     nodes: { mode: 'off', mine: {} },
     gameMode: { partsCost: 1, power: 1 },
     have: { shards: null, somersloops: null },
@@ -880,7 +903,7 @@ test('walks through the setup one step at a time, or shows every setting', async
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/planner/');
-  await expect(page.getByText('Step 1 of 8')).toBeVisible();
+  await expect(page.getByText('Step 1 of 9')).toBeVisible();
   await expect(page.getByText('What do you want to make?')).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Power', exact: true })).toHaveCount(0);
   const goal = page.getByRole('button', { name: /^Goal/ });
@@ -890,7 +913,7 @@ test('walks through the setup one step at a time, or shows every setting', async
   await goal.click();
   await expect(goal).toHaveAttribute('aria-expanded', 'true');
   await page.getByRole('button', { name: 'Next: Progress' }).click();
-  await expect(page.getByText('Step 2 of 8')).toBeVisible();
+  await expect(page.getByText('Step 2 of 9')).toBeVisible();
   await expect(page.getByRole('checkbox', { name: 'Use only what I have unlocked' })).toBeVisible();
   await page.getByRole('button', { name: /^Power/ }).click();
   await page

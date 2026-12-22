@@ -37,9 +37,7 @@ export function usePanelWidths() {
       else next[side] = clamp(width);
       try {
         localStorage.setItem(KEY, JSON.stringify(next));
-      } catch {
-        // Without storage the width lasts until the page closes.
-      }
+      } catch {}
       return next;
     });
   return { widths, style, save };

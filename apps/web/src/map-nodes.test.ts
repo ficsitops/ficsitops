@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { loadProductionDataset } from '../../../packages/solver/src/load-dataset.ts';
 import type { Loaded } from './game-data.ts';
-import { capByItem, miningEstimates, nodeCaps } from './map-nodes.ts';
+import { defaultLogistics } from './logistics.ts';
+import { capByItem, extractorEstimates, nodeCaps } from './map-nodes.ts';
 import { completeThroughTier, unlockChoices } from './unlocks.ts';
 
 const adjustable = {
@@ -35,6 +36,7 @@ const loaded = {
     {
       buildingId: 'Slow',
       itemId: 'Desc_OreIron_C',
+      unit: 'item',
       placement: 'node',
       baseOutputPerMinute: 60,
       purityMultiplier: purity,
@@ -42,6 +44,7 @@ const loaded = {
     {
       buildingId: 'Fast',
       itemId: 'Desc_OreIron_C',
+      unit: 'item',
       placement: 'node',
       baseOutputPerMinute: 240,
       purityMultiplier: purity,
@@ -49,6 +52,7 @@ const loaded = {
     {
       buildingId: 'Pump',
       itemId: 'Desc_LiquidOil_C',
+      unit: 'm3',
       placement: 'node',
       baseOutputPerMinute: 120,
       purityMultiplier: purity,
@@ -57,6 +61,7 @@ const loaded = {
       buildingId: 'Well',
       clockOwner: 'Smasher',
       itemId: 'Desc_LiquidOil_C',
+      unit: 'm3',
       placement: 'wellSatellite',
       baseOutputPerMinute: 60,
       purityMultiplier: purity,
@@ -117,11 +122,48 @@ test(
   { skip: !installed },
   async () => {
     const real = (await loadProductionDataset(JSON.parse(readFileSync(installed!, 'utf8')))) as Loaded;
-    const estimates = miningEstimates(real, null);
+    const estimates = extractorEstimates(real, null);
     assert.deepEqual(
       estimates.find(({ itemId }) => itemId === 'Desc_NitrogenGas_C'),
-      { itemId: 'Desc_NitrogenGas_C', buildingId: 'Build_FrackingSmasher_C', perExtractor: 800, mw: 150 },
+      {
+        itemId: 'Desc_NitrogenGas_C',
+        buildingId: 'Build_FrackingSmasher_C',
+        perExtractor: 800,
+        mw: 150,
+        clock: 1,
+        purity: null,
+      },
     );
     assert.equal(estimates.find(({ itemId }) => itemId === 'Desc_LiquidOil_C')?.buildingId, 'Build_OilPump_C');
+  },
+);
+
+test('node caps follow the chosen miner, belt and clock', () => {
+  const mine = { mode: 'mine', mine: { 'Desc_OreIron_C/node': { impure: 0, normal: 1, pure: 1 } } } as const;
+  const iron = (part: Partial<typeof defaultLogistics>) =>
+    nodeCaps(loaded, null, mine, { ...defaultLogistics, ...part }).find(({ itemId }) => itemId === 'Desc_OreIron_C')!;
+  assert.deepEqual(iron({ all: { miner: 'Slow' } }).perNode, { impure: 75, normal: 150, pure: 300 });
+  assert.deepEqual(iron({ all: { miner: 'Slow', clock: 1 } }).perNode, { impure: 30, normal: 60, pure: 120 });
+  assert.deepEqual(iron({ belt: 'Belt1' }).perNode, { impure: 60, normal: 60, pure: 60 });
+  const own = iron({ all: { miner: 'Slow' }, resources: { Desc_OreIron_C: { miner: 'Fast', clock: 1 } } });
+  assert.deepEqual(own.perNode, { impure: 120, normal: 240, pure: 480 });
+});
+
+test(
+  'counts extractors with the chosen miner, purity and clock from the installed game',
+  { skip: !installed },
+  async () => {
+    const real = (await loadProductionDataset(JSON.parse(readFileSync(installed!, 'utf8')))) as Loaded;
+    const row = (itemId: string, all: (typeof defaultLogistics)['all']) =>
+      extractorEstimates(real, null, { ...defaultLogistics, all }).find((each) => each.itemId === itemId)!;
+    assert.equal(row('Desc_OreIron_C', {}).perExtractor, 240);
+    const pure = row('Desc_OreIron_C', { miner: 'Build_MinerMk2_C', purity: 'pure', clock: 1.5 });
+    assert.equal(pure.buildingId, 'Build_MinerMk2_C');
+    assert.equal(pure.perExtractor, 360);
+    assert.ok(Math.abs(pure.mw - 15 * 1.5 ** 1.321929) < 1e-9);
+    const water = row('Desc_Water_C', { purity: 'pure', clock: 2 });
+    assert.equal(water.perExtractor, 240);
+    assert.equal(water.purity, null);
+    assert.equal(row('Desc_LiquidOil_C', { miner: 'Build_MinerMk1_C', purity: 'impure' }).perExtractor, 60);
   },
 );

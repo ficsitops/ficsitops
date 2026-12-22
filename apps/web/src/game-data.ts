@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { KeptFactory } from './factory-groups.ts';
-import { capByItem, miningEstimates, nodeCaps, noNodes, type NodeSetting } from './map-nodes.ts';
+import { defaultLogistics, type Logistics } from './logistics.ts';
+import { capByItem, extractorEstimates, nodeCaps, noNodes, type NodeSetting } from './map-nodes.ts';
 import type { loadProductionDataset } from '../../../packages/solver/src/load-dataset.ts';
 import type { Built } from './build-progress.ts';
 import { settingsFor, noSpeed, type Allowed, type Speed } from './speed.ts';
@@ -42,6 +43,7 @@ export type PlanDraft = {
   built: Built;
   completed: ReadonlySet<string> | null;
   factories: readonly KeptFactory[];
+  logistics: Logistics;
   nodes: NodeSetting;
   gameMode: { partsCost: number; power: number };
   have: Have;
@@ -98,13 +100,13 @@ export function defaultDraft(loaded: Loaded): PlanDraft {
     built: {},
     completed: null,
     factories: [],
+    logistics: defaultLogistics,
     nodes: noNodes,
     gameMode: { partsCost: 1, power: 1 },
     have: { shards: null, somersloops: null },
     recipeIds: new Set(
       plannableRecipes(loaded)
         .filter(({ content, variant }) => content === 'base' && variant === 'standard')
-        // Turning one raw resource into another costs SAM and a lot of power, so the player has to ask for it.
         .filter(({ outputs }) => !outputs.every(({ itemId }) => loaded.dataset.items[itemId].resource))
         .map(({ recipeId }) => recipeId),
     ),
@@ -163,7 +165,7 @@ export function draftRequest(
   const recipeIds = [...draft.recipeIds].filter((id) => !unlocked || unlocked.recipes.has(id));
   const enabled = new Set(recipeIds);
   const limitFor = new Map(limits.values.map(({ itemId, rate }) => [itemId, rate]));
-  for (const [itemId, cap] of capByItem(nodeCaps(loaded, draft.completed, draft.nodes))) {
+  for (const [itemId, cap] of capByItem(nodeCaps(loaded, draft.completed, draft.nodes, draft.logistics))) {
     limitFor.set(itemId, Math.min(limitFor.get(itemId) ?? Number.POSITIVE_INFINITY, cap));
   }
   const free = new Set(
@@ -184,7 +186,14 @@ export function draftRequest(
       priority: draft.priority,
       ...(draft.power && {
         power: draft.power,
-        mining: miningEstimates(loaded, draft.completed).map((row) => ({ ...row, mw: row.mw * draft.gameMode.power })),
+        mining: extractorEstimates(loaded, draft.completed, draft.logistics).map(
+          ({ itemId, buildingId, perExtractor, mw }) => ({
+            itemId,
+            buildingId,
+            perExtractor,
+            mw: mw * draft.gameMode.power,
+          }),
+        ),
       }),
       ...((draft.gameMode.partsCost !== 1 || draft.gameMode.power !== 1) && { gameMode: draft.gameMode }),
       operationCaps: plannableRecipes(loaded)

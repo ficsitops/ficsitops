@@ -1,8 +1,16 @@
-import { evaluateProgression } from '../../../packages/solver/src/progression.ts';
 import type { Loaded } from './game-data.ts';
+import {
+  defaultLogistics,
+  extractionSetting,
+  minerTiers,
+  purities,
+  unlockState,
+  type Logistics,
+  type Purity,
+} from './logistics.ts';
+import { availableCarriers } from './transport.ts';
 import type { MiningEstimate } from '../../../packages/solver/src/plan-factory.ts';
 
-export type Purity = 'impure' | 'normal' | 'pure';
 export type NodeCounts = Readonly<Record<Purity, number>>;
 type Placement = 'node' | 'wellSatellite';
 
@@ -44,28 +52,41 @@ export type NodeCap = {
   count: NodeCounts;
 };
 
-export function nodeCaps(loaded: Loaded, completed: ReadonlySet<string> | null, setting: NodeSetting): NodeCap[] {
+type Source = Loaded['extractionSources'][number];
+
+function extractionRules(loaded: Loaded, completed: ReadonlySet<string> | null, logistics: Logistics) {
+  const { dataset } = loaded;
+  const { unlocked, overclock } = unlockState(loaded, completed);
+  const carriers = availableCarriers(loaded, completed, logistics);
+  const clockOf = ({ itemId, buildingId, clockOwner }: Source, usual: 'highest' | 'base') => {
+    const clock = dataset.buildings[clockOwner ?? buildingId]?.clock;
+    if (clock?.kind !== 'adjustable') return 1;
+    if (!overclock) return clock.withoutShardsMax;
+    const chosen = extractionSetting(logistics, itemId).clock;
+    if (chosen === undefined) return usual === 'highest' ? clock.ratio.max : 1;
+    return Math.min(clock.ratio.max, Math.max(clock.ratio.min, chosen));
+  };
+  return {
+    clockOf,
+    carry: (itemId: string) => carriers[dataset.items[itemId].unit].at(-1)?.perMinute ?? 0,
+    usable: (source: Source) => {
+      if (!unlocked(source.buildingId) || !unlocked(source.clockOwner ?? source.buildingId)) return false;
+      const { miner } = extractionSetting(logistics, source.itemId);
+      const limit = minerTiers(loaded, source.itemId).find(({ buildingId }) => buildingId === miner)?.perMinute;
+      return source.placement !== 'node' || limit === undefined || source.baseOutputPerMinute <= limit;
+    },
+  };
+}
+
+export function nodeCaps(
+  loaded: Loaded,
+  completed: ReadonlySet<string> | null,
+  setting: NodeSetting,
+  logistics: Logistics = defaultLogistics,
+): NodeCap[] {
   if (setting.mode === 'off') return [];
   const { dataset } = loaded;
-  const progress = completed && evaluateProgression(dataset, { completedSchematicIds: [...completed] });
-  if (progress && !progress.ok) throw new Error(progress.diagnostics[0].message);
-  const unlocked = (buildingId: string) => !progress || progress.buildings[buildingId] === 'unlocked';
-  const overclock =
-    !progress || progress.completedWithGrants.some((id) => dataset.schematics[id]?.capabilities.includes('overclock'));
-  const carriers = dataset.transport.filter(({ buildingId }) => unlocked(buildingId));
-  const fastest = (unit: string) =>
-    Math.max(
-      0,
-      ...carriers.flatMap((row) =>
-        unit === 'm3'
-          ? row.kind === 'pipe'
-            ? [row.nominalM3PerMinute]
-            : []
-          : row.kind === 'belt'
-            ? [row.nominalItemsPerMinute]
-            : [],
-      ),
-    );
+  const { clockOf, carry, usable } = extractionRules(loaded, completed, logistics);
 
   return DEFAULT_WORLD.flatMap(({ itemId, placement, count: world }) => {
     if (!dataset.items[itemId]) return [];
@@ -75,14 +96,12 @@ export function nodeCaps(loaded: Loaded, completed: ReadonlySet<string> | null, 
         : (setting.mine[nodeKey(itemId, placement)] ?? { impure: 0, normal: 0, pure: 0 });
     let best: { extractor: string; clock: number; perNode: Record<Purity, number> } | null = null;
     for (const source of loaded.extractionSources) {
-      if (source.itemId !== itemId || source.placement !== placement || !unlocked(source.buildingId)) continue;
-      const clock = dataset.buildings[source.clockOwner ?? source.buildingId]?.clock;
-      const ratio = clock?.kind === 'adjustable' ? (overclock ? clock.ratio.max : clock.withoutShardsMax) : 1;
-      const carry = fastest(dataset.items[itemId].unit);
+      if (source.itemId !== itemId || source.placement !== placement || !usable(source)) continue;
+      const ratio = clockOf(source, 'highest');
       const perNode = Object.fromEntries(
-        (['impure', 'normal', 'pure'] as const).map((purity) => [
+        purities.map((purity) => [
           purity,
-          Math.min(source.baseOutputPerMinute * (source.purityMultiplier?.[purity] ?? 1) * ratio, carry),
+          Math.min(source.baseOutputPerMinute * (source.purityMultiplier?.[purity] ?? 1) * ratio, carry(itemId)),
         ]),
       ) as Record<Purity, number>;
       if (!best || perNode.pure > best.perNode.pure) best = { extractor: source.buildingId, clock: ratio, perNode };
@@ -108,48 +127,38 @@ export function capByItem(caps: readonly NodeCap[]) {
   return total;
 }
 
-export function miningEstimates(loaded: Loaded, completed: ReadonlySet<string> | null): MiningEstimate[] {
+export type ExtractorEstimate = MiningEstimate & { clock: number; purity: Purity | null };
+
+export function extractorEstimates(
+  loaded: Loaded,
+  completed: ReadonlySet<string> | null,
+  logistics: Logistics = defaultLogistics,
+): ExtractorEstimate[] {
   const { dataset } = loaded;
-  const progress = completed && evaluateProgression(dataset, { completedSchematicIds: [...completed] });
-  const unlocked = (buildingId: string) => !progress || !progress.ok || progress.buildings[buildingId] === 'unlocked';
-  const best = new Map<string, MiningEstimate>();
+  const { clockOf, carry, usable } = extractionRules(loaded, completed, logistics);
+  const best = new Map<string, ExtractorEstimate>();
+  const wells = new Map<string, ExtractorEstimate>();
   for (const source of loaded.extractionSources) {
-    if (source.placement !== 'node' || !unlocked(source.buildingId)) continue;
-    const power = dataset.buildings[source.buildingId]?.activePower;
-    if (power?.kind !== 'fixed') continue;
-    const perExtractor = source.baseOutputPerMinute * (source.purityMultiplier?.normal ?? 1);
-    const known = best.get(source.itemId);
-    if (!known || perExtractor > known.perExtractor)
-      best.set(source.itemId, { itemId: source.itemId, buildingId: source.buildingId, perExtractor, mw: power.baseMw });
-  }
-  for (const source of loaded.extractionSources) {
-    const world = DEFAULT_WORLD.find(
-      ({ itemId, placement }) => itemId === source.itemId && placement === 'wellSatellite',
-    );
-    const owner = 'clockOwner' in source ? source.clockOwner : undefined;
-    if (
-      source.placement !== 'wellSatellite' ||
-      best.has(source.itemId) ||
-      !world?.wells ||
-      !owner ||
-      !unlocked(source.buildingId) ||
-      !unlocked(owner)
-    )
-      continue;
+    const { itemId, buildingId, placement, purityMultiplier, baseOutputPerMinute } = source;
+    const owner = source.clockOwner ?? buildingId;
     const power = dataset.buildings[owner]?.activePower;
-    if (power?.kind !== 'fixed') continue;
-    const purity = source.purityMultiplier ?? { impure: 1, normal: 1, pure: 1 };
-    const total = (['impure', 'normal', 'pure'] as const).reduce(
-      (sum, key) => sum + world.count[key] * source.baseOutputPerMinute * purity[key],
-      0,
-    );
-    if (total > 0)
-      best.set(source.itemId, {
-        itemId: source.itemId,
-        buildingId: owner,
-        perExtractor: total / world.wells,
-        mw: power.baseMw,
-      });
+    if (power?.kind !== 'fixed' || !usable(source)) continue;
+    const clock = clockOf(source, 'base');
+    const mw = power.baseMw * clock ** power.clockExponent;
+    const perSource = (purity: Purity) =>
+      Math.min(baseOutputPerMinute * clock * (purityMultiplier?.[purity] ?? 1), carry(itemId));
+    if (placement === 'wellSatellite') {
+      const world = DEFAULT_WORLD.find((row) => row.itemId === itemId && row.placement === placement);
+      if (!world?.wells || !source.clockOwner) continue;
+      const total = purities.reduce((sum, purity) => sum + world.count[purity] * perSource(purity), 0);
+      if (total > 0)
+        wells.set(itemId, { itemId, buildingId: owner, perExtractor: total / world.wells, mw, clock, purity: null });
+      continue;
+    }
+    const purity = purityMultiplier ? (extractionSetting(logistics, itemId).purity ?? 'normal') : null;
+    const perExtractor = perSource(purity ?? 'normal');
+    if (perExtractor > (best.get(itemId)?.perExtractor ?? 0))
+      best.set(itemId, { itemId, buildingId, perExtractor, mw, clock, purity });
   }
-  return [...best.values()];
+  return [...best.values(), ...[...wells.values()].filter(({ itemId }) => !best.has(itemId))];
 }

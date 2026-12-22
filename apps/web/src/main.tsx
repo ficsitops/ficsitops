@@ -57,6 +57,8 @@ import { EXPLORATION_SINK } from './exploration-sink';
 import { BuildProgress } from './build-progress-view';
 import { MachineControls } from './machine-controls';
 import { NodeFlows, itemTotals, throughput } from './node-flows';
+import { defaultLogistics } from './logistics';
+import { extractorEstimates } from './map-nodes';
 import { FlowTable, ResourcesTable } from './plan-tables';
 import { imageViews, kindLabel, noFactories, viewIcons, views } from './plan-views';
 import {
@@ -333,7 +335,15 @@ function App() {
       : suggestFactories(graph, machinesOf, (itemId) => shown.loaded.dataset.items[itemId]?.unit !== 'm3');
   }, [graph, shown, kept]);
   const completed = draft?.completed ?? null;
-  const carriers = useMemo(() => (loaded ? availableCarriers(loaded, completed) : null), [loaded, completed]);
+  const logistics = draft?.logistics ?? defaultLogistics;
+  const carriers = useMemo(
+    () => (loaded ? availableCarriers(loaded, completed, logistics) : null),
+    [loaded, completed, logistics],
+  );
+  const extractors = useMemo(
+    () => new Map(loaded ? extractorEstimates(loaded, completed, logistics).map((row) => [row.itemId, row]) : []),
+    [loaded, completed, logistics],
+  );
   const overloaded = useMemo(
     () =>
       shown?.result.status === 'optimal' && shown.loaded === loaded && carriers
@@ -776,7 +786,7 @@ function App() {
                                 1,
                               )} MW)`;
                             }),
-                          ].join(', ')}, counted on normal nodes at 100%.`}
+                          ].join(', ')}, counted with the node purity and clock in your setup.`}
                         {plan.plant.leftOut.length > 0 && ` Not counted: ${plan.plant.leftOut.map(label).join(', ')}.`}
                         {plan.plant.waste
                           .map(
@@ -960,6 +970,9 @@ function App() {
                   {view === 'resources' && (
                     <ResourcesTable
                       graph={graph}
+                      extractors={extractors}
+                      powerUse={draft.gameMode.power}
+                      label={label}
                       trace={trace}
                       nodeName={nodeName}
                       rate={rate}

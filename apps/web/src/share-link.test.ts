@@ -21,6 +21,11 @@ test('a link carries the whole plan except build progress', async () => {
     machines: { [others[0]]: { maxClockRatio: 2 } },
     clocks: 'equal' as const,
     completed: new Set<string>(),
+    logistics: {
+      ...usual.logistics,
+      belt: 'Build_SynthBelt_C',
+      resources: { Desc_SynthOre_C: { purity: 'pure' as const, clock: 1.5 } },
+    },
     built: { x: 3 },
   };
   const hash = await toShareHash(sample, draft);

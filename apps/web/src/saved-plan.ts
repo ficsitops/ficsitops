@@ -2,7 +2,13 @@ import { z } from 'zod';
 import { builtKey, recipeOfKey, type Built } from './build-progress.ts';
 import { defaultDraft, newRow, plannableRecipes, type Loaded, type PlanDraft, type RateRow } from './game-data.ts';
 import { tidySaved } from './goal-rates.ts';
+import { defaultLogistics, purities } from './logistics.ts';
 
+const extraction = z.strictObject({
+  miner: z.string().optional(),
+  purity: z.enum(purities).optional(),
+  clock: z.number().min(0.01).max(2.5).optional(),
+});
 const rows = z.array(z.strictObject({ itemId: z.string(), rate: z.string(), why: z.string().max(300).optional() }));
 export const planFileSchema = z.strictObject({
   format: z.literal('ficsitops-plan'),
@@ -51,6 +57,15 @@ export const planFileSchema = z.strictObject({
     .nullable()
     .default(null),
   factories: z.array(z.strictObject({ name: z.string().max(80), recipes: z.array(z.string()) })).default([]),
+  logistics: z
+    .strictObject({
+      belt: z.string().nullable(),
+      pipe: z.string().nullable(),
+      sameTier: z.boolean(),
+      all: extraction,
+      resources: z.record(z.string(), extraction),
+    })
+    .default({ ...defaultLogistics, resources: {} }),
   nodes: z
     .strictObject({
       mode: z.enum(['off', 'world', 'mine']),
@@ -102,6 +117,7 @@ export function toPlanFile({ dataset }: Loaded, draft: PlanDraft): PlanFile {
     built: draft.built,
     completed: draft.completed && [...draft.completed].sort(),
     factories: draft.factories.map(({ name, recipes }) => ({ name, recipes: [...recipes] })),
+    logistics: { ...draft.logistics, resources: { ...draft.logistics.resources } },
     nodes: { mode: draft.nodes.mode, mine: { ...draft.nodes.mine } },
     gameMode: { ...draft.gameMode },
     have: { ...draft.have },
@@ -170,6 +186,7 @@ export function fromPlanFile(
       built: sameData ? placeCounts(loaded, file.built) : file.built,
       completed: file.completed && new Set(file.completed),
       factories: file.factories,
+      logistics: file.logistics,
       nodes: file.nodes,
       gameMode: file.gameMode,
       have: file.have,

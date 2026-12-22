@@ -24,9 +24,7 @@ function remember(id: string) {
       RECENT_KEY,
       JSON.stringify([id, ...recentIds().filter((other) => other !== id)].slice(0, RECENT_MAX)),
     );
-  } catch {
-    // Without storage there is simply no recent list.
-  }
+  } catch {}
 }
 
 function marked(label: string, query: string): ReactNode {
@@ -119,9 +117,7 @@ export function ItemPicker({
     setQuery(null);
     try {
       list.current?.hidePopover?.();
-    } catch {
-      // Already closed.
-    }
+    } catch {}
   }
   function pick(choice: Choice | undefined) {
     if (!choice) return;

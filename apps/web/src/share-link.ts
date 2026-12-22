@@ -106,7 +106,17 @@ const defaults = planFileSchema.parse({
   recipeIds: [],
   machines: {},
 });
-const settings = ['machines', 'speed', 'clocks', 'priority', 'power', 'factories', 'nodes', 'gameMode'] as const;
+const settings = [
+  'machines',
+  'speed',
+  'clocks',
+  'priority',
+  'power',
+  'factories',
+  'logistics',
+  'nodes',
+  'gameMode',
+] as const;
 
 export async function toShareHash(loaded: Loaded, draft: PlanDraft): Promise<string> {
   const file = toPlanFile(loaded, draft);

@@ -44,9 +44,7 @@ export function SetupPanel({ steps }: { steps: readonly SetupStep[] }) {
       setMode(next);
       try {
         localStorage.setItem(MODE_KEY, next);
-      } catch {
-        // Without storage the choice lasts until the page closes.
-      }
+      } catch {}
     });
   const [folded, setFolded] = useState(false);
   const go = (index: number) =>
