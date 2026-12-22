@@ -1129,10 +1129,13 @@ function App() {
           Coffee Stain Studios. Plans stay on this device.
         </span>
         <a href="/#support">Support the project</a>
-        <button className="placeholder" disabled title="Coming soon">
+        <a className="github-link" href="https://github.com/ficsitops/ficsitops" rel="noopener">
           <GitHubIcon />
           GitHub
-        </button>
+        </a>
+        <a href="https://github.com/ficsitops/ficsitops/issues/new/choose" rel="noopener">
+          Report a problem
+        </a>
       </footer>
     </>
   );
