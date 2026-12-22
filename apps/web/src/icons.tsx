@@ -17,6 +17,7 @@ import {
   Repeat2,
   type LucideIcon,
 } from 'lucide-react';
+import { GameImage } from './game-image';
 
 export type Form = 'solid' | 'liquid' | 'gas';
 const forms: Record<Form, LucideIcon> = { solid: Box, liquid: Droplet, gas: Cloud };
@@ -38,6 +39,8 @@ const machines: Record<string, LucideIcon> = {
   Build_GeneratorBiomass_Automated_C: Zap,
 };
 
+const pictureSize = (iconSize: number) => Math.round(iconSize * 1.7);
+
 export function GitHubIcon({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -48,10 +51,20 @@ export function GitHubIcon({ size = 16 }: { size?: number }) {
 
 export function MachineIcon({ buildingId, size = 20 }: { buildingId: string; size?: number }) {
   const Icon = machines[buildingId] ?? Factory;
-  return <Icon size={size} aria-hidden="true" />;
+  return <GameImage id={buildingId} size={pictureSize(size)} fallback={<Icon size={size} aria-hidden="true" />} />;
 }
 
-export function ItemIcon({ form, surplus = false, size = 20 }: { form: Form; surplus?: boolean; size?: number }) {
+export function ItemIcon({
+  id,
+  form,
+  surplus = false,
+  size = 20,
+}: {
+  id: string;
+  form: Form;
+  surplus?: boolean;
+  size?: number;
+}) {
   const Icon = surplus ? Recycle : forms[form];
-  return <Icon size={size} aria-hidden="true" />;
+  return <GameImage id={id} size={pictureSize(size)} fallback={<Icon size={size} aria-hidden="true" />} />;
 }

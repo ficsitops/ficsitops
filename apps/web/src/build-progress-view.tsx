@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { buildProgress, remainingMaterials } from './build-progress';
+import { GameImage } from './game-image';
 import { number } from './format';
 
 export function BuildProgress({
@@ -78,7 +79,10 @@ export function BuildProgress({
               .sort((a, b) => a.name.localeCompare(b.name))
               .map(({ itemId, name, amount: count }) => (
                 <li key={itemId}>
-                  {name}
+                  <span className="pictured">
+                    <GameImage id={itemId} size={24} />
+                    {name}
+                  </span>
                   <span>{number(count)}</span>
                 </li>
               ))}

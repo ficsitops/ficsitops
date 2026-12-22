@@ -456,7 +456,7 @@ function App() {
     kind === 'recipe' || kind === 'power' ? (
       <MachineIcon buildingId={buildingId ?? entityId} />
     ) : (
-      <ItemIcon form={formOf(entityId)} surplus={kind === 'surplus'} />
+      <ItemIcon id={entityId} form={formOf(entityId)} surplus={kind === 'surplus'} />
     );
   const powerChoices = workspace
     ? workspace.loaded.powerSources
@@ -1138,8 +1138,8 @@ function App() {
       </main>
       <footer>
         <span>
-          Unofficial Satisfactory community project. Game data and names come from Satisfactory's files and belong to
-          Coffee Stain Studios. Plans stay on this device.
+          Unofficial Satisfactory community project. Game data, names and images come from Satisfactory's files and
+          belong to Coffee Stain Studios. Plans stay on this device.
         </span>
         <a href="/#support">Support the project</a>
         <a className="github-link" href="https://github.com/ficsitops/ficsitops" rel="noopener">

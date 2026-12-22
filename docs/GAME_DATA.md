@@ -70,7 +70,7 @@ DocsParser's repository includes the output its own code produced from an earlie
 
 ## How the site gets its data
 
-The public site ships the `dataset.json` and `names.json` the normalizer makes. They are kept outside this repository, and the deploy workflow reads them from a private one. Without them, the planner uses the synthetic sample. The game data and names belong to Coffee Stain Studios.
+The public site ships the `dataset.json` and `names.json` the normalizer makes. They are kept outside this repository, and the deploy workflow reads them from a private one. Without them, the planner uses the synthetic sample. An `icons` folder beside them, with one WebP per item or building ID, gives the planner pictures; without it, the planner shows its own icons. The game data, names and images belong to Coffee Stain Studios.
 
 ## Normalizer
 
