@@ -12,7 +12,7 @@ export type Workspace = { loaded: Loaded; names: Names | null; sample: boolean; 
 export type Shown = { loaded: Loaded; requestKey: string; result: FactoryResult };
 
 export const planner = createPlanner(new PlannerWorker());
-export const startup = openLast().then(openShared);
+export const startup = openLast().then(openShared).then(openAsked);
 
 export type Recovery = { reason: string; plan: unknown };
 type Startup = {
@@ -112,6 +112,18 @@ async function openShared(last: Startup): Promise<Startup> {
   } catch (error) {
     return { ...last, problem: message(error) };
   }
+}
+function openAsked(last: Startup): Startup {
+  const query = new URLSearchParams(location.search);
+  const itemId = query.get('make');
+  const rate = query.get('rate') ?? '10';
+  if (itemId === null) return last;
+  history.replaceState(null, '', location.pathname + location.hash);
+  const { loaded } = last.workspace;
+  if (last.recovery) return last;
+  if (!Object.hasOwn(loaded.dataset.items, itemId) || !(Number(rate) > 0 && Number.isFinite(Number(rate))))
+    return { ...last, problem: 'The link asked for an item or rate the planner does not know.' };
+  return { ...last, planId: newId(), draft: { ...emptyDraft(loaded), targets: [newRow(itemId, rate)] } };
 }
 export function openPlan(
   { loaded, names }: Pick<Workspace, 'loaded' | 'names'>,

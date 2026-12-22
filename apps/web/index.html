@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#15191e" />
-    <title>FicsitOps — Satisfactory Calculator &amp; Factory Planner</title>
+    <title>Satisfactory Calculator &amp; Factory Planner | FicsitOps</title>
     <meta
       name="description"
       content="Free Satisfactory production calculator and factory planner for 1.2. Pick any item or Space Elevator phase and get every machine, clock, belt, pipe and megawatt, with a build checklist. No account, no ads."
@@ -14,7 +14,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="FicsitOps" />
     <meta property="og:url" content="https://ficsitops.app/" />
-    <meta property="og:title" content="FicsitOps — Satisfactory Calculator &amp; Factory Planner" />
+    <meta property="og:title" content="Satisfactory Calculator &amp; Factory Planner | FicsitOps" />
     <meta
       property="og:description"
       content="Pick what to make. Get every machine, belt and megawatt, and a checklist to build from. Free, no account, no ads."
@@ -24,7 +24,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="A FicsitOps production graph from iron ore to Reinforced Iron Plates" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="FicsitOps — Satisfactory Calculator &amp; Factory Planner" />
+    <meta name="twitter:title" content="Satisfactory Calculator &amp; Factory Planner | FicsitOps" />
     <meta
       name="twitter:description"
       content="Pick what to make. Get every machine, belt and megawatt, and a checklist to build from."
@@ -66,6 +66,14 @@
             "@type": "FAQPage",
             "@id": "https://ficsitops.app/#faq",
             "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How does the Satisfactory calculator work?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Pick items and rates a minute. It solves the whole chain at once and lists the machines, clocks, belts, pipes, power and raw resources that make them."
+                }
+              },
               {
                 "@type": "Question",
                 "name": "Is FicsitOps free?",
@@ -329,7 +337,8 @@
         ><span>FICSIT<b>OPS</b></span></a
       >
       <nav aria-label="Main">
-        <a href="#support">Support</a>
+        <a href="/items/">Items</a>
+        <a href="/#support">Support</a>
         <a
           class="icon-button"
           href="https://github.com/ficsitops/ficsitops"
@@ -344,14 +353,29 @@
     </header>
     <main id="main">
       <section class="hero">
-        <h1>Less calculating.<br /><b>More building.</b></h1>
+        <h1>Satisfactory Calculator <br /><b>for the whole factory.</b></h1>
         <p>
-          A free Satisfactory calculator and factory planner. Say what your factory should make, and FicsitOps works out
-          every machine, clock, belt and megawatt, then gives you a list to build from.
+          Pick an item and a rate. FicsitOps works out every machine, clock, belt and megawatt from raw ore up, then
+          gives you a list to build from.
         </p>
-        <a class="button primary big" href="/planner/"
-          >Open the planner <svg width="20" height="20" aria-hidden="true"><use href="#i-arrow" /></svg
-        ></a>
+        <form class="calculate" action="/planner/">
+          <label
+            >I want to make
+            <select name="make" required>
+              <option data-fill="items"></option>
+            </select>
+          </label>
+          <label
+            >Per minute
+            <input name="rate" type="number" min="0.01" step="any" value="10" required />
+          </label>
+          <button class="button primary big">
+            Calculate <svg width="20" height="20" aria-hidden="true"><use href="#i-arrow" /></svg>
+          </button>
+        </form>
+        <p class="fine">
+          <a href="/planner/">Open the empty planner</a> for several items, a game phase or a power plant.
+        </p>
         <p class="fine">Free, no account, runs in your browser.</p>
         <div class="factory" role="region" aria-label="Example factory" tabindex="0">
           <svg
@@ -375,43 +399,43 @@
             <path class="pulse" d="M1006 160C1030 160 1022 160 1046 160" />
             <g data-kind="resource" transform="translate(16 125)">
               <rect width="166" height="70" rx="13" />
-              <use href="#i-ore" x="13" y="24" width="22" height="22" />
+              <use data-picture="Desc_OreIron_C" href="#i-ore" x="13" y="24" width="22" height="22" />
               <text x="46" y="31">Iron Ore</text>
               <text class="detail" x="46" y="51">120 /min</text>
             </g>
             <g data-kind="recipe" transform="translate(222 125)">
               <rect width="166" height="70" rx="13" />
-              <use href="#i-smelt" x="13" y="24" width="22" height="22" />
+              <use data-picture="Desc_IronIngot_C" href="#i-smelt" x="13" y="24" width="22" height="22" />
               <text x="46" y="31">Iron Ingot</text>
               <text class="detail" x="46" y="51">4 × Smelter</text>
             </g>
             <g data-kind="recipe" transform="translate(428 30)">
               <rect width="166" height="70" rx="13" />
-              <use href="#i-construct" x="13" y="24" width="22" height="22" />
+              <use data-picture="Desc_IronPlate_C" href="#i-construct" x="13" y="24" width="22" height="22" />
               <text x="46" y="31">Iron Plate</text>
               <text class="detail" x="46" y="51">3 × Constructor</text>
             </g>
             <g data-kind="recipe" transform="translate(428 220)">
               <rect width="166" height="70" rx="13" />
-              <use href="#i-construct" x="13" y="24" width="22" height="22" />
+              <use data-picture="Desc_IronRod_C" href="#i-construct" x="13" y="24" width="22" height="22" />
               <text x="46" y="31">Iron Rod</text>
               <text class="detail" x="46" y="51">2 × Constructor</text>
             </g>
             <g data-kind="recipe" transform="translate(634 220)">
               <rect width="166" height="70" rx="13" />
-              <use href="#i-construct" x="13" y="24" width="22" height="22" />
+              <use data-picture="Desc_IronScrew_C" href="#i-construct" x="13" y="24" width="22" height="22" />
               <text x="46" y="31">Screws</text>
               <text class="detail" x="46" y="51">3 × Constructor</text>
             </g>
             <g data-kind="recipe" transform="translate(840 125)">
               <rect width="166" height="70" rx="13" />
-              <use href="#i-assemble" x="13" y="24" width="22" height="22" />
+              <use data-picture="Desc_IronPlateReinforced_C" href="#i-assemble" x="13" y="24" width="22" height="22" />
               <text x="46" y="31">Reinforced Plate</text>
               <text class="detail" x="46" y="51">2 × Assembler</text>
             </g>
             <g data-kind="target" transform="translate(1046 125)">
               <rect width="166" height="70" rx="13" />
-              <use href="#i-goal" x="13" y="24" width="22" height="22" />
+              <use data-picture="Desc_IronPlateReinforced_C" href="#i-goal" x="13" y="24" width="22" height="22" />
               <text x="46" y="31">Your goal</text>
               <text class="detail" x="46" y="51">10 /min</text>
             </g>
@@ -435,6 +459,12 @@
             <dd>100%</dd>
           </div>
         </dl>
+      </section>
+
+      <section aria-labelledby="popular">
+        <h2 id="popular">What do you want to make?</h2>
+        <p class="lead">Every recipe, alternate and rate a minute, ready to open in the calculator.</p>
+        <div data-fill="popular"></div>
       </section>
 
       <section class="split" id="build">
@@ -677,6 +707,13 @@
       <section class="faq" aria-labelledby="faq">
         <h2 id="faq">Questions</h2>
         <details>
+          <summary>How does the Satisfactory calculator work?</summary>
+          <p>
+            Pick items and rates a minute. It solves the whole chain at once and lists the machines, clocks, belts,
+            pipes, power and raw resources that make them.
+          </p>
+        </details>
+        <details>
           <summary>Is FicsitOps free?</summary>
           <p>Yes. Every feature is free, with no ads and no account. It runs in your browser.</p>
         </details>
@@ -769,7 +806,8 @@
           <svg width="16" height="16" aria-hidden="true"><use href="#i-github" /></svg> GitHub</a
         ><a href="https://github.com/ficsitops/ficsitops/issues/new/choose" rel="noopener">Report a problem</a
         ><a href="https://github.com/ficsitops/ficsitops/releases" rel="noopener">Release notes</a
-        ><a href="/planner/">Planner</a><a href="#support">Support</a><a href="/licenses.txt">Licences</a>
+        ><a href="/planner/">Planner</a><a href="/items/">Items and recipes</a><a href="/#support">Support</a
+        ><a href="/licenses.txt">Licences</a>
       </nav>
     </footer>
     <script type="module" src="/src/landing.ts"></script>
